@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The text of the Dream Ecosystem Standards, `DREAM_ECOSYSTEM_STANDARDS.md`,
   also as a page of the docs.
-- `create_dream_standards()`: the rule package `dream_standards` with 37
+- `create_dream_standards()`: the rule package `dream_standards` with 36
   rules in the order of the text, each an error, each with a link to its
   rule in the text, and each but `Modules.Order` with a why from the text.
 - `no_nested_case()`: `Lint.NoNestedCase` with `max_depth` 1, for rule 3.1.
@@ -21,13 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `forbidden_development_dependencies()`:
   `Imports.ForbiddenDevelopmentDependencies` with the five packages of the
   second table of rule 12.6.
-- The rules of code: `no_global_state()` (2.2), `no_copied_function()`
-  (2.3), `no_paired_options()` (2.4), `no_anonymous_logic()` and
-  `no_kept_capture()` (3.2), `few_paths()` with `max_paths` 2 (3.3),
+- The rules of code: `no_global_state()` (2.2), `no_paired_options()`
+  (2.4), `no_anonymous_logic()` and `no_kept_capture()` (3.2), `few_paths()` with `max_paths` 2 (3.3),
   `no_hidden_unused_parameter()` (3.6), and `no_panic()`, `no_let_assert()`,
   `no_assert()`, `no_todo()` and `no_echo()` for `src` (3.7).
 - The rules of names: `no_property_without_get()` (4.2), `no_short_words()`
-  (4.3) and `no_empty_verbs()` (4.8).
+  (4.3) and `no_empty_verbs()` with `do` and `manage` (4.8).
 - The rules of imports and modules: `no_needless_qualification()` (5.1),
   `no_module_and_folder()` (5.3), `internal_folders()` (5.4) and
   `order_in_file()` (5.5).

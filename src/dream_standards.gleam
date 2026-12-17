@@ -35,7 +35,7 @@ const short_words = [
 ]
 
 /// The verbs that say nothing, from rule 4.8.
-const empty_verbs = ["process", "do", "manage"]
+const empty_verbs = ["do", "manage"]
 
 /// The levels of rule 12.6, from the lowest: the first table of the rule.
 const levels = [
@@ -71,7 +71,7 @@ const own_projects = [
 /// Creates the rule package with all rules of the Dream Ecosystem Standards
 /// that Dream Quality can prove today. Each rule is an error.
 ///
-/// Returns the package `dream_standards` with 37 rules, in the order of the
+/// Returns the package `dream_standards` with 36 rules, in the order of the
 /// text: from `Lint.BannedCalls` for rule 2.2 to
 /// `Imports.ForbiddenDevelopmentDependencies` for rule 12.6. The guide
 /// "Check a package" lists each one.
@@ -92,7 +92,6 @@ const own_projects = [
 pub fn create_dream_standards() -> RulePackage {
   create_package(name: "dream_standards", rules: [
     no_global_state(),
-    no_copied_function(),
     no_paired_options(),
     no_nested_case(),
     no_anonymous_logic(),
@@ -396,36 +395,6 @@ pub fn no_global_state() -> Rule {
     "If something happens, a reader can see it in the code. There is no global state, no hidden registration, no configuration that acts by itself.",
   )
   |> set_link(text_url <> "#22-explicit-is-better-than-implicit")
-}
-
-/// Creates the rule of rule 2.3: no two functions of a module have the same
-/// types and the same body.
-///
-/// Returns `Lint.NoCopiedFunction`, for every Gleam file.
-///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_copied_function.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
-///
-/// ```gleam
-/// import dream_quality.{set_severity}
-/// import dream_quality/severity.{Warn}
-/// import dream_quality/standards.{
-///   type Standards, add_package, create_standards, set_rule,
-/// }
-/// import dream_standards.{create_dream_standards, no_copied_function}
-///
-/// /// The Dream standards, with `Lint.NoCopiedFunction` as a warning.
-/// pub fn get_standards() -> Standards {
-///   create_standards()
-///   |> add_package(create_dream_standards())
-///   |> set_rule(no_copied_function() |> set_severity(Warn))
-/// }
-/// ```
-pub fn no_copied_function() -> Rule {
-  code.no_copied_function()
-  |> set_why(
-    "Write the plainest code that does the job. Before you add a function or a concept, look for an existing one that does the job.",
-  )
-  |> set_link(text_url <> "#23-simple-is-better-than-clever")
 }
 
 /// Creates the rule of rule 2.4: two `Option` fields of an opaque or private
@@ -796,8 +765,10 @@ pub fn no_short_words() -> Rule {
 /// Creates the rule of rule 4.8: no function starts with a verb that says
 /// nothing.
 ///
-/// Returns `Naming.BannedFirstWords` with the three verbs of 4.8: `process`,
-/// `do` and `manage`.
+/// Returns `Naming.BannedFirstWords` with `do` and `manage`, two of the
+/// three verbs of 4.8. `process` is also a noun, as in `process_to_text`
+/// or a function that gives the tests about processes, so a person checks
+/// it from the checklist.
 ///
 /// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_empty_verbs.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///

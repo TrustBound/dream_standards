@@ -33,22 +33,22 @@ pub fn tests() {
         names
         |> should
         |> be_equal([
-          "Lint.BannedCalls", "Lint.NoCopiedFunction", "Types.NoPairedOptions",
-          "Lint.NoNestedCase", "Lint.NoAnonymousLogic", "Lint.NoKeptCapture",
-          "Functions.FewPaths", "Lint.NoHiddenUnusedParameter", "Lint.NoPanic",
-          "Lint.NoLetAssert", "Lint.NoAssert", "Lint.NoTodo", "Lint.NoEcho",
-          "Naming.NoModulePrefix", "Naming.NoPropertyWithoutGet",
-          "Naming.BannedWords", "Naming.BannedFirstWords",
-          "Imports.NoNeedlessQualification", "Modules.NoModuleAndFolder",
-          "Modules.InternalFolders", "Modules.Order", "Lint.NoErrorDiscard",
-          "Functions.NoFixedOption", "Functions.NoFixedText",
-          "Imports.Forbidden", "Tests.NoLostAssertion", "Tests.NoComparedBool",
-          "Tests.OneMatcherPerFile", "Tests.TestFileForModule", "Docs.ModuleDoc",
-          "Docs.FunctionDoc", "Docs.TypeDoc", "Docs.ConstructorDoc",
-          "Docs.ConstantDoc", "Docs.FunctionExample", "Imports.DependencyLevels",
+          "Lint.BannedCalls", "Types.NoPairedOptions", "Lint.NoNestedCase",
+          "Lint.NoAnonymousLogic", "Lint.NoKeptCapture", "Functions.FewPaths",
+          "Lint.NoHiddenUnusedParameter", "Lint.NoPanic", "Lint.NoLetAssert",
+          "Lint.NoAssert", "Lint.NoTodo", "Lint.NoEcho", "Naming.NoModulePrefix",
+          "Naming.NoPropertyWithoutGet", "Naming.BannedWords",
+          "Naming.BannedFirstWords", "Imports.NoNeedlessQualification",
+          "Modules.NoModuleAndFolder", "Modules.InternalFolders",
+          "Modules.Order", "Lint.NoErrorDiscard", "Functions.NoFixedOption",
+          "Functions.NoFixedText", "Imports.Forbidden", "Tests.NoLostAssertion",
+          "Tests.NoComparedBool", "Tests.OneMatcherPerFile",
+          "Tests.TestFileForModule", "Docs.ModuleDoc", "Docs.FunctionDoc",
+          "Docs.TypeDoc", "Docs.ConstructorDoc", "Docs.ConstantDoc",
+          "Docs.FunctionExample", "Imports.DependencyLevels",
           "Imports.ForbiddenDevelopmentDependencies",
         ])
-        |> or_fail_with("Expected the 37 rules of the package")
+        |> or_fail_with("Expected the 36 rules of the package")
       },
     ),
     it("makes each rule an error", fn() {
@@ -61,7 +61,7 @@ pub fn tests() {
       // Assert
       severities
       |> should
-      |> be_equal(repeat(severity.Error, 37))
+      |> be_equal(repeat(severity.Error, 36))
       |> or_fail_with("Expected each rule to be an error")
     }),
     it("links each rule to the text at the version of the package", fn() {
@@ -79,7 +79,6 @@ pub fn tests() {
       |> should
       |> be_equal([
         Some(page <> "#22-explicit-is-better-than-implicit"),
-        Some(page <> "#23-simple-is-better-than-clever"),
         Some(page <> "#24-make-the-wrong-state-impossible"),
         Some(page <> "#31-never-nest-case"),
         Some(page <> "#32-no-closures-or-anonymous-functions-in-src"),
@@ -272,7 +271,6 @@ pub fn tests() {
       counts
       |> should
       |> be_equal([
-        2,
         2,
         2,
         2,

@@ -29,7 +29,6 @@ pub fn tests() {
         "Exceptions.Repeated: error",
         "Exceptions.Unused: error",
         "Lint.BannedCalls: error, include src/**",
-        "Lint.NoCopiedFunction: error",
         "Types.NoPairedOptions: error",
         "Lint.NoNestedCase: warn",
         "Lint.NoAnonymousLogic: error, include src/**",

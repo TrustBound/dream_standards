@@ -27,7 +27,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "b01c23188213d908f4c72645c658745a8d9751b0" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "5f10379fa68bbc23cb5b181ae116496d2893a044" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "afdf0b8db800432ca56b90f26629b0615d20be46" }
 ```
 
@@ -55,7 +55,7 @@ pub fn main() -> Nil {
 }
 ```
 
-`add_package` adds the 37 rules of the package. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 36 rules of the package. Dream Quality also runs its four rules of the `nolint` comments in each run.
 
 ### The rules of the package
 
@@ -64,7 +64,6 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | Rule of the text | Rule | Function | Setting |
 | --- | --- | --- | --- |
 | 2.2 | `Lint.BannedCalls` | `no_global_state()` | `calls`: `persistent_term:put`, `erlang:put`, `application:set_env`; only `src` |
-| 2.3 | `Lint.NoCopiedFunction` | `no_copied_function()` | None |
 | 2.4 | `Types.NoPairedOptions` | `no_paired_options()` | None |
 | 3.1 | `Lint.NoNestedCase` | `no_nested_case()` | `max_depth` 1 |
 | 3.2 | `Lint.NoAnonymousLogic` | `no_anonymous_logic()` | Only `src` |
@@ -79,7 +78,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 4.2 | `Naming.NoModulePrefix` | `no_module_prefix()` | None |
 | 4.2 | `Naming.NoPropertyWithoutGet` | `no_property_without_get()` | None |
 | 4.3 | `Naming.BannedWords` | `no_short_words()` | `words`: the twelve short forms of 4.3 |
-| 4.8 | `Naming.BannedFirstWords` | `no_empty_verbs()` | `words`: `process`, `do`, `manage` |
+| 4.8 | `Naming.BannedFirstWords` | `no_empty_verbs()` | `words`: `do`, `manage` |
 | 5.1 | `Imports.NoNeedlessQualification` | `no_needless_qualification()` | None |
 | 5.3 | `Modules.NoModuleAndFolder` | `no_module_and_folder()` | None |
 | 5.4 | `Modules.InternalFolders` | `internal_folders()` | None |
@@ -246,15 +245,16 @@ Each run shows what you changed, on the `Changed:` line, and the rules that are 
 
 ## Check the rest with the checklist
 
-The 37 rules prove only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
+The 36 rules prove only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
 
 The rules also prove only a part of some rules:
 
 - **2.2:** the rule knows three calls that keep global state. A person checks other global state and hidden registration.
+- **2.3:** no rule. Two functions with the same body can state two different facts, such as two defaults that are both `10`. A person checks that a new function does not do the job of one that exists.
 - **3.3:** the rule counts the paths of a function. The text gives no limit for the length of a function, so a person checks a function of more than 40 lines.
 - **4.2:** the rules report a public function that starts with the module name, and a public function named `{type}_{field}` that only reads that field. A person checks each other property reader.
 - **4.3:** the rule knows the twelve short forms of the table. A person checks other short forms.
-- **4.8:** the rule knows the three verbs that the text names. A person checks other verbs that say nothing.
+- **4.8:** the rule knows `do` and `manage`. `process` is also a noun, as in `process_to_text`, so a person checks it, and other verbs that say nothing.
 - **6.1:** the rule reports `Error(_)` in a `case` directly on a call. A person checks a reason that the code drops in another way.
 - **12.6:** the rules know only the packages of the tables. A person checks that each new Dream package has its place in the tables, and that each of the five packages has its project of its own.
 
