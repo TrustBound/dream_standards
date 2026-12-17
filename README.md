@@ -177,7 +177,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 ```toml
 [dev-dependencies]
 dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "5f10379fa68bbc23cb5b181ae116496d2893a044" }
-dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "afdf0b8db800432ca56b90f26629b0615d20be46" }
+dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "f3ce1588608aab98c48654544492e327b6fbd857" }
 ```
 
 ### Write the standards with init <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/commands/start.sh"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#write-the-standards-with-init-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
