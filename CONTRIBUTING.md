@@ -35,6 +35,6 @@ Every code block in the README, the guides and the doc comments is a copy of a t
 
 ## Before a commit
 
-Run `make check`: the format check, the build with warnings as errors, the check for hidden types, the tests, the rules of the package on its own code, the snippet check and the docs build. CI also runs `make check-init`, which starts a new package from this one.
+Run `make check`: the format check, the build with warnings as errors, the check for hidden types, the tests, the rules of the package on its own code, the snippet check and the docs build. CI also runs `make check-init`. It starts a new package from this one, runs the rules on the files of `test/snippets/demo`, and compares each output with its file in `test/snippets/output`. When a message of Dream Quality changes, put the new output in that file.
 
 A commit message has the form `type(scope): reason`, a blank line, and then the sections `Why This Change Was Made`, `What Was Changed` and `Note to Future Engineer`. The types are `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `ci` and `chore`. The scope is the issue number, or the part of the project when there is no issue.

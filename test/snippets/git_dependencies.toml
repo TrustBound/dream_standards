@@ -1,0 +1,3 @@
+[dev-dependencies]
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "75e52465b86d4c290c6ee1c45f83d35628ae09ab" }
+dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "f3ce1588608aab98c48654544492e327b6fbd857" }

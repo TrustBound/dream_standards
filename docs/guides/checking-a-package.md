@@ -21,7 +21,15 @@ This guide adds the rules of the Dream Ecosystem Standards to a Gleam package, r
 gleam add --dev dream_quality dream_standards
 ```
 
-Dream Standards 0.1.0 is not on Hex yet. Until it is, add it from GitHub as a Git dependency.
+Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are, put these lines in `gleam.toml` in place of the command. Each one names one exact commit of its package. Then run `gleam deps download`.
+
+### The packages from GitHub <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/git_dependencies.toml"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+
+```toml
+[dev-dependencies]
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "75e52465b86d4c290c6ee1c45f83d35628ae09ab" }
+dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "f3ce1588608aab98c48654544492e327b6fbd857" }
+```
 
 ## Write the standards with init <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/commands/start.sh"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
@@ -47,19 +55,133 @@ pub fn main() -> Nil {
 }
 ```
 
-`add_package` adds the five rules of the package. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 36 rules of the package. Dream Quality also runs its four rules of the `nolint` comments in each run.
+
+### The rules of the package
+
+Each rule is an error. Each function of `dream_standards` gives one rule, so that you can change it with `set_rule`.
+
+| Rule of the text | Rule | Function | Setting |
+| --- | --- | --- | --- |
+| 2.2 | `Lint.BannedCalls` | `no_global_state()` | `calls`: `persistent_term:put`, `erlang:put`, `application:set_env`; only `src` |
+| 2.4 | `Types.NoPairedOptions` | `no_paired_options()` | None |
+| 3.1 | `Lint.NoNestedCase` | `no_nested_case()` | `max_depth` 1 |
+| 3.2 | `Lint.NoAnonymousLogic` | `no_anonymous_logic()` | Only `src` |
+| 3.2 | `Lint.NoKeptCapture` | `no_kept_capture()` | Only `src` |
+| 3.3 | `Functions.FewPaths` | `few_paths()` | `max_paths` 2 |
+| 3.6 | `Lint.NoHiddenUnusedParameter` | `no_hidden_unused_parameter()` | None |
+| 3.7 | `Lint.NoPanic` | `no_panic()` | Only `src` |
+| 3.7 | `Lint.NoLetAssert` | `no_let_assert()` | Only `src` |
+| 3.7 | `Lint.NoAssert` | `no_assert()` | Only `src` |
+| 3.7 | `Lint.NoTodo` | `no_todo()` | Only `src` |
+| 3.7 | `Lint.NoEcho` | `no_echo()` | Only `src` |
+| 4.2 | `Naming.NoModulePrefix` | `no_module_prefix()` | None |
+| 4.2 | `Naming.NoPropertyWithoutGet` | `no_property_without_get()` | None |
+| 4.3 | `Naming.BannedWords` | `no_short_words()` | `words`: the twelve short forms of 4.3 |
+| 4.8 | `Naming.BannedFirstWords` | `no_empty_verbs()` | `words`: `do`, `manage` |
+| 5.1 | `Imports.NoNeedlessQualification` | `no_needless_qualification()` | None |
+| 5.3 | `Modules.NoModuleAndFolder` | `no_module_and_folder()` | None |
+| 5.4 | `Modules.InternalFolders` | `internal_folders()` | None |
+| 5.5 | `Modules.Order` | `order_in_file()` | `order`: imports, types, public functions, private functions |
+| 6.1 | `Lint.NoErrorDiscard` | `no_error_discard()` | None |
+| 8.3 | `Functions.NoFixedOption` | `no_fixed_option()` | None |
+| 8.8 | `Functions.NoFixedText` | `no_fixed_text()` | None |
+| 9.1 | `Imports.Forbidden` | `no_hidden_imports_in_tests()` | `modules`: `*/internal`, `*/internal/**`; only `test` |
+| 9.2 | `Tests.NoLostAssertion` | `no_lost_assertion()` | `assertions`: `or_fail_with` of Dream Test |
+| 9.4 | `Tests.NoComparedBool` | `no_compared_bool()` | `matchers`: `be_true`, `be_false`; `steps`: `should` |
+| 9.5 | `Tests.OneMatcherPerFile` | `one_matcher_per_file()` | `type_name`: `MatchResult` of Dream Test; only `test` |
+| 9.6 | `Tests.TestFileForModule` | `test_file_for_module()` | None |
+| 10.1 | `Docs.ModuleDoc` | `module_doc()` | None |
+| 10.1 | `Docs.FunctionDoc` | `function_doc()` | None |
+| 10.1 | `Docs.TypeDoc` | `type_doc()` | None |
+| 10.1 | `Docs.ConstructorDoc` | `constructor_doc()` | None |
+| 10.1 | `Docs.ConstantDoc` | `constant_doc()` | None |
+| 10.1 | `Docs.FunctionExample` | `function_example()` | None |
+| 12.6 | `Imports.DependencyLevels` | `dependency_levels()` | The four levels of 12.6 |
+| 12.6 | `Imports.ForbiddenDevelopmentDependencies` | `forbidden_development_dependencies()` | The second table of 12.6 |
 
 ## Read a report
 
-When the rules find nothing, the run prints `No problems.` and exits with code 0.
+This section runs the rules on a small package with two files. The function has a nested `case`, so it breaks two rules: the nested `case`, and the most paths of a function. The test drops a reason.
 
-When a rule finds something, the run prints the problems in groups, one group for each rule:
+### A function with a nested case <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/demo/price.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
-1. The first line of a group names the rule and the count.
+```gleam
+//// Prices as text for people.
+
+/// The currency of a price.
+pub type Currency {
+  /// The euro.
+  Euro
+  /// The US dollar.
+  Dollar
+}
+
+/// Formats a price in cents as text for people.
+///
+/// ```gleam
+/// import price.{Euro, format_price}
+///
+/// format_price(-100, Euro)
+/// // -> "minus euro"
+/// ```
+pub fn format_price(cents: Int, currency: Currency) -> String {
+  case currency {
+    Euro ->
+      case cents < 0 {
+        True -> "minus euro"
+        False -> "euro"
+      }
+    Dollar -> "dollar"
+  }
+}
+```
+
+### A test that drops a reason <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/demo/price_test.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+
+```gleam
+import gleam/int.{parse}
+
+pub fn parse_cents_test() -> Int {
+  case parse("12") {
+    Ok(cents) -> cents
+    Error(_) -> 0
+  }
+}
+```
+
+### A report with problems <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/problems.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+
+```text
+Functions.FewPaths, 1 error
+  A function does one thing. When a function that does work has three paths, move the choice into a function of its own, and call it.
+src/price.gleam:19:1: [Functions.FewPaths] format_price has 3 paths and does more than route, the most is 2: move the case at line 20 into a function of its own
+
+Lint.NoErrorDiscard, 1 error
+  The reason is the only thing that tells a person what went wrong. Without it, a permission problem looks like a missing file.
+test/price_test.gleam:6:5: [Lint.NoErrorDiscard] This pattern drops the reason. Name it and use it. If there is no reason, write `Error(Nil)`.
+
+Lint.NoNestedCase, 1 error
+  Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
+src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
+
+3 problems.
+```
+
+1. Each rule has a group. The first line of a group names the rule and the count.
 2. The next line is the why of the rule, from the text of the standards.
 3. Then each problem has one line: the file, the line, the column, the rule and what to do.
+4. The last line gives the count of all problems.
 
-An error makes the run exit with code 1, so CI fails. To see the why and the link of a rule again, run `gleam run -m our_standards -- explain Lint.NoNestedCase`.
+One change repairs the first two problems: move the inner `case` into a function of its own. An error makes the run exit with code 1, so CI fails. To see the why and the link of a rule again, run `gleam run -m our_standards -- explain Lint.NoNestedCase`.
+
+When the rules find nothing, the run prints one line and exits with code 0.
+
+### A clean run <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+
+```text
+No problems.
+```
 
 ## Change a rule, or turn it off
 
@@ -75,21 +197,23 @@ import dream_quality/standards.{
   type Standards, add_package, create_standards, set_rule,
 }
 import dream_standards.{
-  create_dream_standards, dependency_levels, forbidden_development_dependencies,
-  no_error_discard, no_module_prefix, no_nested_case,
+  create_dream_standards, dependency_levels, few_paths,
+  forbidden_development_dependencies, no_error_discard, no_module_prefix,
+  no_nested_case,
 }
 
 pub fn main() -> Nil {
   run_command(get_standards())
 }
 
-/// The standards of a team outside Dream: a nested case is a warning, the
-/// tests can drop a reason, and the rules about names and Dream packages
-/// are off.
+/// The standards of a team outside Dream: a nested case and a function with
+/// many paths are warnings, the tests can drop a reason, and the rules about
+/// names and Dream packages are off.
 pub fn get_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(no_nested_case() |> set_severity(Warn))
+  |> set_rule(few_paths() |> set_severity(Warn))
   |> set_rule(no_error_discard() |> set_exclude(["test/**"]))
   |> set_rule(no_module_prefix() |> set_severity(Off))
   |> set_rule(dependency_levels() |> set_severity(Off))
@@ -97,7 +221,23 @@ pub fn get_standards() -> Standards {
 }
 ```
 
-1. `no_nested_case() |> set_severity(Warn)` makes the rule a warning. A warning does not fail CI.
+### The run with the changes of the team <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/team.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+
+```text
+Functions.FewPaths, 1 warning
+  A function does one thing. When a function that does work has three paths, move the choice into a function of its own, and call it.
+src/price.gleam:19:1: [Functions.FewPaths] format_price has 3 paths and does more than route, the most is 2: move the case at line 20 into a function of its own
+
+Lint.NoNestedCase, 1 warning
+  Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
+src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
+
+Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
+Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
+2 problems.
+```
+
+1. `no_nested_case() |> set_severity(Warn)` and `few_paths() |> set_severity(Warn)` make the two rules warnings. A warning does not fail CI.
 2. `no_error_discard() |> set_exclude(["test/**"])` leaves out the tests.
 3. `set_severity(Off)` turns a rule off.
 
@@ -105,11 +245,16 @@ Each run shows what you changed, on the `Changed:` line, and the rules that are 
 
 ## Check the rest with the checklist
 
-The five rules prove only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
+The 36 rules prove only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
 
 The rules also prove only a part of some rules:
 
-- **4.2:** the rule reports a public function that starts with the module name. A person checks that each property reader starts with `get_`.
+- **2.2:** the rule knows three calls that keep global state. A person checks other global state and hidden registration.
+- **2.3:** no rule. Two functions with the same body can state two different facts, such as two defaults that are both `10`. A person checks that a new function does not do the job of one that exists.
+- **3.3:** the rule counts the paths of a function. The text gives no limit for the length of a function, so a person checks a function of more than 40 lines.
+- **4.2:** the rules report a public function that starts with the module name, and a public function named `{type}_{field}` that only reads that field. A person checks each other property reader.
+- **4.3:** the rule knows the twelve short forms of the table. A person checks other short forms.
+- **4.8:** the rule knows `do` and `manage`. `process` is also a noun, as in `process_to_text`, so a person checks it, and other verbs that say nothing.
 - **6.1:** the rule reports `Error(_)` in a `case` directly on a call. A person checks a reason that the code drops in another way.
 - **12.6:** the rules know only the packages of the tables. A person checks that each new Dream package has its place in the tables, and that each of the five packages has its project of its own.
 

@@ -1,6 +1,6 @@
 # dream_standards Makefile
 
-.PHONY: build test format lint check-snippets check-hidden-types check-init check clean docs
+.PHONY: build test format lint check-snippets check-hidden-types check-git-lines check-init check clean docs
 
 # Run the tests with the line coverage gate (fails below 100%).
 test:
@@ -23,9 +23,14 @@ check-hidden-types:
 	@gleam export package-interface --out build/interface.json
 	@sh .github/scripts/check-hidden-types.sh build/interface.json
 
-# Start a new package from this rule package and run its standards. It
+# Start a new package from this rule package, run its standards, and
+# compare each output with the file that the docs show. It
 # downloads the packages of the new package, so CI runs it, and make check
 # does not.
+# Check that the Git lines of the docs name the commits that exist.
+check-git-lines:
+	@sh .github/scripts/check-git-lines.sh
+
 check-init:
 	@sh .github/scripts/check-init.sh
 
@@ -43,6 +48,7 @@ check:
 	@gleam test
 	@gleam run -m our_standards
 	@gleam run -m dream_snippets
+	@sh .github/scripts/check-git-lines.sh
 	@gleam docs build
 
 # Build the documentation

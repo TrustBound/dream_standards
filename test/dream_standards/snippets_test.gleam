@@ -1,22 +1,24 @@
 //// The code blocks of the docs: the changes of a team give the standards
-//// that the text says. `.github/scripts/check-init.sh` compares
+//// that the text says, and the Git lines name the commit of Dream Quality
+//// that the package uses. `.github/scripts/check-init.sh` compares
 //// `test/snippets/our_standards.gleam` with the file that `init` writes.
 
 import dream_quality/standards.{get_rules}
 import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/unit.{describe, it}
+import fixtures/package_toml.{read_requirement_line}
 import fixtures/rule_summary.{format_rule}
-import gleam/list
-import snippets/team_changes
+import gleam/list.{map}
+import snippets/team_changes.{get_standards}
 
 pub fn tests() {
   describe("the code blocks of the docs", [
     it("keeps each change of a team to the rules of the package", fn() {
       // Arrange
-      let standards = team_changes.get_standards()
+      let standards = get_standards()
 
       // Act
-      let rules = list.map(get_rules(standards), format_rule)
+      let rules = map(get_rules(standards), format_rule)
 
       // Assert
       rules
@@ -26,13 +28,62 @@ pub fn tests() {
         "Exceptions.UnknownRule: error",
         "Exceptions.Repeated: error",
         "Exceptions.Unused: error",
+        "Lint.BannedCalls: error, include src/**",
+        "Types.NoPairedOptions: error",
         "Lint.NoNestedCase: warn",
-        "Lint.NoErrorDiscard: error, exclude test/**",
+        "Lint.NoAnonymousLogic: error, include src/**",
+        "Lint.NoKeptCapture: error, include src/**",
+        "Functions.FewPaths: warn",
+        "Lint.NoHiddenUnusedParameter: error",
+        "Lint.NoPanic: error, include src/**",
+        "Lint.NoLetAssert: error, include src/**",
+        "Lint.NoAssert: error, include src/**",
+        "Lint.NoTodo: error, include src/**",
+        "Lint.NoEcho: error, include src/**",
         "Naming.NoModulePrefix: off",
+        "Naming.NoPropertyWithoutGet: error",
+        "Naming.BannedWords: error",
+        "Naming.BannedFirstWords: error",
+        "Imports.NoNeedlessQualification: error",
+        "Modules.NoModuleAndFolder: error",
+        "Modules.InternalFolders: error",
+        "Modules.Order: error",
+        "Lint.NoErrorDiscard: error, exclude test/**",
+        "Functions.NoFixedOption: error",
+        "Functions.NoFixedText: error",
+        "Imports.Forbidden: error, include test/**",
+        "Tests.NoLostAssertion: error",
+        "Tests.NoComparedBool: error",
+        "Tests.OneMatcherPerFile: error, include test/**",
+        "Tests.TestFileForModule: error",
+        "Docs.ModuleDoc: error",
+        "Docs.FunctionDoc: error",
+        "Docs.TypeDoc: error",
+        "Docs.ConstructorDoc: error",
+        "Docs.ConstantDoc: error",
+        "Docs.FunctionExample: error",
         "Imports.DependencyLevels: off",
         "Imports.ForbiddenDevelopmentDependencies: off",
       ])
       |> or_fail_with("Expected the changes of the team")
+    }),
+    it("names the same commit of Dream Quality as the package", fn() {
+      // Arrange
+      let package_line =
+        read_requirement_line(path: "gleam.toml", name: "dream_quality")
+
+      // Act
+      let docs_line =
+        read_requirement_line(
+          path: "test/snippets/git_dependencies.toml",
+          name: "dream_quality",
+        )
+
+      // Assert
+      docs_line
+      |> should
+      |> be_equal(package_line)
+      |> or_fail_with("Expected the docs to name the commit of gleam.toml")
     }),
   ])
 }

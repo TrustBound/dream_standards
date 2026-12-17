@@ -39,6 +39,13 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | 🏷️ **No module name in a function name** | `Naming.NoModulePrefix` reports a public function in `src` that starts with the name of its module, for rule 4.2. |
 | 🪜 **Dependencies point down** | `Imports.DependencyLevels` reports a Dream package that ships with a Dream package at its own level or above, for rule 12.6. |
 | 🧰 **The tools in a project of their own** | `Imports.ForbiddenDevelopmentDependencies` reports the five packages of rule 12.6 that use the tools that must check them from outside. |
+| 💥 **No crash in `src`** | `Lint.NoPanic`, `Lint.NoLetAssert`, `Lint.NoAssert`, `Lint.NoTodo` and `Lint.NoEcho`, one rule each, for rule 3.7. |
+| 🧩 **One job for each function** | `Functions.FewPaths` reports a function that does work and has more than two paths, for rule 3.3. No closure in `src` and no hidden unused parameter, for rules 3.2 and 3.6. |
+| 🧱 **Simple, explicit types and calls** | No global state, no options that go together, no fixed option and no fixed text, for rules 2.2, 2.4, 8.3 and 8.8. |
+| 🔤 **Names** | `get_` for a property, no short form of the table of 4.3, and no verb that says nothing, for rules 4.2, 4.3 and 4.8. |
+| 📦 **Imports and modules** | No needless module name, no module that is also a folder, hidden modules in folders, and the order of a file, for rules 5.1, 5.3, 5.4 and 5.5. |
+| 🧪 **Tests** | No test of hidden code, no lost assertion, no compared `Bool`, one matcher in each file, and a test file for each module, for rules 9.1, 9.2, 9.4, 9.5 and 9.6. |
+| 📝 **Doc comments** | A doc comment on each module, public function, type, constructor and constant, and an example for each function, for rule 10.1. |
 | 💡 **A why and a link** | Each rule says why it exists, in the words of the text, and links to its rule in the text. |
 
 ### What a person checks
@@ -48,12 +55,12 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | Feature | What you get |
 | --- | --- |
 | 📖 **The full text** | Each rule with why it exists, a counterexample and a correct example, also as a page of the docs. |
-| ✅ **A checklist** | Section 14 of the text lists what a review checks. A person checks each rule, or part of a rule, that the five rules above do not prove. |
-| 🧪 **Rules that agree with the text** | The tests run each rule on each correct example of the text, and the rule finds nothing. They also run it on each counterexample that it claims, and the rule finds it. |
+| ✅ **A checklist** | Section 14 of the text lists what a review checks. A person checks each rule, or part of a rule, that the rules above do not prove. |
+| 🧪 **Rules that agree with the text** | The tests run each rule on each correct example of the text, and the rule finds nothing. The rules of `todo`, doc comments and test files are not run there, because the examples leave those out on purpose. The tests also run a rule on each counterexample that it claims, and the rule finds it. |
 
 ### Your team decides
 
-[The guide](docs/guides/checking-a-package.md#change-a-rule-or-turn-it-off) changes two rules and turns three off.
+[The guide](docs/guides/checking-a-package.md#change-a-rule-or-turn-it-off) changes three rules and turns three off.
 
 | Feature | What you get |
 | --- | --- |
@@ -79,6 +86,32 @@ pub fn main() -> Nil {
 
 `init` writes this file to `dev/our_standards.gleam`. Run it with `gleam run -m our_standards`.
 
+### What a report shows <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/problems.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#a-report-with-problems-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
+
+```text
+Functions.FewPaths, 1 error
+  A function does one thing. When a function that does work has three paths, move the choice into a function of its own, and call it.
+src/price.gleam:19:1: [Functions.FewPaths] format_price has 3 paths and does more than route, the most is 2: move the case at line 20 into a function of its own
+
+Lint.NoErrorDiscard, 1 error
+  The reason is the only thing that tells a person what went wrong. Without it, a permission problem looks like a missing file.
+test/price_test.gleam:6:5: [Lint.NoErrorDiscard] This pattern drops the reason. Name it and use it. If there is no reason, write `Error(Nil)`.
+
+Lint.NoNestedCase, 1 error
+  Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
+src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
+
+3 problems.
+```
+
+Each rule has a group. The first line names the rule and the count. The second line says why the rule exists, in the words of the standards. Then each problem has one line: the file, the line, the column, the rule and what to do. An error makes the command exit with code 1, so CI fails.
+
+### What you see when it finds nothing <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#a-clean-run-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
+
+```text
+No problems.
+```
+
 ### Change a rule, or turn it off <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#the-changes-of-a-team-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
 ```gleam
@@ -89,21 +122,23 @@ import dream_quality/standards.{
   type Standards, add_package, create_standards, set_rule,
 }
 import dream_standards.{
-  create_dream_standards, dependency_levels, forbidden_development_dependencies,
-  no_error_discard, no_module_prefix, no_nested_case,
+  create_dream_standards, dependency_levels, few_paths,
+  forbidden_development_dependencies, no_error_discard, no_module_prefix,
+  no_nested_case,
 }
 
 pub fn main() -> Nil {
   run_command(get_standards())
 }
 
-/// The standards of a team outside Dream: a nested case is a warning, the
-/// tests can drop a reason, and the rules about names and Dream packages
-/// are off.
+/// The standards of a team outside Dream: a nested case and a function with
+/// many paths are warnings, the tests can drop a reason, and the rules about
+/// names and Dream packages are off.
 pub fn get_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(no_nested_case() |> set_severity(Warn))
+  |> set_rule(few_paths() |> set_severity(Warn))
   |> set_rule(no_error_discard() |> set_exclude(["test/**"]))
   |> set_rule(no_module_prefix() |> set_severity(Off))
   |> set_rule(dependency_levels() |> set_severity(Off))
@@ -111,13 +146,39 @@ pub fn get_standards() -> Standards {
 }
 ```
 
+### The run with the changes of the team <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/team.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#the-run-with-the-changes-of-the-team-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
+
+```text
+Functions.FewPaths, 1 warning
+  A function does one thing. When a function that does work has three paths, move the choice into a function of its own, and call it.
+src/price.gleam:19:1: [Functions.FewPaths] format_price has 3 paths and does more than route, the most is 2: move the case at line 20 into a function of its own
+
+Lint.NoNestedCase, 1 warning
+  Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
+src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
+
+Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
+Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
+2 problems.
+```
+
+The nested case and the paths are warnings now, so the command exits with code 0. The `Changed:` and `Off:` lines show how your rules differ from the standards.
+
 ## Installation
 
 ```sh
 gleam add --dev dream_quality dream_standards
 ```
 
-Dream Standards 0.1.0 is not on Hex yet. Until it is, add it from GitHub as a Git dependency.
+Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are, put these lines in `gleam.toml` in place of the command. Each one names one exact commit.
+
+### The packages from GitHub <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/git_dependencies.toml"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#the-packages-from-github-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
+
+```toml
+[dev-dependencies]
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "75e52465b86d4c290c6ee1c45f83d35628ae09ab" }
+dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "f3ce1588608aab98c48654544492e327b6fbd857" }
+```
 
 ### Write the standards with init <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/commands/start.sh"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#write-the-standards-with-init-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 

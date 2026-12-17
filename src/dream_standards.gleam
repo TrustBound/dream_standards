@@ -7,16 +7,35 @@
 //// is the checklist.
 
 import dream_quality.{
-  type Rule, type RulePackage, create_package, set_link, set_why,
+  type Rule, type RulePackage, create_package, set_include, set_link, set_why,
 }
-import dream_quality/rules/code
+import dream_quality/rules/code.{banned_calls}
+import dream_quality/rules/docs
 import dream_quality/rules/imports
-import dream_quality/rules/names
+import dream_quality/rules/modules.{
+  Imports, PrivateFunctions, PublicFunctions, Types, forbidden_imports,
+}
+import dream_quality/rules/names.{banned_first_words, banned_words}
+import dream_quality/rules/tests
 
 /// The text of the standards at the version of this package. Each link adds
 /// the heading of its rule.
 const text_url =
   "https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md"
+
+/// The calls that keep global state, for rule 2.2: the list of the design.
+const global_state_calls = [
+  "persistent_term:put", "erlang:put", "application:set_env",
+]
+
+/// The short forms that the table of rule 4.3 forbids.
+const short_words = [
+  "ctx", "req", "res", "cfg", "msg", "val", "db", "conn", "args", "err", "idx",
+  "acc",
+]
+
+/// The verbs that say nothing, from rule 4.8.
+const empty_verbs = ["do", "manage"]
 
 /// The levels of rule 12.6, from the lowest: the first table of the rule.
 const levels = [
@@ -52,9 +71,10 @@ const own_projects = [
 /// Creates the rule package with all rules of the Dream Ecosystem Standards
 /// that Dream Quality can prove today. Each rule is an error.
 ///
-/// Returns the package `dream_standards` with five rules:
-/// `Lint.NoNestedCase`, `Lint.NoErrorDiscard`, `Naming.NoModulePrefix`,
-/// `Imports.DependencyLevels` and `Imports.ForbiddenDevelopmentDependencies`.
+/// Returns the package `dream_standards` with 36 rules, in the order of the
+/// text: from `Lint.BannedCalls` for rule 2.2 to
+/// `Imports.ForbiddenDevelopmentDependencies` for rule 12.6. The guide
+/// "Check a package" lists each one.
 ///
 /// ### The standards of a package <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
@@ -71,9 +91,40 @@ const own_projects = [
 /// ```
 pub fn create_dream_standards() -> RulePackage {
   create_package(name: "dream_standards", rules: [
+    no_global_state(),
+    no_paired_options(),
     no_nested_case(),
-    no_error_discard(),
+    no_anonymous_logic(),
+    no_kept_capture(),
+    few_paths(),
+    no_hidden_unused_parameter(),
+    no_panic(),
+    no_let_assert(),
+    no_assert(),
+    no_todo(),
+    no_echo(),
     no_module_prefix(),
+    no_property_without_get(),
+    no_short_words(),
+    no_empty_verbs(),
+    no_needless_qualification(),
+    no_module_and_folder(),
+    internal_folders(),
+    order_in_file(),
+    no_error_discard(),
+    no_fixed_option(),
+    no_fixed_text(),
+    no_hidden_imports_in_tests(),
+    no_lost_assertion(),
+    no_compared_bool(),
+    one_matcher_per_file(),
+    test_file_for_module(),
+    module_doc(),
+    function_doc(),
+    type_doc(),
+    constructor_doc(),
+    constant_doc(),
+    function_example(),
     dependency_levels(),
     forbidden_development_dependencies(),
   ])
@@ -94,21 +145,23 @@ pub fn create_dream_standards() -> RulePackage {
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
 /// import dream_standards.{
-///   create_dream_standards, dependency_levels, forbidden_development_dependencies,
-///   no_error_discard, no_module_prefix, no_nested_case,
+///   create_dream_standards, dependency_levels, few_paths,
+///   forbidden_development_dependencies, no_error_discard, no_module_prefix,
+///   no_nested_case,
 /// }
 ///
 /// pub fn main() -> Nil {
 ///   run_command(get_standards())
 /// }
 ///
-/// /// The standards of a team outside Dream: a nested case is a warning, the
-/// /// tests can drop a reason, and the rules about names and Dream packages
-/// /// are off.
+/// /// The standards of a team outside Dream: a nested case and a function with
+/// /// many paths are warnings, the tests can drop a reason, and the rules about
+/// /// names and Dream packages are off.
 /// pub fn get_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_nested_case() |> set_severity(Warn))
+///   |> set_rule(few_paths() |> set_severity(Warn))
 ///   |> set_rule(no_error_discard() |> set_exclude(["test/**"]))
 ///   |> set_rule(no_module_prefix() |> set_severity(Off))
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
@@ -138,21 +191,23 @@ pub fn no_nested_case() -> Rule {
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
 /// import dream_standards.{
-///   create_dream_standards, dependency_levels, forbidden_development_dependencies,
-///   no_error_discard, no_module_prefix, no_nested_case,
+///   create_dream_standards, dependency_levels, few_paths,
+///   forbidden_development_dependencies, no_error_discard, no_module_prefix,
+///   no_nested_case,
 /// }
 ///
 /// pub fn main() -> Nil {
 ///   run_command(get_standards())
 /// }
 ///
-/// /// The standards of a team outside Dream: a nested case is a warning, the
-/// /// tests can drop a reason, and the rules about names and Dream packages
-/// /// are off.
+/// /// The standards of a team outside Dream: a nested case and a function with
+/// /// many paths are warnings, the tests can drop a reason, and the rules about
+/// /// names and Dream packages are off.
 /// pub fn get_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_nested_case() |> set_severity(Warn))
+///   |> set_rule(few_paths() |> set_severity(Warn))
 ///   |> set_rule(no_error_discard() |> set_exclude(["test/**"]))
 ///   |> set_rule(no_module_prefix() |> set_severity(Off))
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
@@ -183,21 +238,23 @@ pub fn no_error_discard() -> Rule {
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
 /// import dream_standards.{
-///   create_dream_standards, dependency_levels, forbidden_development_dependencies,
-///   no_error_discard, no_module_prefix, no_nested_case,
+///   create_dream_standards, dependency_levels, few_paths,
+///   forbidden_development_dependencies, no_error_discard, no_module_prefix,
+///   no_nested_case,
 /// }
 ///
 /// pub fn main() -> Nil {
 ///   run_command(get_standards())
 /// }
 ///
-/// /// The standards of a team outside Dream: a nested case is a warning, the
-/// /// tests can drop a reason, and the rules about names and Dream packages
-/// /// are off.
+/// /// The standards of a team outside Dream: a nested case and a function with
+/// /// many paths are warnings, the tests can drop a reason, and the rules about
+/// /// names and Dream packages are off.
 /// pub fn get_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_nested_case() |> set_severity(Warn))
+///   |> set_rule(few_paths() |> set_severity(Warn))
 ///   |> set_rule(no_error_discard() |> set_exclude(["test/**"]))
 ///   |> set_rule(no_module_prefix() |> set_severity(Off))
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
@@ -228,21 +285,23 @@ pub fn no_module_prefix() -> Rule {
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
 /// import dream_standards.{
-///   create_dream_standards, dependency_levels, forbidden_development_dependencies,
-///   no_error_discard, no_module_prefix, no_nested_case,
+///   create_dream_standards, dependency_levels, few_paths,
+///   forbidden_development_dependencies, no_error_discard, no_module_prefix,
+///   no_nested_case,
 /// }
 ///
 /// pub fn main() -> Nil {
 ///   run_command(get_standards())
 /// }
 ///
-/// /// The standards of a team outside Dream: a nested case is a warning, the
-/// /// tests can drop a reason, and the rules about names and Dream packages
-/// /// are off.
+/// /// The standards of a team outside Dream: a nested case and a function with
+/// /// many paths are warnings, the tests can drop a reason, and the rules about
+/// /// names and Dream packages are off.
 /// pub fn get_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_nested_case() |> set_severity(Warn))
+///   |> set_rule(few_paths() |> set_severity(Warn))
 ///   |> set_rule(no_error_discard() |> set_exclude(["test/**"]))
 ///   |> set_rule(no_module_prefix() |> set_severity(Off))
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
@@ -275,21 +334,23 @@ pub fn dependency_levels() -> Rule {
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
 /// import dream_standards.{
-///   create_dream_standards, dependency_levels, forbidden_development_dependencies,
-///   no_error_discard, no_module_prefix, no_nested_case,
+///   create_dream_standards, dependency_levels, few_paths,
+///   forbidden_development_dependencies, no_error_discard, no_module_prefix,
+///   no_nested_case,
 /// }
 ///
 /// pub fn main() -> Nil {
 ///   run_command(get_standards())
 /// }
 ///
-/// /// The standards of a team outside Dream: a nested case is a warning, the
-/// /// tests can drop a reason, and the rules about names and Dream packages
-/// /// are off.
+/// /// The standards of a team outside Dream: a nested case and a function with
+/// /// many paths are warnings, the tests can drop a reason, and the rules about
+/// /// names and Dream packages are off.
 /// pub fn get_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_nested_case() |> set_severity(Warn))
+///   |> set_rule(few_paths() |> set_severity(Warn))
 ///   |> set_rule(no_error_discard() |> set_exclude(["test/**"]))
 ///   |> set_rule(no_module_prefix() |> set_severity(Off))
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
@@ -302,4 +363,946 @@ pub fn forbidden_development_dependencies() -> Rule {
     "Without the project of its own, Dream Errors, Dream Test and the tools wait for each other at each new major version of Dream Errors. Then nobody can release first.",
   )
   |> set_link(text_url <> "#126-dependencies-point-down")
+}
+
+/// Creates the rule of rule 2.2: a module in `src` calls no function that keeps
+/// global state.
+///
+/// Returns `Lint.BannedCalls` with the three calls of the design for 2.2:
+/// `persistent_term:put`, `erlang:put` and `application:set_env`, for `src`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_global_state.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_global_state}
+///
+/// /// The Dream standards, with `Lint.BannedCalls` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_global_state() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_global_state() -> Rule {
+  banned_calls(calls: global_state_calls)
+  |> set_include(["src/**"])
+  |> set_why(
+    "If something happens, a reader can see it in the code. There is no global state, no hidden registration, no configuration that acts by itself.",
+  )
+  |> set_link(text_url <> "#22-explicit-is-better-than-implicit")
+}
+
+/// Creates the rule of rule 2.4: two `Option` fields of an opaque or private
+/// type are not always set together.
+///
+/// Returns `Types.NoPairedOptions`, for every Gleam file.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_paired_options.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_paired_options}
+///
+/// /// The Dream standards, with `Types.NoPairedOptions` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_paired_options() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_paired_options() -> Rule {
+  code.no_paired_options()
+  |> set_why(
+    "Choose types that cannot hold a wrong value. That is better than a check that finds the wrong value later.",
+  )
+  |> set_link(text_url <> "#24-make-the-wrong-state-impossible")
+}
+
+/// Creates the rule of rule 3.2: an anonymous function in `src` is one call to
+/// a named function.
+///
+/// Returns `Lint.NoAnonymousLogic`, for `src`. Test files can use `fn() { ...
+/// }` for the body of an `it`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_anonymous_logic.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_anonymous_logic}
+///
+/// /// The Dream standards, with `Lint.NoAnonymousLogic` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_anonymous_logic() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_anonymous_logic() -> Rule {
+  code.no_anonymous_logic()
+  |> set_include(["src/**"])
+  |> set_why(
+    "A closure hides what the code depends on. A named function is searchable, and it has a useful name in a stack trace.",
+  )
+  |> set_link(text_url <> "#32-no-closures-or-anonymous-functions-in-src")
+}
+
+/// Creates the rule of rule 3.2: a capture in `src` goes straight to a
+/// function.
+///
+/// Returns `Lint.NoKeptCapture`, for `src`. It reports a capture that a
+/// function returns or that a `let` keeps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_kept_capture.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_kept_capture}
+///
+/// /// The Dream standards, with `Lint.NoKeptCapture` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_kept_capture() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_kept_capture() -> Rule {
+  code.no_kept_capture()
+  |> set_include(["src/**"])
+  |> set_why(
+    "Do not return a capture or keep it in a variable. Then it is a closure: the place that calls it does not show the value that it holds.",
+  )
+  |> set_link(text_url <> "#32-no-closures-or-anonymous-functions-in-src")
+}
+
+/// Creates the rule of rule 3.3: a function that does more than route has at
+/// most two paths.
+///
+/// Returns `Functions.FewPaths` with `max_paths` 2, for every Gleam file.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/few_paths.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, few_paths}
+///
+/// /// The Dream standards, with `Functions.FewPaths` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(few_paths() |> set_severity(Warn))
+/// }
+/// ```
+pub fn few_paths() -> Rule {
+  code.few_paths(max_paths: 2)
+  |> set_why(
+    "A function does one thing. When a function that does work has three paths, move the choice into a function of its own, and call it.",
+  )
+  |> set_link(text_url <> "#33-one-job-for-each-function")
+}
+
+/// Creates the rule of rule 3.6: a private function that the module only calls
+/// has no parameter that `_` hides.
+///
+/// Returns `Lint.NoHiddenUnusedParameter`, for every Gleam file.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_hidden_unused_parameter.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_hidden_unused_parameter}
+///
+/// /// The Dream standards, with `Lint.NoHiddenUnusedParameter` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_hidden_unused_parameter() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_hidden_unused_parameter() -> Rule {
+  code.no_hidden_unused_parameter()
+  |> set_why(
+    "Do not hide an unused variable with `_`. Use `_name` only when an interface that you do not control needs the parameter.",
+  )
+  |> set_link(text_url <> "#36-no-warnings")
+}
+
+/// Creates the rule of rule 3.7: no `panic` in `src`.
+///
+/// Returns `Lint.NoPanic`, for `src`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_panic.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_panic}
+///
+/// /// The Dream standards, with `Lint.NoPanic` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_panic() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_panic() -> Rule {
+  code.no_panic()
+  |> set_include(["src/**"])
+  |> set_why(
+    "It stops the program of the user. Nobody can handle a crash in a library that they did not write.",
+  )
+  |> set_link(text_url <> "#37-no-panic-let-assert-assert-todo-or-echo-in-src")
+}
+
+/// Creates the rule of rule 3.7: no `let assert` in `src`.
+///
+/// Returns `Lint.NoLetAssert`, for `src`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_let_assert.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_let_assert}
+///
+/// /// The Dream standards, with `Lint.NoLetAssert` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_let_assert() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_let_assert() -> Rule {
+  code.no_let_assert()
+  |> set_include(["src/**"])
+  |> set_why(
+    "It crashes when the value has another shape. Nobody can handle a crash in a library that they did not write.",
+  )
+  |> set_link(text_url <> "#37-no-panic-let-assert-assert-todo-or-echo-in-src")
+}
+
+/// Creates the rule of rule 3.7: no `assert` in `src`.
+///
+/// Returns `Lint.NoAssert`, for `src`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_assert.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_assert}
+///
+/// /// The Dream standards, with `Lint.NoAssert` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_assert() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_assert() -> Rule {
+  code.no_assert()
+  |> set_include(["src/**"])
+  |> set_why(
+    "It crashes when the condition is false. Nobody can handle a crash in a library that they did not write.",
+  )
+  |> set_link(text_url <> "#37-no-panic-let-assert-assert-todo-or-echo-in-src")
+}
+
+/// Creates the rule of rule 3.7: no `todo` in `src`.
+///
+/// Returns `Lint.NoTodo`, for `src`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_todo.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_todo}
+///
+/// /// The Dream standards, with `Lint.NoTodo` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_todo() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_todo() -> Rule {
+  code.no_todo()
+  |> set_include(["src/**"])
+  |> set_why(
+    "It crashes when somebody calls the function. Nobody can handle a crash in a library that they did not write.",
+  )
+  |> set_link(text_url <> "#37-no-panic-let-assert-assert-todo-or-echo-in-src")
+}
+
+/// Creates the rule of rule 3.7: no `echo` in `src`.
+///
+/// Returns `Lint.NoEcho`, for `src`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_echo.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_echo}
+///
+/// /// The Dream standards, with `Lint.NoEcho` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_echo() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_echo() -> Rule {
+  code.no_echo()
+  |> set_include(["src/**"])
+  |> set_why(
+    "It is for debugging. It prints the file and the line into the program of the user, and Gleam refuses to publish it",
+  )
+  |> set_link(text_url <> "#37-no-panic-let-assert-assert-todo-or-echo-in-src")
+}
+
+/// Creates the rule of rule 4.2: a public function that reads a property starts
+/// with `get_`.
+///
+/// Returns `Naming.NoPropertyWithoutGet`. It reports a public function named
+/// `{type}_{field}` that only reads that field.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_property_without_get.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_property_without_get}
+///
+/// /// The Dream standards, with `Naming.NoPropertyWithoutGet` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_property_without_get() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_property_without_get() -> Rule {
+  names.no_property_without_get()
+  |> set_why(
+    "One rule covers every function. The name also says what it reads when it is imported unqualified.",
+  )
+  |> set_link(text_url <> "#42-do-not-repeat-the-module-name")
+}
+
+/// Creates the rule of rule 4.3: no name has a short form that the table of 4.3
+/// forbids.
+///
+/// Returns `Naming.BannedWords` with the twelve short forms of the table of
+/// 4.3: `ctx`, `req`, `res`, `cfg`, `msg`, `val`, `db`, `conn`, `args`, `err`,
+/// `idx` and `acc`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_short_words.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_short_words}
+///
+/// /// The Dream standards, with `Naming.BannedWords` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_short_words() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_short_words() -> Rule {
+  banned_words(words: short_words)
+  |> set_why("Do not shorten a name.")
+  |> set_link(text_url <> "#43-full-words")
+}
+
+/// Creates the rule of rule 4.8: no function starts with a verb that says
+/// nothing.
+///
+/// Returns `Naming.BannedFirstWords` with `do` and `manage`, two of the
+/// three verbs of 4.8. `process` is also a noun, as in `process_to_text`
+/// or a function that gives the tests about processes, so a person checks
+/// it from the checklist.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_empty_verbs.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_empty_verbs}
+///
+/// /// The Dream standards, with `Naming.BannedFirstWords` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_empty_verbs() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_empty_verbs() -> Rule {
+  banned_first_words(words: empty_verbs)
+  |> set_why(
+    "Words such as `process_`, `do_` and `manage_` say nothing, so they are not allowed.",
+  )
+  |> set_link(text_url <> "#48-when-no-prefix-fits")
+}
+
+/// Creates the rule of rule 5.1: a name keeps its module only when another name
+/// clashes.
+///
+/// Returns `Imports.NoNeedlessQualification`, for every Gleam file.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_needless_qualification.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_needless_qualification}
+///
+/// /// The Dream standards, with `Imports.NoNeedlessQualification` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_needless_qualification() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_needless_qualification() -> Rule {
+  modules.no_needless_qualification()
+  |> set_why(
+    "Dream code reads as a pipe of plain words. A prefix on each step is noise.",
+  )
+  |> set_link(text_url <> "#51-import-names-unqualified")
+}
+
+/// Creates the rule of rule 5.3: no name is both a public module and a folder
+/// of public modules.
+///
+/// Returns `Modules.NoModuleAndFolder`. The main module of the package gets no
+/// report.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_module_and_folder.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_module_and_folder}
+///
+/// /// The Dream standards, with `Modules.NoModuleAndFolder` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_module_and_folder() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_module_and_folder() -> Rule {
+  modules.no_module_and_folder()
+  |> set_why("A name is never both a public module and a public folder.")
+  |> set_link(text_url <> "#53-split-by-responsibility-never-by-length")
+}
+
+/// Creates the rule of rule 5.4: each hidden module is in the folder of its job
+/// under `internal/`.
+///
+/// Returns `Modules.InternalFolders`. It reports a module directly in
+/// `<package>/internal/`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/internal_folders.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, internal_folders}
+///
+/// /// The Dream standards, with `Modules.InternalFolders` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(internal_folders() |> set_severity(Warn))
+/// }
+/// ```
+pub fn internal_folders() -> Rule {
+  modules.internal_folders()
+  |> set_why("In `internal/`, each module is in the folder of its job.")
+  |> set_link(text_url <> "#54-hidden-code-goes-under-internal")
+}
+
+/// Creates the rule of rule 5.5: the parts of a file come in the order of 5.5.
+///
+/// Returns `Modules.Order` with the order imports, types, public functions,
+/// private functions. 5.5 does not place constants, so the rule does not check
+/// them. The text gives no why for 5.5, so the rule has none.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/order_in_file.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, order_in_file}
+///
+/// /// The Dream standards, with `Modules.Order` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(order_in_file() |> set_severity(Warn))
+/// }
+/// ```
+pub fn order_in_file() -> Rule {
+  modules.order_in_file(order: [
+    Imports,
+    Types,
+    PublicFunctions,
+    PrivateFunctions,
+  ])
+  |> set_link(text_url <> "#55-order-in-a-file")
+}
+
+/// Creates the rule of rule 8.3: a private function does not take an `Option`
+/// that each call gives the same way.
+///
+/// Returns `Functions.NoFixedOption`, for every Gleam file.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_fixed_option.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_fixed_option}
+///
+/// /// The Dream standards, with `Functions.NoFixedOption` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_fixed_option() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_fixed_option() -> Rule {
+  code.no_fixed_option()
+  |> set_why(
+    "A fact that is always needed is an argument of the constructor. A fact that is optional or can repeat is a pipe step.",
+  )
+  |> set_link(text_url <> "#83-build-with-a-pipe-end-with-one-call")
+}
+
+/// Creates the rule of rule 8.8: a private function does not choose by a fixed
+/// text that each call gives.
+///
+/// Returns `Functions.NoFixedText`, for every Gleam file.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_fixed_text.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_fixed_text}
+///
+/// /// The Dream standards, with `Functions.NoFixedText` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_fixed_text() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_fixed_text() -> Rule {
+  code.no_fixed_text()
+  |> set_why(
+    "A wrong name does not compile. A handler for a different message does not compile either.",
+  )
+  |> set_link(text_url <> "#88-pass-values-not-names-in-text")
+}
+
+/// Creates the rule of rule 9.1: no test imports a module under `internal/`.
+///
+/// Returns `Imports.Forbidden` with the patterns `*/internal` and
+/// `*/internal/**`, for `test`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_hidden_imports_in_tests.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_hidden_imports_in_tests}
+///
+/// /// The Dream standards, with `Imports.Forbidden` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_hidden_imports_in_tests() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_hidden_imports_in_tests() -> Rule {
+  forbidden_imports(modules: ["*/internal", "*/internal/**"])
+  |> set_include(["test/**"])
+  |> set_why(
+    "Tests call the public API, the way that a user does. They do not test private functions, and they do not call modules under `internal/`.",
+  )
+  |> set_link(text_url <> "#91-test-as-a-user")
+}
+
+/// Creates the rule of rule 9.2: no test throws the result of an assertion
+/// away.
+///
+/// Returns `Tests.NoLostAssertion` with the end of an assertion of Dream Test,
+/// `dream_test/matchers.or_fail_with`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_lost_assertion.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_lost_assertion}
+///
+/// /// The Dream standards, with `Tests.NoLostAssertion` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_lost_assertion() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_lost_assertion() -> Rule {
+  tests.no_lost_assertion(assertions: ["dream_test/matchers.or_fail_with"])
+  |> set_why("It makes one assertion and compares exact values.")
+  |> set_link(text_url <> "#92-each-test-is-written-out")
+}
+
+/// Creates the rule of rule 9.4: no matcher of `Bool` gets a comparison that
+/// the test wrote.
+///
+/// Returns `Tests.NoComparedBool` with the matchers `be_true` and `be_false` of
+/// Dream Test, and its step `should`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_compared_bool.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_compared_bool}
+///
+/// /// The Dream standards, with `Tests.NoComparedBool` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_compared_bool() |> set_severity(Warn))
+/// }
+/// ```
+pub fn no_compared_bool() -> Rule {
+  tests.no_compared_bool(
+    matchers: ["dream_test/matchers.be_true", "dream_test/matchers.be_false"],
+    steps: ["dream_test/matchers.should"],
+  )
+  |> set_why("Do not compute a `Bool` or a count and then compare it.")
+  |> set_link(text_url <> "#94-every-assertion-is-a-matcher")
+}
+
+/// Creates the rule of rule 9.5: a file has one custom matcher.
+///
+/// Returns `Tests.OneMatcherPerFile` with the result type of a matcher of Dream
+/// Test, `dream_test/types.MatchResult`, for the files of `test`. Rule 9.5
+/// puts a custom matcher in `test/matchers/`. The matchers in `src` of a test
+/// package are its API, so the rule does not read them.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/one_matcher_per_file.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, one_matcher_per_file}
+///
+/// /// The Dream standards, with `Tests.OneMatcherPerFile` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(one_matcher_per_file() |> set_severity(Warn))
+/// }
+/// ```
+pub fn one_matcher_per_file() -> Rule {
+  tests.one_matcher_per_file(type_name: "dream_test/types.MatchResult")
+  |> set_include(["test/**"])
+  |> set_why(
+    "Put it in `test/matchers/`, one for each file, made so that other tests can use it.",
+  )
+  |> set_link(text_url <> "#95-a-custom-matcher-has-its-own-file")
+}
+
+/// Creates the rule of rule 9.6: each public module with a public function has
+/// a test file.
+///
+/// Returns `Tests.TestFileForModule`. A hidden module, or a module with only
+/// types or constants, needs no test file.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/test_file_for_module.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, test_file_for_module}
+///
+/// /// The Dream standards, with `Tests.TestFileForModule` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(test_file_for_module() |> set_severity(Warn))
+/// }
+/// ```
+pub fn test_file_for_module() -> Rule {
+  tests.test_file_for_module()
+  |> set_why("Tests call the public API, the way that a user does.")
+  |> set_link(text_url <> "#96-where-test-code-goes")
+}
+
+/// Creates the rule of rule 10.1: each module in `src` starts with a `////`
+/// doc.
+///
+/// Returns `Docs.ModuleDoc`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/module_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, module_doc}
+///
+/// /// The Dream standards, with `Docs.ModuleDoc` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(module_doc() |> set_severity(Warn))
+/// }
+/// ```
+pub fn module_doc() -> Rule {
+  docs.module_doc()
+  |> set_why("Each module starts with a `////` doc.")
+  |> set_link(text_url <> "#101-document-every-public-item")
+}
+
+/// Creates the rule of rule 10.1: each public function in `src` has a doc
+/// comment.
+///
+/// Returns `Docs.FunctionDoc`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/function_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, function_doc}
+///
+/// /// The Dream standards, with `Docs.FunctionDoc` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(function_doc() |> set_severity(Warn))
+/// }
+/// ```
+pub fn function_doc() -> Rule {
+  docs.function_doc()
+  |> set_why(
+    "A public name is a promise to every user. Each public type, constructor, field, function and constant has a doc comment and a test.",
+  )
+  |> set_link(text_url <> "#101-document-every-public-item")
+}
+
+/// Creates the rule of rule 10.1: each public type in `src` has a doc comment.
+///
+/// Returns `Docs.TypeDoc`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/type_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, type_doc}
+///
+/// /// The Dream standards, with `Docs.TypeDoc` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(type_doc() |> set_severity(Warn))
+/// }
+/// ```
+pub fn type_doc() -> Rule {
+  docs.type_doc()
+  |> set_why(
+    "A public name is a promise to every user. Each public type, constructor, field, function and constant has a doc comment and a test.",
+  )
+  |> set_link(text_url <> "#101-document-every-public-item")
+}
+
+/// Creates the rule of rule 10.1: each constructor of a public type in `src`
+/// has a doc comment.
+///
+/// Returns `Docs.ConstructorDoc`. The constructors of an opaque type do not
+/// count.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/constructor_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{constructor_doc, create_dream_standards}
+///
+/// /// The Dream standards, with `Docs.ConstructorDoc` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(constructor_doc() |> set_severity(Warn))
+/// }
+/// ```
+pub fn constructor_doc() -> Rule {
+  docs.constructor_doc()
+  |> set_why(
+    "A public name is a promise to every user. Each public type, constructor, field, function and constant has a doc comment and a test.",
+  )
+  |> set_link(text_url <> "#101-document-every-public-item")
+}
+
+/// Creates the rule of rule 10.1: each public constant in `src` has a doc
+/// comment.
+///
+/// Returns `Docs.ConstantDoc`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/constant_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{constant_doc, create_dream_standards}
+///
+/// /// The Dream standards, with `Docs.ConstantDoc` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(constant_doc() |> set_severity(Warn))
+/// }
+/// ```
+pub fn constant_doc() -> Rule {
+  docs.constant_doc()
+  |> set_why(
+    "A public name is a promise to every user. Each public type, constructor, field, function and constant has a doc comment and a test.",
+  )
+  |> set_link(text_url <> "#101-document-every-public-item")
+}
+
+/// Creates the rule of rule 10.1: the doc comment of each public function in
+/// `src` has an example.
+///
+/// Returns `Docs.FunctionExample`. It reports a doc comment with no Gleam
+/// block.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/function_example.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, function_example}
+///
+/// /// The Dream standards, with `Docs.FunctionExample` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(function_example() |> set_severity(Warn))
+/// }
+/// ```
+pub fn function_example() -> Rule {
+  docs.function_example()
+  |> set_why("Then give an example with its imports.")
+  |> set_link(text_url <> "#101-document-every-public-item")
 }
