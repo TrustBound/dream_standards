@@ -1,0 +1,29 @@
+name = "dream_standards"
+version = "0.1.0"
+description = "The Dream Ecosystem Standards, checked by Dream Quality."
+licences = ["MIT"]
+repository = { type = "github", user = "TrustBound", repo = "dream_standards" }
+links = [
+    { title = "Documentation", href = "https://hexdocs.pm/dream_standards" },
+    { title = "GitHub", href = "https://github.com/TrustBound/dream_standards" },
+]
+
+[dependencies]
+gleam_stdlib = ">= 1.0.0 and < 2.0.0"
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "9d6c43055b5b9371a3d78d5fb8b5b5779ff0edf6" }
+
+[dev-dependencies]
+dream_test = ">= 3.0.0 and < 4.0.0"
+dream_snippets = ">= 1.0.0 and < 2.0.0"
+simplifile = ">= 2.7.0 and < 3.0.0"
+
+[documentation]
+pages = [
+  { title = "Check a package", path = "checking-a-package.html", source = "./docs/guides/checking-a-package.md" },
+  { title = "A project of its own", path = "own-project.html", source = "./docs/guides/own-project.md" },
+  { title = "Dream Ecosystem Standards", path = "dream-ecosystem-standards.html", source = "./DREAM_ECOSYSTEM_STANDARDS.md" },
+]
+
+[tools.dream_snippets]
+checked_from_version = "0.1.0"
+tested_files = ["test", ".github", "gleam.toml", "Makefile"]

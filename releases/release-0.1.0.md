@@ -1,0 +1,68 @@
+# Dream Standards 0.1.0 Release Notes
+
+**Release Date:** not released yet
+
+Dream Standards 0.1.0 is the first release. It gives the rules of the Dream Ecosystem Standards that Dream Quality can prove, and the full text of the standards.
+
+## Key Highlights
+
+- **Five rules of the standards, ready to run:** rules 3.1, 4.2, 6.1 and the two tables of 12.6, each with a why from the text and a link to its rule.
+- **The text of the standards:** all 67 rules, with the review checklist for the rules that a person checks.
+- **Rules that agree with the text:** each rule finds nothing in the correct examples of the text, and finds each counterexample that it claims.
+- **Your team decides:** change each rule or turn it off with `set_rule`.
+
+## What's New
+
+### The standards of a package <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+
+```gleam
+import dream_quality/command.{run_command}
+import dream_quality/standards.{add_package, create_standards}
+import dream_standards.{create_dream_standards}
+
+pub fn main() -> Nil {
+  create_standards()
+  |> add_package(create_dream_standards())
+  |> run_command
+}
+```
+
+`gleam run -m dream_quality -- init --package=dream_standards` writes this file.
+
+## Known Limits
+
+- Dream Standards and Dream Quality are not on Hex yet. Until they are, `gleam.toml` names one exact commit of Dream Quality.
+- The five rules prove a part of the standards. A person checks the rest from section 14 of the text.
+
+## Testing
+
+- 60 tests, 0 failed, 100% line coverage of `src` (16 of 16 lines). Gleam 1.19.2, Erlang/OTP 29, macOS 27.2.1 on an Apple M1 Max with 64 GB
+- The tests read the 73 Gleam blocks of the text: 41 correct examples and 32 counterexamples
+- Each code rule runs on all 41 correct examples and finds nothing
+- The rules of 12.6 run on each row of the two tables of the rule
+- The code rules run on six examples of the docs of the `dream` package, and give what those docs say about each one
+- Dream Standards runs its rules on its own code, and finds no problem
+- CI starts a new package with `init --package=dream_standards` and runs its standards
+
+## Upgrading
+
+### Migration Guide
+
+This is the first release, so there is nothing to change. Add the packages:
+
+```sh
+gleam add --dev dream_quality dream_standards
+```
+
+## Documentation
+
+- [README](https://github.com/TrustBound/dream_standards/blob/0.1.0/README.md)
+- [Check a package](https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md)
+- [A project of its own](https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/own-project.md)
+- [The Dream Ecosystem Standards](https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md)
+- [HexDocs](https://hexdocs.pm/dream_standards)
+
+## Community
+
+- [GitHub Issues](https://github.com/TrustBound/dream_standards/issues)
+- [GitHub Discussions](https://github.com/TrustBound/dream/discussions)
