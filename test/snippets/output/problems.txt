@@ -1,9 +1,13 @@
+Functions.FewPaths, 1 error
+  A function does one thing. When a function that does work has three paths, move the choice into a function of its own, and call it.
+src/price.gleam:19:1: [Functions.FewPaths] format_price has 3 paths and does more than route, the most is 2: move the case at line 20 into a function of its own
+
 Lint.NoErrorDiscard, 1 error
   The reason is the only thing that tells a person what went wrong. Without it, a permission problem looks like a missing file.
 test/price_test.gleam:6:5: [Lint.NoErrorDiscard] This pattern drops the reason. Name it and use it. If there is no reason, write `Error(Nil)`.
 
 Lint.NoNestedCase, 1 error
   Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
-src/price.gleam:9:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
+src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
 
-2 problems.
+3 problems.

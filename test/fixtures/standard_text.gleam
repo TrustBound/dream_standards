@@ -7,13 +7,16 @@
 //// A block after a line that names its module, such as "in
 //// `router.gleam`", is that module. Every other block is the module `shop`.
 
-import dream_quality.{type Rule, get_why}
+import dream_quality.{type Rule, get_link, get_name, get_why}
 import dream_quality/sample.{type Sample, add_file, create_sample}
-import gleam/int
-import gleam/list
+import gleam/int.{to_string}
+import gleam/list.{count, filter, filter_map, flat_map, fold, map, reverse}
 import gleam/option.{None, Some}
-import gleam/string
-import simplifile
+import gleam/string.{
+  concat, drop_end, drop_start, ends_with, join, lowercase, replace, split,
+  split_once, starts_with, to_graphemes,
+}
+import simplifile.{read}
 
 /// What the text says about a block.
 pub type Verdict {
@@ -58,7 +61,7 @@ pub const text_path = "DREAM_ECOSYSTEM_STANDARDS.md"
 
 /// The text of the standards.
 pub fn read_text() -> String {
-  let assert Ok(text) = simplifile.read(text_path)
+  let assert Ok(text) = read(text_path)
   text
 }
 
@@ -75,28 +78,88 @@ pub fn get_blocks() -> List(Block) {
       lines: [],
       blocks: [],
     )
-  let end = read_lines(string.split(read_text(), "\n"), start)
-  list.reverse(end.blocks)
+  let end = read_lines(split(read_text(), "\n"), start)
+  reverse(end.blocks)
 }
 
 /// A sample with each block of the text that has this verdict.
 pub fn create_verdict_sample(verdict: Verdict) -> Sample {
   get_blocks()
-  |> list.filter(has_verdict(_, verdict))
+  |> filter(has_verdict(_, verdict))
   |> create_blocks_sample
 }
 
 /// A sample with the blocks of one section that have this verdict.
 pub fn create_section_sample(section: String, verdict: Verdict) -> Sample {
   get_blocks()
-  |> list.filter(has_verdict(_, verdict))
-  |> list.filter(is_in_section(_, section))
+  |> filter(has_verdict(_, verdict))
+  |> filter(is_in_section(_, section))
   |> create_blocks_sample
 }
 
 /// Says if the text shows the block as a counterexample.
 pub fn is_counterexample(block: Block) -> Bool {
   block.verdict == Counterexample
+}
+
+/// The path of a block in a sample, such as `src/s4_2_1/router.gleam`.
+pub fn get_block_path(block: Block) -> String {
+  let folder =
+    "s" <> replace(block.section, ".", "_") <> "_" <> to_string(block.number)
+  case string.contains(block.source, "import dream_test") {
+    True -> "test/" <> folder <> "/" <> block.module <> "_test.gleam"
+    False -> "src/" <> folder <> "/" <> block.module <> ".gleam"
+  }
+}
+
+/// The anchor of each `##` and `###` heading of the text, as GitHub makes
+/// it: `31-never-nest-case` for "3.1 Never nest `case`".
+pub fn get_heading_anchors() -> List(String) {
+  read_text()
+  |> split("\n")
+  |> filter_map(get_heading)
+  |> map(create_anchor)
+}
+
+/// The sentences of a why that are not in the text. Case, `**` and the
+/// backticks do not count.
+pub fn get_missing_sentences(why: String) -> List(String) {
+  let text = normalize(read_text())
+  why
+  |> split(". ")
+  |> map(normalize)
+  |> filter(is_missing(_, text))
+}
+
+/// The anchor of each link of the rules that no heading of the text has.
+/// A rule with no link counts as a missing anchor too.
+pub fn get_missing_anchors(rules: List(Rule)) -> List(String) {
+  let anchors = get_heading_anchors()
+  rules
+  |> map(get_link_anchor)
+  |> filter(is_unknown_anchor(_, anchors))
+}
+
+/// The sentences of the whys of the rules that are not in the text. A rule
+/// with no why has nothing to miss.
+pub fn get_missing_why_sentences(rules: List(Rule)) -> List(String) {
+  flat_map(rules, get_missing_rule_sentences)
+}
+
+/// The version in `gleam.toml`.
+pub fn read_package_version() -> String {
+  let assert Ok(toml) = read("gleam.toml")
+  let assert Ok(#(_, rest)) = split_once(toml, "\nversion = \"")
+  let assert Ok(#(version, _)) = split_once(rest, "\"")
+  version
+}
+
+/// The number of sentences in the why of a rule, and 0 with no why.
+pub fn count_why_sentences(rule: Rule) -> Int {
+  case get_why(rule) {
+    Some(why) -> list.length(split(why, ". "))
+    None -> 0
+  }
 }
 
 fn has_verdict(block: Block, verdict: Verdict) -> Bool {
@@ -109,7 +172,7 @@ fn is_in_section(block: Block, section: String) -> Bool {
 
 fn create_blocks_sample(blocks: List(Block)) -> Sample {
   let assert [first, ..rest] = blocks
-  list.fold(
+  fold(
     rest,
     create_sample(path: get_block_path(first), source: first.source),
     add_block,
@@ -118,19 +181,6 @@ fn create_blocks_sample(blocks: List(Block)) -> Sample {
 
 fn add_block(sample: Sample, block: Block) -> Sample {
   add_file(sample:, path: get_block_path(block), source: block.source)
-}
-
-/// The path of a block in a sample, such as `src/s4_2_1/router.gleam`.
-pub fn get_block_path(block: Block) -> String {
-  let folder =
-    "s"
-    <> string.replace(block.section, ".", "_")
-    <> "_"
-    <> int.to_string(block.number)
-  case string.contains(block.source, "import dream_test") {
-    True -> "test/" <> folder <> "/" <> block.module <> "_test.gleam"
-    False -> "src/" <> folder <> "/" <> block.module <> ".gleam"
-  }
 }
 
 fn read_lines(lines: List(String), state: State) -> State {
@@ -159,17 +209,22 @@ fn read_text_line(line: String, state: State) -> State {
 }
 
 fn get_number(heading: String) -> String {
-  let assert [number, ..] = string.split(heading, " ")
-  case string.ends_with(number, ".") {
-    True -> string.drop_end(number, 1)
+  let assert [number, ..] = split(heading, " ")
+  case ends_with(number, ".") {
+    True -> drop_end(number, 1)
     False -> number
   }
 }
 
 fn open_block(line: String, state: State) -> State {
   let fence = get_fence(line, "")
-  let language = string.drop_start(line, string.length(fence))
-  let state = State(..state, fence:, is_gleam: language == "gleam", lines: [])
+  let language = drop_start(line, string.length(fence))
+  State(..state, fence:, is_gleam: language == "gleam", lines: [])
+  |> set_block_place
+}
+
+/// The verdict and the module of a new block, from the line before it.
+fn set_block_place(state: State) -> State {
   case state.last {
     AfterBlock -> state
     Prose(line:) ->
@@ -186,21 +241,21 @@ fn get_fence(line: String, fence: String) -> String {
 }
 
 fn get_verdict(line: String) -> Verdict {
-  case string.starts_with(line, "❌") {
+  case starts_with(line, "❌") {
     True -> Counterexample
     False -> Correct
   }
 }
 
 fn get_module(line: String) -> String {
-  case string.split_once(line, "in `") {
+  case split_once(line, "in `") {
     Ok(#(_, rest)) -> get_module_before_extension(rest)
     Error(Nil) -> "shop"
   }
 }
 
 fn get_module_before_extension(text: String) -> String {
-  case string.split_once(text, ".gleam`") {
+  case split_once(text, ".gleam`") {
     Ok(#(module, _)) -> module
     Error(Nil) -> "shop"
   }
@@ -220,21 +275,12 @@ fn create_block(state: State) -> Block {
     number: count_section_blocks(state.blocks, state.section) + 1,
     verdict: state.verdict,
     module: state.module,
-    source: string.join(list.reverse(state.lines), "\n") <> "\n",
+    source: join(reverse(state.lines), "\n") <> "\n",
   )
 }
 
 fn count_section_blocks(blocks: List(Block), section: String) -> Int {
-  list.count(blocks, is_in_section(_, section))
-}
-
-/// The anchor of each `##` and `###` heading of the text, as GitHub makes
-/// it: `31-never-nest-case` for "3.1 Never nest `case`".
-pub fn get_heading_anchors() -> List(String) {
-  read_text()
-  |> string.split("\n")
-  |> list.filter_map(get_heading)
-  |> list.map(create_anchor)
+  count(blocks, is_in_section(_, section))
 }
 
 fn get_heading(line: String) -> Result(String, Nil) {
@@ -246,50 +292,49 @@ fn get_heading(line: String) -> Result(String, Nil) {
 }
 
 fn create_anchor(heading: String) -> String {
-  string.lowercase(heading)
-  |> string.to_graphemes
-  |> list.filter(is_anchor_grapheme)
-  |> string.concat
-  |> string.replace(" ", "-")
+  lowercase(heading)
+  |> to_graphemes
+  |> filter(is_anchor_grapheme)
+  |> concat
+  |> replace(" ", "-")
 }
 
 fn is_anchor_grapheme(grapheme: String) -> Bool {
   string.contains("abcdefghijklmnopqrstuvwxyz0123456789 -_", grapheme)
 }
 
-/// The sentences of a why that are not in the text. Case, `**` and the
-/// backticks do not count.
-pub fn get_missing_sentences(why: String) -> List(String) {
-  let text = normalize(read_text())
-  why
-  |> string.split(". ")
-  |> list.map(normalize)
-  |> list.filter(is_missing(_, text))
-}
-
 fn normalize(text: String) -> String {
   text
-  |> string.lowercase
-  |> string.replace("**", "")
-  |> string.replace("`", "")
+  |> lowercase
+  |> replace("**", "")
+  |> replace("`", "")
 }
 
 fn is_missing(sentence: String, text: String) -> Bool {
   !string.contains(text, sentence)
 }
 
-/// The version in `gleam.toml`.
-pub fn read_package_version() -> String {
-  let assert Ok(toml) = simplifile.read("gleam.toml")
-  let assert Ok(#(_, rest)) = string.split_once(toml, "\nversion = \"")
-  let assert Ok(#(version, _)) = string.split_once(rest, "\"")
-  version
+fn get_link_anchor(rule: Rule) -> String {
+  case get_link(rule) {
+    Some(link) -> get_anchor_of_link(link)
+    None -> "no link: " <> get_name(rule)
+  }
 }
 
-/// The number of sentences in the why of a rule, and 0 with no why.
-pub fn count_why_sentences(rule: Rule) -> Int {
+fn get_anchor_of_link(link: String) -> String {
+  case split_once(link, "#") {
+    Ok(#(_, anchor)) -> anchor
+    Error(Nil) -> "no anchor: " <> link
+  }
+}
+
+fn is_unknown_anchor(anchor: String, anchors: List(String)) -> Bool {
+  !list.contains(anchors, anchor)
+}
+
+fn get_missing_rule_sentences(rule: Rule) -> List(String) {
   case get_why(rule) {
-    Some(why) -> list.length(string.split(why, ". "))
-    None -> 0
+    Some(why) -> get_missing_sentences(why)
+    None -> []
   }
 }

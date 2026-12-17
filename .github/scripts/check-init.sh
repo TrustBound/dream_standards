@@ -34,7 +34,22 @@ gleam_stdlib = ">= 1.0.0 and < 2.0.0"
 $quality
 dream_standards = { path = "$root" }
 TOML
-printf 'pub fn get_greeting() -> String {\n  "Hello"\n}\n' > "$project/src/init_check.gleam"
+# A module that meets the rules: a module doc, a doc comment with an
+# example, and a test file of the same name.
+cat > "$project/src/init_check.gleam" <<'GLEAM'
+//// The greeting of the package.
+
+/// Gets the greeting of the package.
+///
+/// ```gleam
+/// get_greeting()
+/// // -> "Hello"
+/// ```
+pub fn get_greeting() -> String {
+  "Hello"
+}
+GLEAM
+printf 'pub fn main() -> Nil {\n  Nil\n}\n' > "$project/test/init_check_test.gleam"
 
 cd "$project"
 

@@ -9,7 +9,9 @@ import dream_standards/snippets_test
 import dream_test/coverage.{json_path, minimum_percent, show_missing}
 import dream_test/reporters/bdd
 import dream_test/reporters/progress
-import dream_test/runner.{exit_on_failure, progress_reporter, results_reporters}
+import dream_test/runner.{
+  exit_on_failure, progress_reporter, results_reporters, run,
+}
 
 pub fn main() {
   runner.new([
@@ -28,5 +30,5 @@ pub fn main() {
     |> json_path("build/coverage/coverage.json"),
   )
   |> exit_on_failure()
-  |> runner.run()
+  |> run()
 }

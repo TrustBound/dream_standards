@@ -1,9 +1,9 @@
 //// The `gleam.toml` of a package, as a sample for the rules of 12.6.
 
 import dream_quality/sample.{type Sample, create_sample}
-import gleam/list
-import gleam/string
-import simplifile
+import gleam/list.{find, map}
+import gleam/string.{join, split, starts_with}
+import simplifile.{read}
 
 /// A sample with the `gleam.toml` of the package `name`. It ships with
 /// `gleam_stdlib` and with `dependencies`, and uses `development` for its
@@ -37,6 +37,16 @@ pub fn format_requirement(name: String) -> String {
   name <> " = \">= 1.0.0 and < 2.0.0\""
 }
 
+/// The line of the requirement `name` in the TOML file at `path`, such as
+/// `dream_quality = { git = "...", ref = "..." }`.
+pub fn read_requirement_line(path path: String, name name: String) -> String {
+  let assert Ok(text) = read(path)
+  let assert Ok(line) =
+    split(text, "\n")
+    |> find(starts_with(_, name <> " = "))
+  line
+}
+
 fn format_toml(
   name: String,
   dependencies: List(String),
@@ -44,19 +54,9 @@ fn format_toml(
   development_table: String,
 ) -> String {
   ["name = \"" <> name <> "\"", "", "[dependencies]"]
-  |> list.append(list.map(["gleam_stdlib", ..dependencies], format_requirement))
+  |> list.append(map(["gleam_stdlib", ..dependencies], format_requirement))
   |> list.append(["", "[" <> development_table <> "]"])
-  |> list.append(list.map(development, format_requirement))
-  |> string.join("\n")
+  |> list.append(map(development, format_requirement))
+  |> join("\n")
   |> string.append("\n")
-}
-
-/// The line of the requirement `name` in the TOML file at `path`, such as
-/// `dream_quality = { git = "...", ref = "..." }`.
-pub fn read_requirement_line(path path: String, name name: String) -> String {
-  let assert Ok(text) = simplifile.read(path)
-  let assert Ok(line) =
-    string.split(text, "\n")
-    |> list.find(string.starts_with(_, name <> " = "))
-  line
 }

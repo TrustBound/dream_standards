@@ -8,17 +8,17 @@ import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/unit.{describe, it}
 import fixtures/package_toml.{read_requirement_line}
 import fixtures/rule_summary.{format_rule}
-import gleam/list
-import snippets/team_changes
+import gleam/list.{map}
+import snippets/team_changes.{get_standards}
 
 pub fn tests() {
   describe("the code blocks of the docs", [
     it("keeps each change of a team to the rules of the package", fn() {
       // Arrange
-      let standards = team_changes.get_standards()
+      let standards = get_standards()
 
       // Act
-      let rules = list.map(get_rules(standards), format_rule)
+      let rules = map(get_rules(standards), format_rule)
 
       // Assert
       rules
@@ -28,9 +28,41 @@ pub fn tests() {
         "Exceptions.UnknownRule: error",
         "Exceptions.Repeated: error",
         "Exceptions.Unused: error",
+        "Lint.BannedCalls: error, include src/**",
+        "Lint.NoCopiedFunction: error",
+        "Types.NoPairedOptions: error",
         "Lint.NoNestedCase: warn",
-        "Lint.NoErrorDiscard: error, exclude test/**",
+        "Lint.NoAnonymousLogic: error, include src/**",
+        "Lint.NoKeptCapture: error, include src/**",
+        "Functions.FewPaths: warn",
+        "Lint.NoHiddenUnusedParameter: error",
+        "Lint.NoPanic: error, include src/**",
+        "Lint.NoLetAssert: error, include src/**",
+        "Lint.NoAssert: error, include src/**",
+        "Lint.NoTodo: error, include src/**",
+        "Lint.NoEcho: error, include src/**",
         "Naming.NoModulePrefix: off",
+        "Naming.NoPropertyWithoutGet: error",
+        "Naming.BannedWords: error",
+        "Naming.BannedFirstWords: error",
+        "Imports.NoNeedlessQualification: error",
+        "Modules.NoModuleAndFolder: error",
+        "Modules.InternalFolders: error",
+        "Modules.Order: error",
+        "Lint.NoErrorDiscard: error, exclude test/**",
+        "Functions.NoFixedOption: error",
+        "Functions.NoFixedText: error",
+        "Imports.Forbidden: error, include test/**",
+        "Tests.NoLostAssertion: error",
+        "Tests.NoComparedBool: error",
+        "Tests.OneMatcherPerFile: error, include test/**",
+        "Tests.TestFileForModule: error",
+        "Docs.ModuleDoc: error",
+        "Docs.FunctionDoc: error",
+        "Docs.TypeDoc: error",
+        "Docs.ConstructorDoc: error",
+        "Docs.ConstantDoc: error",
+        "Docs.FunctionExample: error",
         "Imports.DependencyLevels: off",
         "Imports.ForbiddenDevelopmentDependencies: off",
       ])

@@ -10,9 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The text of the Dream Ecosystem Standards, `DREAM_ECOSYSTEM_STANDARDS.md`,
   also as a page of the docs.
-- `create_dream_standards()`: the rule package `dream_standards` with five
-  rules, each an error, each with a why from the text and a link to its
-  rule in the text.
+- `create_dream_standards()`: the rule package `dream_standards` with 37
+  rules in the order of the text, each an error, each with a link to its
+  rule in the text, and each but `Modules.Order` with a why from the text.
 - `no_nested_case()`: `Lint.NoNestedCase` with `max_depth` 1, for rule 3.1.
 - `no_error_discard()`: `Lint.NoErrorDiscard`, for rule 6.1.
 - `no_module_prefix()`: `Naming.NoModulePrefix`, for rule 4.2.
@@ -21,9 +21,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `forbidden_development_dependencies()`:
   `Imports.ForbiddenDevelopmentDependencies` with the five packages of the
   second table of rule 12.6.
+- The rules of code: `no_global_state()` (2.2), `no_copied_function()`
+  (2.3), `no_paired_options()` (2.4), `no_anonymous_logic()` and
+  `no_kept_capture()` (3.2), `few_paths()` with `max_paths` 2 (3.3),
+  `no_hidden_unused_parameter()` (3.6), and `no_panic()`, `no_let_assert()`,
+  `no_assert()`, `no_todo()` and `no_echo()` for `src` (3.7).
+- The rules of names: `no_property_without_get()` (4.2), `no_short_words()`
+  (4.3) and `no_empty_verbs()` (4.8).
+- The rules of imports and modules: `no_needless_qualification()` (5.1),
+  `no_module_and_folder()` (5.3), `internal_folders()` (5.4) and
+  `order_in_file()` (5.5).
+- The rules of the API: `no_fixed_option()` (8.3) and `no_fixed_text()`
+  (8.8).
+- The rules of tests: `no_hidden_imports_in_tests()` (9.1),
+  `no_lost_assertion()` (9.2), `no_compared_bool()` (9.4),
+  `one_matcher_per_file()` (9.5) and `test_file_for_module()` (9.6).
+- The rules of doc comments, for rule 10.1: `module_doc()`,
+  `function_doc()`, `type_doc()`, `constructor_doc()`, `constant_doc()` and
+  `function_example()`.
 - Tests that run each rule on each correct example of the text, and on each
-  counterexample that the rule claims, and on six examples of the docs of
-  the `dream` package.
+  counterexample that the rule claims. The rules of `todo`, doc comments
+  and test files do not run on the correct examples, because the examples
+  leave those out on purpose. The rules of 3.1, 4.2 and 6.1 also run on six
+  examples of the docs of the `dream` package.
 - The guides "Check a package" and "A project of its own". They show the
   real output of a run with problems, a clean run and a run with the
   changes of a team. CI compares each output with the docs.

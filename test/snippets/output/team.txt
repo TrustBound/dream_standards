@@ -1,7 +1,11 @@
+Functions.FewPaths, 1 warning
+  A function does one thing. When a function that does work has three paths, move the choice into a function of its own, and call it.
+src/price.gleam:19:1: [Functions.FewPaths] format_price has 3 paths and does more than route, the most is 2: move the case at line 20 into a function of its own
+
 Lint.NoNestedCase, 1 warning
   Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
-src/price.gleam:9:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
+src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
 
-Changed: Lint.NoNestedCase (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
+Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
 Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
-1 problem.
+2 problems.

@@ -6,9 +6,9 @@ Dream Standards 0.1.0 is the first release. It gives the rules of the Dream Ecos
 
 ## Key Highlights
 
-- **Five rules of the standards, ready to run:** rules 3.1, 4.2, 6.1 and the two tables of 12.6, each with a why from the text and a link to its rule.
+- **37 rules of the standards, ready to run:** for rules 2.2 to 12.6, each with a link to its rule and a why from the text. The guide "Check a package" lists each one.
 - **The text of the standards:** all 67 rules, with the review checklist for the rules that a person checks.
-- **Rules that agree with the text:** each rule finds nothing in the correct examples of the text, and finds each counterexample that it claims.
+- **Rules that agree with the text:** each rule finds nothing in the correct examples of the text, and finds each counterexample that it claims. The rules of `todo`, doc comments and test files do not run on the correct examples, because the examples leave those out on purpose.
 - **Your team decides:** change each rule or turn it off with `set_rule`.
 
 ## What's New
@@ -32,15 +32,15 @@ pub fn main() -> Nil {
 ## Known Limits
 
 - Dream Standards and Dream Quality are not on Hex yet. Until they are, `gleam.toml` names one exact commit of Dream Quality, and the README gives the Git lines for both.
-- The five rules prove a part of the standards. A person checks the rest from section 14 of the text.
+- The 37 rules prove a part of the standards. A person checks the rest from section 14 of the text.
 
 ## Testing
 
-- 61 tests, 0 failed, 100% line coverage of `src` (16 of 16 lines). Gleam 1.19.2, Erlang/OTP 29, macOS 27.2.1 on an Apple M1 Max with 64 GB
+- 87 tests, 0 failed, 100% line coverage of `src` (120 of 120 lines). Gleam 1.19.2, Erlang/OTP 29, macOS 27.2.1 on an Apple M1 Max with 64 GB
 - The tests read the 73 Gleam blocks of the text: 41 correct examples and 32 counterexamples
-- Each code rule runs on all 41 correct examples and finds nothing
+- 27 rules run on all 41 correct examples and find nothing
 - The rules of 12.6 run on each row of the two tables of the rule
-- The code rules run on six examples of the docs of the `dream` package, and give what those docs say about each one
+- The rules of 3.1, 4.2 and 6.1 run on six examples of the docs of the `dream` package, and give what those docs say about each one
 - Dream Standards runs its rules on its own code, and finds no problem
 - CI starts a new package with `init --package=dream_standards`, runs its standards, and compares each output with the docs
 
