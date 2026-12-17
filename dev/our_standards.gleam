@@ -1,6 +1,7 @@
 //// The standards of this repository: every rule of the package, on its
-//// own code. The folder `corpus` holds examples of the docs of Dream that
-//// break rules on purpose, for the tests, so the run leaves it out.
+//// own code. Two places break rules on purpose, so the run leaves them
+//// out: the folder `corpus`, with examples of the docs of Dream for the
+//// tests, and `test/snippets/demo`, the code of the reports in the docs.
 ////
 //// Run it with `gleam run -m our_standards`.
 
@@ -11,6 +12,6 @@ import dream_standards.{create_dream_standards}
 pub fn main() -> Nil {
   create_standards()
   |> add_package(create_dream_standards())
-  |> set_exclude(["corpus/**"])
+  |> set_exclude(["corpus/**", "test/snippets/demo/**"])
   |> run_command
 }

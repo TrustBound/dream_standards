@@ -3,6 +3,7 @@
 import dream_quality/sample.{type Sample, create_sample}
 import gleam/list
 import gleam/string
+import simplifile
 
 /// A sample with the `gleam.toml` of the package `name`. It ships with
 /// `gleam_stdlib` and with `dependencies`, and uses `development` for its
@@ -48,4 +49,14 @@ fn format_toml(
   |> list.append(list.map(development, format_requirement))
   |> string.join("\n")
   |> string.append("\n")
+}
+
+/// The line of the requirement `name` in the TOML file at `path`, such as
+/// `dream_quality = { git = "...", ref = "..." }`.
+pub fn read_requirement_line(path path: String, name name: String) -> String {
+  let assert Ok(text) = simplifile.read(path)
+  let assert Ok(line) =
+    string.split(text, "\n")
+    |> list.find(string.starts_with(_, name <> " = "))
+  line
 }

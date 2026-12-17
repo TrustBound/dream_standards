@@ -22,6 +22,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          # The check of the Git lines in the docs needs the full history.
+          fetch-depth: 0
 
       # Keep downloaded packages between runs, so gleam does not ask the Hex
       # API to resolve versions on every run.
@@ -76,13 +79,17 @@ jobs:
       - name: Run the rules of the package on its own code
         run: gleam run -m our_standards
 
-      - name: Start a package from the rule package
+      - name: Start a package and compare the output with the docs
         # A new package runs init --package=dream_standards and then its
-        # standards, as the guide says.
+        # standards, as the guide says. Each output must be the same as the
+        # file that the docs show.
         run: sh .github/scripts/check-init.sh
 
       - name: Check docs code blocks against tested snippets
         run: gleam run -m dream_snippets
+
+      - name: Check the Git lines of the docs
+        run: sh .github/scripts/check-git-lines.sh
 
       - name: Build documentation
         run: gleam docs build

@@ -79,6 +79,28 @@ pub fn main() -> Nil {
 
 `init` writes this file to `dev/our_standards.gleam`. Run it with `gleam run -m our_standards`.
 
+### What a report shows <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/problems.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#a-report-with-problems-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
+
+```text
+Lint.NoErrorDiscard, 1 error
+  The reason is the only thing that tells a person what went wrong. Without it, a permission problem looks like a missing file.
+test/price_test.gleam:6:5: [Lint.NoErrorDiscard] This pattern drops the reason. Name it and use it. If there is no reason, write `Error(Nil)`.
+
+Lint.NoNestedCase, 1 error
+  Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
+src/price.gleam:9:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
+
+2 problems.
+```
+
+Each rule has a group. The first line names the rule and the count. The second line says why the rule exists, in the words of the standards. Then each problem has one line: the file, the line, the column, the rule and what to do. An error makes the command exit with code 1, so CI fails.
+
+### What you see when it finds nothing <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#a-clean-run-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
+
+```text
+No problems.
+```
+
 ### Change a rule, or turn it off <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#the-changes-of-a-team-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
 ```gleam
@@ -111,13 +133,35 @@ pub fn get_standards() -> Standards {
 }
 ```
 
+### The run with the changes of the team <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/team.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#the-run-with-the-changes-of-the-team-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
+
+```text
+Lint.NoNestedCase, 1 warning
+  Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
+src/price.gleam:9:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
+
+Changed: Lint.NoNestedCase (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
+Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
+1 problem.
+```
+
+The nested case is a warning now, so the command exits with code 0. The `Changed:` and `Off:` lines show how your rules differ from the standards.
+
 ## Installation
 
 ```sh
 gleam add --dev dream_quality dream_standards
 ```
 
-Dream Standards 0.1.0 is not on Hex yet. Until it is, add it from GitHub as a Git dependency.
+Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are, put these lines in `gleam.toml` in place of the command. Each one names one exact commit.
+
+### The packages from GitHub <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/git_dependencies.toml"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#the-packages-from-github-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
+
+```toml
+[dev-dependencies]
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "9d6c43055b5b9371a3d78d5fb8b5b5779ff0edf6" }
+dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "8e8f42e3aa9cceefddae51d45902ab161fb68c98" }
+```
 
 ### Write the standards with init <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/commands/start.sh"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#write-the-standards-with-init-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 

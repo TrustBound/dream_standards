@@ -24,4 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests that run each rule on each correct example of the text, and on each
   counterexample that the rule claims, and on six examples of the docs of
   the `dream` package.
-- The guides "Check a package" and "A project of its own".
+- The guides "Check a package" and "A project of its own". They show the
+  real output of a run with problems, a clean run and a run with the
+  changes of a team. CI compares each output with the docs.
+- The exact Git lines for Dream Quality and Dream Standards, until both
+  are on Hex. A test and a script check that they name the commits that
+  exist.

@@ -31,18 +31,18 @@ pub fn main() -> Nil {
 
 ## Known Limits
 
-- Dream Standards and Dream Quality are not on Hex yet. Until they are, `gleam.toml` names one exact commit of Dream Quality.
+- Dream Standards and Dream Quality are not on Hex yet. Until they are, `gleam.toml` names one exact commit of Dream Quality, and the README gives the Git lines for both.
 - The five rules prove a part of the standards. A person checks the rest from section 14 of the text.
 
 ## Testing
 
-- 60 tests, 0 failed, 100% line coverage of `src` (16 of 16 lines). Gleam 1.19.2, Erlang/OTP 29, macOS 27.2.1 on an Apple M1 Max with 64 GB
+- 61 tests, 0 failed, 100% line coverage of `src` (16 of 16 lines). Gleam 1.19.2, Erlang/OTP 29, macOS 27.2.1 on an Apple M1 Max with 64 GB
 - The tests read the 73 Gleam blocks of the text: 41 correct examples and 32 counterexamples
 - Each code rule runs on all 41 correct examples and finds nothing
 - The rules of 12.6 run on each row of the two tables of the rule
 - The code rules run on six examples of the docs of the `dream` package, and give what those docs say about each one
 - Dream Standards runs its rules on its own code, and finds no problem
-- CI starts a new package with `init --package=dream_standards` and runs its standards
+- CI starts a new package with `init --package=dream_standards`, runs its standards, and compares each output with the docs
 
 ## Upgrading
 
