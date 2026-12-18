@@ -103,8 +103,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `count_`, `delete_`, `omit_`, `split_`, `join_`, `copy_`, `apply_` and
   `require_`, and the row `{rule}`. Rule 4.1 also says when a function can
   have the name of the value that it gives. Two checks of a reader go with
-  it: `plural_find_noun()`, `Naming.PluralFindNoun`, the noun of a `find_`
-  function is plural when it gives more than one item, and
+  it: `plural_noun()`, `Naming.PluralNoun`, the noun of a function is
+  plural when it gives more than one item, and
   `value_name_only_makes()`, `Naming.ValueNameOnlyMakes`, a function named
   as its value only makes the value.
 - The rules of tests: `no_hidden_imports_in_tests()` (9.1),

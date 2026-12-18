@@ -110,13 +110,13 @@ The ticks are true for everything in this pull request until it is merged. If a 
   **If not:** Rename the function to the verb whose job it does, everywhere in one change.
 
   </details>
-- [ ] **The noun of a `find_` function is plural when it gives more than one item.**
+- [ ] **The noun of a function is plural when it gives more than one item.**
   <details><summary>How to check</summary>
 
-  1. For each `find_` function that the change adds, read its return type, and say if it gives more than one item.
+  1. For each function that the change adds, read its return type, and say if it gives more than one item.
   2. For each one that gives more than one item, read the last word of its name, and say if that word has a plural.
 
-  **Good:** Each `find_` function that gives more than one item ends with a plural noun, where the word has a plural: `find_imports` gives a list, `find_import` gives one.
+  **Good:** Each function that gives more than one item ends with a plural noun, where the word has a plural: `find_imports` and `load_orders` give a list, `find_import` and `load_order` give one.
 
   **If not:** Rename the function to the plural noun, everywhere in one change.
 

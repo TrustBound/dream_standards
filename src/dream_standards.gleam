@@ -257,7 +257,7 @@ pub fn create_dream_standards() -> RulePackage {
     error_text_at_boundary(),
     full_words(),
     correct_verb(),
-    plural_find_noun(),
+    plural_noun(),
     value_name_only_makes(),
     prefix_proposal(),
     no_warnings(),
@@ -2890,15 +2890,15 @@ pub fn correct_verb() -> Rule {
 }
 
 /// Creates the check of the review checklist that a reader does, for rule
-/// 4.1, "The noun shows how many": the noun of a `find_` function is plural
-/// when it gives more than one item.
+/// 4.1, "The noun shows how many": the noun of a function is plural when it
+/// gives more than one item.
 ///
-/// Returns `Naming.PluralFindNoun`, an item of the checklist with its steps.
-/// The verb `find_` does not say how many items the function gives, and no
+/// Returns `Naming.PluralNoun`, an item of the checklist with its steps.
+/// No verb of the table says how many items the function gives, and no
 /// test of English plurals is certain ("sheep", "code"), so a person checks
 /// it.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/plural_find_noun.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/plural_noun.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2906,30 +2906,30 @@ pub fn correct_verb() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, plural_find_noun}
+/// import dream_standards.{create_dream_standards, plural_noun}
 ///
-/// /// The Dream standards, with `Naming.PluralFindNoun` off.
+/// /// The Dream standards, with `Naming.PluralNoun` off.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(plural_find_noun() |> set_severity(Off))
+///   |> set_rule(plural_noun() |> set_severity(Off))
 /// }
 /// ```
-pub fn plural_find_noun() -> Rule {
+pub fn plural_noun() -> Rule {
   create_rule(
-    name: "Naming.PluralFindNoun",
-    description: "The noun of a `find_` function is plural when it gives more than one item.",
+    name: "Naming.PluralNoun",
+    description: "The noun of a function is plural when it gives more than one item.",
     check: ByReader(
       steps: [
-        "For each `find_` function that the change adds, read its return type, and say if it gives more than one item.",
+        "For each function that the change adds, read its return type, and say if it gives more than one item.",
         "For each one that gives more than one item, read the last word of its name, and say if that word has a plural.",
       ],
-      good: "Each `find_` function that gives more than one item ends with a plural noun, where the word has a plural: `find_imports` gives a list, `find_import` gives one.",
+      good: "Each function that gives more than one item ends with a plural noun, where the word has a plural: `find_imports` and `load_orders` give a list, `find_import` and `load_order` give one.",
       fix: "Rename the function to the plural noun, everywhere in one change.",
     ),
   )
   |> set_why(
-    "`find_` says nothing about how many items come back. The plural is for the reader of the call.",
+    "A verb says nothing about how many items come back. The plural is for the reader of the call.",
   )
   |> set_link(text_url <> "#41-functions-are-verb_noun")
 }

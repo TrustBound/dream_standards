@@ -154,7 +154,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 14, 6.4 | `Errors.TextAtBoundary` | `error_text_at_boundary()` | A check of a reader, with 3 steps |
 | 14, 4.3 | `Naming.FullWords` | `full_words()` | A check of a reader, with 2 steps |
 | 14, 4.1 | `Naming.CorrectVerb` | `correct_verb()` | A check of a reader, with 3 steps |
-| 4.1 | `Naming.PluralFindNoun` | `plural_find_noun()` | A check of a reader, with 2 steps |
+| 4.1 | `Naming.PluralNoun` | `plural_noun()` | A check of a reader, with 2 steps |
 | 4.1 | `Naming.ValueNameOnlyMakes` | `value_name_only_makes()` | A check of a reader, with 2 steps |
 | 14, 4.8 | `Naming.PrefixProposal` | `prefix_proposal()` | A check of a reader, with 2 steps |
 | 14, 3.6 | `Code.NoWarnings` | `no_warnings()` | A check of a reader, with 1 step |
