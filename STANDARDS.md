@@ -234,7 +234,165 @@ No two Option fields of a private or opaque type are both set or both empty at e
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#24-make-the-wrong-state-impossible>
 
+## Api
+
+### Api.NoFunctionResult
+
+A public function returns a value, not a function.
+
+**Why?** A function takes plain arguments and returns a value. It does not return a function for the caller to chain.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#35-return-values-not-functions>
+
+### Api.NoTextError
+
+A public Result has an error type, not String.
+
+**Why?** A public function returns `Result(value, SomeError)`. The error type has one constructor for each thing that can go wrong.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#62-typed-errors-only>
+
+### Api.NoNilError
+
+A public Result has an error type, not Nil.
+
+**Why?** Do not use `String` or `Nil` as a public error. The error type has one constructor for each thing that can go wrong.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#62-typed-errors-only>
+
+### Api.SharedError
+
+Each error type of a package reaches the shared error type.
+
+**Why?** Every Dream package that can fail maps its own error to `dream_errors.Error(cause)`. An app then matches on one type for every package.
+
+*A problem fails the check · `shared_type` is `dream_errors.Error` · `packages` is `dream_errors; dream_quality; dream_test; dream_snippets; dream_http_client; dream_socket_server; dream_ets; dream_json; dream_uuid; dream_config; dream_http_server; dream_opensearch; dream_postgres; dream_standards; dream_quality_matchers; dream; dream_mock_server; dream_model; dream_migrate`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#63-packages-share-one-error-type>
+
+### Api.NoHiddenType
+
+A public signature names only types that a user can import.
+
+**Why?** If a public function shows a type from `internal/`, the docs print `@internal` and a name that users cannot import. Declare a public type in its public module.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#74-a-public-signature-names-only-public-types>
+
+### Api.ArgumentOrder
+
+The subject is first, then what does the work, then labels.
+
+**Why?** A connection, a client or a server is the last plain argument. Labels come after it.
+
+**How to check:**
+
+1. For each public function that the change adds, find its subject, the value that it acts on.
+2. Check that the subject is first, then a connection, a client or a server as the last plain argument, then the labels.
+3. Check that a person who acts is by:.
+
+**Good:** Each new function has the same order as the other functions of the package.
+
+**If not:** Put the parameters in the order of 8.1 and 8.2.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#82-then-what-does-the-work-then-labels>
+
+### Api.OptionalFactsInPipe
+
+Optional facts are pipe steps.
+
+**Why?** A fact that is always needed is an argument of the constructor. A fact that is optional or can repeat is a pipe step.
+
+**How to check:**
+
+1. For each public function that the change adds, list its parameters.
+2. For each one, ask whether a caller always needs it.
+
+**Good:** Each optional fact, or fact that can repeat, is a pipe step, and only needed facts are arguments.
+
+**If not:** Make the optional fact a pipe step that sets it.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#83-build-with-a-pipe-end-with-one-call>
+
+### Api.EachFactOnce
+
+No two arguments of one call can disagree.
+
+**Why?** Say each fact once. The person already has an organization, so this call can name a wrong one.
+
+**How to check:**
+
+1. For each public function that the change adds, take two of its arguments at a time.
+2. Ask whether one of them already holds the other, such as a person who already has an organization.
+
+**Good:** No call can name a fact two times.
+
+**If not:** Take the argument away, and read the fact from the value that holds it.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#84-say-each-fact-once>
+
+### Api.MistakeDoesNotCompile
+
+The compiler stops each mistake that it can.
+
+**Why?** A required fact is an argument. If a pipe step sets a required fact, the unfinished value has its own type.
+
+**How to check:**
+
+1. List what a user can get wrong with each public function that the change adds.
+2. For each mistake, ask whether the compiler stops it.
+
+**Good:** The compiler stops each mistake that a type can stop.
+
+**If not:** Make the required fact an argument, or give the unfinished value its own type.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#87-a-mistake-does-not-compile>
+
+### Api.PublicHasUse
+
+Each public name has a user who needs it, and none is public for a test.
+
+**Why?** You cannot take back a public name without breaking users. A public function for a test is also a shortcut around black-box testing.
+
+**How to check:**
+
+1. For each name that the change makes public, name the user who needs it.
+2. Check that no test is its only caller.
+
+**Good:** Each public name has a user outside the tests.
+
+**If not:** Make the name private, and test it through the public API.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#75-nothing-is-public-without-a-use-and-a-test-is-not-a-use>
+
 ## Naming
+
+### Naming.NoGetFromStorage
+
+A get_ function reads no storage.
+
+**Why?** The verb says what happens. The noun says what it happens to.
+
+*A problem fails the check · `storage` is `simplifile`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
 
 ### Naming.NoModulePrefix
 
@@ -276,6 +434,63 @@ No function name starts with a banned word.
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#48-when-no-prefix-fits>
 
+### Naming.FullWords
+
+Names are full words.
+
+**Why?** Do not shorten a name. The allowed short forms are the ones that everyone knows, such as `id`, `http`, `url`, `html`, `json`, `xml`, `sql` and `api`.
+
+**How to check:**
+
+1. Read each name that the change adds: functions, types, constructors, fields, parameters and variables.
+2. For each short form, check that it is one that everyone knows, such as id, http, url or json.
+
+**Good:** Each name is made of full words.
+
+**If not:** Write the word out.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#43-full-words>
+
+### Naming.CorrectVerb
+
+Each function starts with the correct verb.
+
+**Why?** The verb says what happens. The noun says what it happens to.
+
+**How to check:**
+
+1. For each function that the change adds, say in one sentence what it does.
+2. Find its first word in the table of 4.1, and compare the job of that verb with your sentence.
+
+**Good:** The job of each first word is what the function does.
+
+**If not:** Rename the function to the verb whose job it does, everywhere in one change.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
+
+### Naming.PrefixProposal
+
+Each new prefix has a pull request to Dream.
+
+**Why?** A forced prefix tells the reader something false. A private verb in each package gives the same job many names.
+
+**How to check:**
+
+1. List each first word of a function that the table of 4.1 does not have.
+2. For each one, find the pull request to Dream that adds it to the naming page.
+
+**Good:** Each new prefix has a pull request to Dream.
+
+**If not:** Open a pull request to Dream that adds the prefix, with its purpose, when to use it, examples and when not to use it.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#48-when-no-prefix-fits>
+
 ## Imports
 
 ### Imports.NoNeedlessQualification
@@ -297,6 +512,26 @@ The files import no forbidden module.
 *A problem fails the check · `modules` is `*/internal; */internal/**` · only in `test/**`*
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#91-test-as-a-user>
+
+### Imports.NoGitDependency
+
+A package on Hex has no dependency with a Git address.
+
+**Why?** A published package depends only on Hex packages. It has no path or Git dependency, also not for development.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#125-releases>
+
+### Imports.NoPathDependency
+
+A package on Hex has no dependency with a path.
+
+**Why?** A published package depends only on Hex packages. It has no path or Git dependency, also not for development.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#125-releases>
 
 ### Imports.DependencyLevels
 
@@ -335,6 +570,16 @@ More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_
 A hidden module is in the folder of its job.
 
 **Why?** In `internal/`, each module is in the folder of its job.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#54-hidden-code-goes-under-internal>
+
+### Modules.HiddenOutsideInternal
+
+Only the modules under <package>/internal/ are hidden.
+
+**Why?** Gleam has only `pub`. By default, Gleam treats `src/<package>/internal/` as hidden, so `gleam.toml` needs no `internal_modules` line.
 
 *A problem fails the check*
 
@@ -389,6 +634,119 @@ Each public module with a public function has a test file.
 *A problem fails the check*
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#96-where-test-code-goes>
+
+### Tests.WrittenOut
+
+Each case is its own it, with Arrange, Act and Assert.
+
+**Why?** Each `it` has Arrange, Act and Assert. It makes one assertion and compares exact values.
+
+**How to check:**
+
+1. Read each test that the change adds.
+2. Check that it has the three parts, one assertion, and exact values.
+
+**Good:** Each it tests one case, with Arrange, Act and Assert.
+
+**If not:** Split the test into one it for each case.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#92-each-test-is-written-out>
+
+### Tests.NameStatesBehavior
+
+Each test name states the behavior, and stays true if the code or the test is rewritten.
+
+**Why?** The name is then independent of the implementation. You can rewrite the code, or test the same behavior in a different way, and the name is still true.
+
+**How to check:**
+
+1. Read the name of each test that the change adds.
+2. Ask whether the name stays true if the code is written another way, or the test checks the same behavior another way.
+
+**Good:** Each name states what the code does for a user.
+
+**If not:** Rename the test to the behavior that it shows.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#93-a-test-name-states-the-behavior-not-how-it-is-tested>
+
+### Tests.AssertionIsMatcher
+
+Each assertion is a matcher.
+
+**Why?** Do not compute a `Bool` or a count and then compare it.
+
+**How to check:**
+
+1. Read the Assert part of each test that the change adds.
+2. Check that no test computes a Bool or a count and then compares it.
+
+**Good:** Each assertion is a matcher of Dream Test or of test/matchers/.
+
+**If not:** Use the matcher that says what failed, or write one in test/matchers/.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#94-every-assertion-is-a-matcher>
+
+### Tests.AttackTheCode
+
+The tests attack the code.
+
+**Why?** A person who wants to show that code works picks input that works. The bugs are in the input that nobody tried.
+
+**How to check:**
+
+1. For each function that the change adds or changes, list the inputs that can break it: nothing, the edges, the wrong thing, too much, the wrong order, a broken world and a hostile user.
+2. Find a test for each one that applies.
+
+**Good:** Each kind of input that can break the code has a test.
+
+**If not:** Write the test for each missing kind.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#97-try-to-make-the-code-fail>
+
+### Tests.FailsOnOldCode
+
+For a bug fix, the test fails on the old code.
+
+**Why?** A bug that you find is a success. Keep its test.
+
+**How to check:**
+
+1. Run the new test on the code before the fix.
+2. Check that it fails there, and passes with the fix.
+
+**Good:** The test fails on the old code and passes on the new code.
+
+**If not:** Change the test until it fails on the old code.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#97-try-to-make-the-code-fail>
+
+### Tests.FullCoverage
+
+Coverage is 100%.
+
+**Why?** Hidden code that no public call can reach is dead code. Delete it.
+
+**How to check:**
+
+1. Run gleam test, and read the coverage line of each file of src.
+
+**Good:** Each file of src has 100% coverage.
+
+**If not:** Test the missing lines through the public API, or delete code that no public call reaches.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#91-test-as-a-user>
 
 ## Docs
 
@@ -451,6 +809,135 @@ The doc comment of each public function in src has a Gleam example.
 *A problem fails the check*
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
+
+### Docs.ReadmeMissingSection
+
+The README has each section of the list.
+
+**Why?** These sections, in this order, with no others:
+
+*A problem fails the check · `sections` is `What is *?; Features; A Quick Example; Installation; Guides; Requirements; About Dream; Contributing; License`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#102-every-readme-has-the-same-shape>
+
+### Docs.ReadmeExtraSection
+
+The README has no section that is not on the list.
+
+**Why?** These sections, in this order, with no others:
+
+*A problem fails the check · `sections` is `What is *?; Features; A Quick Example; Installation; Guides; Requirements; About Dream; Contributing; License`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#102-every-readme-has-the-same-shape>
+
+### Docs.ReadmeSectionOrder
+
+The sections of the README are in the order of the list.
+
+**Why?** These sections, in this order, with no others:
+
+*A problem fails the check · `sections` is `What is *?; Features; A Quick Example; Installation; Guides; Requirements; About Dream; Contributing; License`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#102-every-readme-has-the-same-shape>
+
+### Docs.FenceLanguage
+
+Each code fence names its language.
+
+**Why?** Every fence names its language.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#103-every-code-block-is-tested>
+
+### Docs.GuideContents
+
+Each guide links to its own headings.
+
+**Why?** A guide takes the reader through one real problem from start to finish. It has a table of contents at the top, working code early, numbered steps, common pitfalls, and where to go next.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#104-guides-solve-a-problem>
+
+### Docs.ReleaseNoteMissingSection
+
+Each release note has each section of the list.
+
+**Why?** Release notes have these sections: Key Highlights, What's New, Removed, Bug Fixes, Known Limits, Testing, Upgrading, Documentation, Community. Leave out Removed, Bug Fixes or Known Limits when there is nothing to say.
+
+*A problem fails the check · `sections` is `Key Highlights; What's New; Testing; Upgrading; Documentation; Community`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#125-releases>
+
+### Docs.TestedBlock
+
+Each code block has a tested file and a badge.
+
+**Why?** A block with no tested source can be wrong, and nobody knows until a reader tries it.
+
+**How to check:**
+
+1. For each code block that the change adds to a doc, find its file under test/snippets/.
+2. Check the heading with the badge above it, and run gleam run -m dream_snippets.
+
+**Good:** Each block has its file, its badge, and Dream Snippets finds no problem.
+
+**If not:** Put the code in a file under test/snippets/, run it from a test, and add the heading with the badge.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#103-every-code-block-is-tested>
+
+### Docs.ChangelogEntry
+
+The changelog has an entry.
+
+**Why?** The tag, `gleam.toml`, the changelog and the release notes name the same version.
+
+**How to check:**
+
+1. Read the entry of the next version in CHANGELOG.md.
+2. Check that it names each change that a user sees.
+
+**Good:** The changelog names each change of this pull request that a user sees.
+
+**If not:** Add the entry under the next version.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#125-releases>
+
+### Docs.SpeakWellOfOthers
+
+Nothing speaks badly of another project.
+
+**Why?** Never speak badly of another project, tool or person. This includes jokes about them.
+
+**How to check:**
+
+1. Read each text that the change adds: docs, comments, commit messages and the pull request.
+2. Find each place that names another project, tool or person, and read it again.
+
+**Good:** Each such place states the fact and the reason.
+
+**If not:** State the fact and the reason, with no judgment and no joke about them.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#105-tone>
+
+## Erlang
+
+### Erlang.NoAnonymousFun
+
+Erlang code passes named functions, not anonymous ones.
+
+**Why?** Use it only when Gleam has no way to do the job. Keep it thin, and put the logic and the types in Gleam.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#11-processes-and-erlang-code>
 
 ## Git
 
@@ -579,6 +1066,136 @@ Humor is only in the note, and never about a person, a project or a tool.
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
 
+### Git.BranchName
+
+A branch name starts with a prefix of the list.
+
+**Why?** `main` is the only long-lived branch. Work on `feature/…` or `fix/…`, and open a pull request.
+
+*A problem fails the check · `prefixes` is `feature/; fix/` · `base` is `main`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#123-branches-and-pull-requests>
+
+### Git.PullRequestLabel
+
+A pull request has a label.
+
+**Why?** Give each pull request the correct labels.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#123-branches-and-pull-requests>
+
+### Git.CorrectLabels
+
+Each pull request has the correct labels.
+
+**Why?** Give each pull request the correct labels.
+
+**How to check:**
+
+1. Read the labels of the pull request.
+2. Compare them with what the change does.
+
+**Good:** Each label is true of the change.
+
+**If not:** Set the labels that say what the change does.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#123-branches-and-pull-requests>
+
+## Files
+
+### Files.Necessary
+
+The package has each file of the list.
+
+**Why?** The files that every package has
+
+*A problem fails the check · `paths` is `README.md; LICENSE; CHANGELOG.md; CONTRIBUTING.md; CODE_OF_CONDUCT.md; SECURITY.md; docs/guides/; releases/release-*.md; Makefile; .github/workflows/`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#124-the-files-that-every-package-has>
+
+## Errors
+
+### Errors.NoDroppedReason
+
+No Error(_) in src drops a reason.
+
+**Why?** The reason is the only thing that tells a person what went wrong. Without it, a permission problem looks like a missing file.
+
+**How to check:**
+
+1. Search the changed files of src for Error(_) and for a case clause that does not name the error.
+2. For each one, ask whether it throws a reason away, also where Lint.NoErrorDiscard does not look: a case on a value, not on a call.
+
+**Good:** Each error keeps its reason, or the code says in its type why there is none.
+
+**If not:** Keep the reason in the error, or map it to a constructor that holds it.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#61-never-drop-a-reason>
+
+### Errors.TextAtBoundary
+
+Errors stay typed, and become text only at a boundary.
+
+**Why?** Code can act on a type. It can retry a timeout and not a refused card, and the compiler checks that each case is handled.
+
+**How to check:**
+
+1. Find each place in the change where an error becomes text.
+2. For each one, ask whether it is a system boundary: a log, a response to a client, or a message to a person.
+3. For each public error type, check that it has one constructor for each thing that can go wrong.
+
+**Good:** Each error is a type until a boundary, and only the boundary makes text of it.
+
+**If not:** Return the typed error, and make the text at the boundary.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#64-an-error-becomes-text-only-at-a-system-boundary>
+
+## Code
+
+### Code.NoWarnings
+
+Zero warnings.
+
+**Why?** Code compiles with zero warnings. Do not hide an unused variable with `_`.
+
+**How to check:**
+
+1. Run gleam build --warnings-as-errors.
+
+**Good:** The build has no warning.
+
+**If not:** Write the missing code, or remove what is not used. Do not hide a value with _.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#36-no-warnings>
+
+### Code.Formatted
+
+The code is formatted.
+
+**Why?** Run `gleam format`. Do not argue with it.
+
+**How to check:**
+
+1. Run gleam format --check src test.
+
+**Good:** The check finds nothing to change.
+
+**If not:** Run gleam format.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#38-format>
+
 ## Checklist
 
 ### Checklist.MissingBox
@@ -587,7 +1204,7 @@ The pull request has a box for each item of the checklist.
 
 **Why?** The steps of the checklist reach the author only in the text of the pull request.
 
-*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.`*
+*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.; No Error(_) in src drops a reason.; Errors stay typed, and become text only at a boundary.; Names are full words.; Each function starts with the correct verb.; Each new prefix has a pull request to Dream.; Zero warnings.; The code is formatted.; The subject is first, then what does the work, then labels.; Optional facts are pipe steps.; No two arguments of one call can disagree.; The compiler stops each mistake that it can.; Each public name has a user who needs it, and none is public for a test.; Each case is its own it, with Arrange, Act and Assert.; Each test name states the behavior, and stays true if the code or the test is rewritten.; Each assertion is a matcher.; The tests attack the code.; For a bug fix, the test fails on the old code.; Coverage is 100%.; Each code block has a tested file and a badge.; The changelog has an entry.; Nothing speaks badly of another project.; Each pull request has the correct labels.`*
 
 ### Checklist.OpenBox
 
@@ -595,6 +1212,6 @@ Each box of the checklist in the pull request has a tick.
 
 **Why?** A tick says that the author did the check. An open box is a check that nobody did.
 
-*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.`*
+*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.; No Error(_) in src drops a reason.; Errors stay typed, and become text only at a boundary.; Names are full words.; Each function starts with the correct verb.; Each new prefix has a pull request to Dream.; Zero warnings.; The code is formatted.; The subject is first, then what does the work, then labels.; Optional facts are pipe steps.; No two arguments of one call can disagree.; The compiler stops each mistake that it can.; Each public name has a user who needs it, and none is public for a test.; Each case is its own it, with Arrange, Act and Assert.; Each test name states the behavior, and stays true if the code or the test is rewritten.; Each assertion is a matcher.; The tests attack the code.; For a bug fix, the test fails on the old code.; Coverage is 100%.; Each code block has a tested file and a badge.; The changelog has an entry.; Nothing speaks badly of another project.; Each pull request has the correct labels.`*
 
 <!-- dream_quality:end -->

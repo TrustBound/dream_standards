@@ -48,6 +48,9 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | 📦 **Imports and modules** | No needless module name, no module that is also a folder, hidden modules in folders, and the order of a file, for rules 5.1, 5.3, 5.4 and 5.5. |
 | 🧪 **Tests** | No test of hidden code, no lost assertion, no compared `Bool`, one matcher in each file, and a test file for each module, for rules 9.1, 9.2, 9.4, 9.5 and 9.6. |
 | 📝 **Doc comments** | A doc comment on each module, public function, type, constructor and constant, and an example for each function, for rule 10.1. |
+| 🔣 **Types of the public API** | `Api.NoFunctionResult`, `Api.NoTextError`, `Api.NoNilError`, `Api.SharedError` and `Api.NoHiddenType` read the types of the public API, for rules 3.5, 6.2, 6.3 and 7.4. |
+| 📚 **The shape of the docs** | `Docs.ReadmeMissingSection`, `Docs.ReadmeExtraSection` and `Docs.ReadmeSectionOrder` check the sections of 10.2. `Docs.FenceLanguage`, `Docs.GuideContents` and `Docs.ReleaseNoteMissingSection` check 10.3, 10.4 and 12.5. |
+| 🗂️ **Files, branches and dependencies** | `Files.Necessary` for 12.4, `Git.BranchName` and `Git.PullRequestLabel` for 12.3, `Imports.NoGitDependency` and `Imports.NoPathDependency` for 12.5, `Modules.HiddenOutsideInternal` for 5.4, `Naming.NoGetFromStorage` for 4.1 and `Erlang.NoAnonymousFun` for 11. |
 | 💡 **A why and a link** | Each rule says why it exists, in the words of the text, and links to its rule in the text. |
 
 ### What a person checks
@@ -57,8 +60,34 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | Feature | What you get |
 | --- | --- |
 | 📖 **The full text** | Each rule with why it exists, a counterexample and a correct example, also as a page of the docs. |
-| ✅ **A checklist** | Section 14 of the text lists what a review checks. A person checks each rule, or part of a rule, that the rules above do not prove. |
+| ✅ **A checklist** | 26 checks of a reader: the items of section 14 that no rule proves in full, and the parts of 2.3, 12.1 and 12.3 that no rule proves. Each has its steps, what is good and the fix. Each run keeps a box for each one in `.github/pull_request_template.md`, and `Checklist.OpenBox` asks for a tick. |
 | 🧪 **Rules that agree with the text** | The tests run each rule on each correct example of the text, and the rule finds nothing. The rules of `todo`, doc comments and test files are not run there, because the examples leave those out on purpose. The tests also run a rule on each counterexample that it claims, and the rule finds it. |
+
+### The other rules of Dream Quality
+
+[The guide](docs/guides/checking-a-package.md#the-rules-of-the-package) lists the rules that the package turns on. A rule of Dream Quality that is not there is on this list, with the reason. A test fails when a rule of Dream Quality is on neither list.
+
+| Feature | What you get |
+| --- | --- |
+| `Checklist.MissingBox` | On by itself: Dream Quality runs it because the package has checks of a reader. |
+| `Checklist.OpenBox` | On by itself: Dream Quality runs it because the package has checks of a reader. |
+| `Docs.GuideExample` | Off: 10.4 asks for working code early, not for Gleam code, so a guide of shell commands meets the text. |
+| `Docs.LinkTarget` | Off: no rule of the text asks that a relative link names a file. |
+| `Docs.LinkText` | Off: the text has no list of link texts. |
+| `Files.MaxLines` | Off: 5.3 splits a module by responsibility, never by length. |
+| `Functions.ClientPlace` | Off: it allows the client first or last, and 8.2 asks for the last plain argument. `argument_order()` is the check of a reader. |
+| `Functions.FewParameters` | Off: 3.4 asks for a second look at three or more parameters, not for a limit. |
+| `Functions.MaxLines` | Off: the text gives no limit for the length of a function. |
+| `Git.BodyLineLength` | Off: 12.1 gives no length for a line of the body. |
+| `Git.BreakingChangeFooter` | Off: 12.1 marks a breaking change with `!` in the title, and asks for no footer. |
+| `Git.RequiredFooter` | Off: 12.1 asks for no footer. |
+| `Git.TitleEnd` | Off: 12.1 bans no sign at the end of a title. |
+| `Git.TitleLength` | Off: 12.1 gives no length for a title. |
+| `Git.TitlePattern` | Off: `commit_title()` checks the form of 12.1, with its nine types and a scope. |
+| `Imports.AllowedDependencies` | Off: the text has no list of allowed packages. `dependency_levels()` checks 12.6. |
+| `Lint.NoCopiedFunction` | Off: two bodies that are the same can state two different facts, at any size. `look_for_existing()` is the check of a reader for 2.3. |
+| `Naming.MaxWords` | Off: 4.4 gives no number of words. |
+| `Types.MaxBoolFields` | Off: 2.4 and 8.10 give no number of `Bool` fields. |
 
 ### Your team decides
 
@@ -108,6 +137,7 @@ Lint.NoNestedCase, 1 error
   Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
 src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
 
+Baseline: 2 problems in 1 file
 3 problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have.
 ```
 
@@ -116,6 +146,7 @@ Each rule has a group. The first line names the rule and the count. The second l
 ### What you see when it finds nothing <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#a-clean-run-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
 ```text
+Baseline: 2 problems in 1 file
 No problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline is up to date.
 ```
 
@@ -170,6 +201,7 @@ src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it int
 
 Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
 Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
+Baseline: 2 problems in 1 file
 2 problems. STANDARDS.md was updated. AGENTS.md was updated. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have.
 ```
 
@@ -195,10 +227,11 @@ dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", r
 
 ```sh
 gleam run -m dream_quality -- init --package=dream_standards
+gleam run -m our_standards -- baseline record Imports.NoGitDependency
 gleam run -m our_standards
 ```
 
-The first command writes `dev/our_standards.gleam` with every rule of the package, and `STANDARDS.md` and `AGENTS.md`. The second command runs the rules.
+The first command writes `dev/our_standards.gleam` with every rule of the package, and `STANDARDS.md` and `AGENTS.md`. The second command accepts the Git lines of `gleam.toml` into the baseline until both packages are on Hex. The third command runs the rules.
 
 ## Guides
 

@@ -10,12 +10,16 @@ import dream_quality.{
   type Rule, type RulePackage, ByReader, create_package, create_rule,
   set_guidance, set_include, set_link, set_part_guidance, set_why,
 }
+import dream_quality/rules/api
 import dream_quality/rules/code.{banned_calls}
 import dream_quality/rules/docs
+import dream_quality/rules/erlang
 import dream_quality/rules/errors
 import dream_quality/rules/git.{
-  type Template, NeedsScope, create_template, create_title_form,
+  type Template, NeedsScope, branch_prefixes, create_template, create_title_form,
+  pull_request_labels,
 }
+import dream_quality/rules/hidden_modules
 import dream_quality/rules/imports
 import dream_quality/rules/modules.{
   Imports, PrivateFunctions, PublicFunctions, Types, forbidden_imports,
@@ -54,6 +58,46 @@ const commit_headings = [
 const empty_verbs = ["do", "manage"]
 
 /// The levels of rule 12.6, from the lowest: the first table of the rule.
+/// The sections of a README, in the order of rule 10.2. The logo, the
+/// tagline and the badges come before the first section, so they are not on
+/// the list.
+const readme_sections_list = [
+  "What is *?", "Features", "A Quick Example", "Installation", "Guides",
+  "Requirements", "About Dream", "Contributing", "License",
+]
+
+/// The sections of rule 12.5 that each release note has. Removed, Bug Fixes
+/// and Known Limits can be left out, so they are not on the list.
+const release_note_headings = [
+  "Key Highlights", "What's New", "Testing", "Upgrading", "Documentation",
+  "Community",
+]
+
+/// The files of rule 12.4. A path that ends with `/` is a folder that holds
+/// a file, and a path with `*` must match a file.
+const necessary_paths = [
+  "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md",
+  "CODE_OF_CONDUCT.md", "SECURITY.md", "docs/guides/", "releases/release-*.md",
+  "Makefile", ".github/workflows/",
+]
+
+/// The guides of a package.
+const guide_paths = ["docs/guides/*.md"]
+
+/// The module that reads files. A function that calls it reads storage, so
+/// its name starts with `load_` and not with `get_` (4.1).
+const storage_modules = ["simplifile"]
+
+/// The Dream packages of the levels of rule 12.6. Each one maps its errors to
+/// `dream_errors.Error` (6.3).
+const dream_packages = [
+  "dream_errors", "dream_quality", "dream_test", "dream_snippets",
+  "dream_http_client", "dream_socket_server", "dream_ets", "dream_json",
+  "dream_uuid", "dream_config", "dream_http_server", "dream_opensearch",
+  "dream_postgres", "dream_standards", "dream_quality_matchers", "dream",
+  "dream_mock_server", "dream_model", "dream_migrate",
+]
+
 const levels = [
   ["dream_errors"],
   [
@@ -119,12 +163,14 @@ pub fn create_dream_standards() -> RulePackage {
     no_anonymous_logic(),
     no_kept_capture(),
     few_paths(),
+    no_function_result(),
     no_hidden_unused_parameter(),
     no_panic(),
     no_let_assert(),
     no_assert(),
     no_todo(),
     no_echo(),
+    no_get_from_storage(),
     no_module_prefix(),
     no_property_without_get(),
     no_short_words(),
@@ -132,10 +178,15 @@ pub fn create_dream_standards() -> RulePackage {
     no_needless_qualification(),
     no_module_and_folder(),
     internal_folders(),
+    no_hidden_outside_internal(),
     order_in_file(),
     no_error_discard(),
     no_dropped_error(),
+    no_text_error(),
+    no_nil_error(),
+    shared_error(),
     no_inspected_error(),
+    no_hidden_type(),
     no_fixed_option(),
     no_fixed_text(),
     no_hidden_imports_in_tests(),
@@ -149,6 +200,12 @@ pub fn create_dream_standards() -> RulePackage {
     constructor_doc(),
     constant_doc(),
     function_example(),
+    readme_sections(),
+    readme_extra_sections(),
+    readme_section_order(),
+    fence_language(),
+    guide_contents(),
+    no_anonymous_fun(),
     commit_title(),
     commit_sections(),
     commit_section_order(),
@@ -158,8 +215,36 @@ pub fn create_dream_standards() -> RulePackage {
     reason_in_why(),
     title_names_subject(),
     humor_in_note(),
+    branch_name(),
+    pull_request_label(),
+    necessary_files(),
+    release_note_sections(),
+    no_git_dependencies(),
+    no_path_dependencies(),
     dependency_levels(),
     forbidden_development_dependencies(),
+    no_dropped_reason(),
+    error_text_at_boundary(),
+    full_words(),
+    correct_verb(),
+    prefix_proposal(),
+    no_warnings(),
+    formatted(),
+    argument_order(),
+    optional_facts_in_pipe(),
+    each_fact_once(),
+    mistake_does_not_compile(),
+    public_has_use(),
+    written_out(),
+    name_states_behavior(),
+    assertion_is_matcher(),
+    attack_the_code(),
+    fails_on_old_code(),
+    full_coverage(),
+    tested_block(),
+    changelog_entry(),
+    speak_well_of_others(),
+    correct_labels(),
   ])
 }
 
@@ -1796,6 +1881,1442 @@ pub fn text_before_sections() -> Rule {
     "The diff already shows what changed. The message is the only place where the reason stays.",
   )
   |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the rule of rule 3.5: a public function returns a value, not a function.
+///
+/// Returns `Api.NoFunctionResult`. It reads the types of the public API.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_function_result.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_function_result}
+///
+/// /// The Dream standards, with `Api.NoFunctionResult` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_function_result() |> set_severity(Off))
+/// }
+/// ```
+pub fn no_function_result() -> Rule {
+  api.no_function_result()
+  |> set_why(
+    "A function takes plain arguments and returns a value. It does not return a function for the caller to chain.",
+  )
+  |> set_link(text_url <> "#35-return-values-not-functions")
+}
+
+/// Creates the rule of rule 4.1: a function that starts with `get_` reads no file.
+///
+/// Returns `Naming.NoGetFromStorage` with `storage` set to `simplifile`. A function that reads a file starts with `load_`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_get_from_storage.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_get_from_storage}
+///
+/// /// The Dream standards, with `Naming.NoGetFromStorage` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_get_from_storage() |> set_severity(Off))
+/// }
+/// ```
+pub fn no_get_from_storage() -> Rule {
+  names.no_get_from_storage(storage: storage_modules)
+  |> set_why("The verb says what happens. The noun says what it happens to.")
+  |> set_link(text_url <> "#41-functions-are-verb_noun")
+}
+
+/// Creates the rule of rule 5.4: only the modules under `<package>/internal/` are hidden.
+///
+/// Returns `Modules.HiddenOutsideInternal`. It reads the line `internal_modules` of `gleam.toml`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_hidden_outside_internal.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_hidden_outside_internal}
+///
+/// /// The Dream standards, with `Modules.HiddenOutsideInternal` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_hidden_outside_internal() |> set_severity(Off))
+/// }
+/// ```
+pub fn no_hidden_outside_internal() -> Rule {
+  hidden_modules.no_hidden_outside_internal()
+  |> set_why(
+    "Gleam has only `pub`. By default, Gleam treats `src/<package>/internal/` as hidden, so `gleam.toml` needs no `internal_modules` line.",
+  )
+  |> set_link(text_url <> "#54-hidden-code-goes-under-internal")
+}
+
+/// Creates the rule of rule 6.2: a public `Result` has an error type, not `String`.
+///
+/// Returns `Api.NoTextError`. It reads the types of the public API.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_text_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_text_error}
+///
+/// /// The Dream standards, with `Api.NoTextError` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_text_error() |> set_severity(Off))
+/// }
+/// ```
+pub fn no_text_error() -> Rule {
+  api.no_text_error()
+  |> set_why(
+    "A public function returns `Result(value, SomeError)`. The error type has one constructor for each thing that can go wrong.",
+  )
+  |> set_link(text_url <> "#62-typed-errors-only")
+}
+
+/// Creates the rule of rule 6.2: a public `Result` has an error type, not `Nil`.
+///
+/// Returns `Api.NoNilError`. It reads the types of the public API.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_nil_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_nil_error}
+///
+/// /// The Dream standards, with `Api.NoNilError` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_nil_error() |> set_severity(Off))
+/// }
+/// ```
+pub fn no_nil_error() -> Rule {
+  api.no_nil_error()
+  |> set_why(
+    "Do not use `String` or `Nil` as a public error. The error type has one constructor for each thing that can go wrong.",
+  )
+  |> set_link(text_url <> "#62-typed-errors-only")
+}
+
+/// Creates the rule of rule 6.3: each error type of a Dream package reaches `dream_errors.Error`.
+///
+/// Returns `Api.SharedError` with the shared type `dream_errors.Error` and the packages of the levels of 12.6.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/shared_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, shared_error}
+///
+/// /// The Dream standards, with `Api.SharedError` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(shared_error() |> set_severity(Off))
+/// }
+/// ```
+pub fn shared_error() -> Rule {
+  api.shared_error(
+    module: "dream_errors",
+    name: "Error",
+    packages: dream_packages,
+  )
+  |> set_why(
+    "Every Dream package that can fail maps its own error to `dream_errors.Error(cause)`. An app then matches on one type for every package.",
+  )
+  |> set_link(text_url <> "#63-packages-share-one-error-type")
+}
+
+/// Creates the rule of rule 7.4: a public signature names only types that a user can import.
+///
+/// Returns `Api.NoHiddenType`. It reads the types of the public API.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_hidden_type.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_hidden_type}
+///
+/// /// The Dream standards, with `Api.NoHiddenType` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_hidden_type() |> set_severity(Off))
+/// }
+/// ```
+pub fn no_hidden_type() -> Rule {
+  api.no_hidden_type()
+  |> set_why(
+    "If a public function shows a type from `internal/`, the docs print `@internal` and a name that users cannot import. Declare a public type in its public module.",
+  )
+  |> set_link(text_url <> "#74-a-public-signature-names-only-public-types")
+}
+
+/// Creates the rule of rule 10.2: the README has each section of the list.
+///
+/// Returns `Docs.ReadmeMissingSection` with the sections of 10.2. `What is *?` stands for the name of each package.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/readme_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, readme_sections}
+///
+/// /// The Dream standards, with `Docs.ReadmeMissingSection` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(readme_sections() |> set_severity(Off))
+/// }
+/// ```
+pub fn readme_sections() -> Rule {
+  docs.readme_sections(readme_sections_list)
+  |> set_why("These sections, in this order, with no others:")
+  |> set_link(text_url <> "#102-every-readme-has-the-same-shape")
+}
+
+/// Creates the rule of rule 10.2: the README has no section that is not on the list.
+///
+/// Returns `Docs.ReadmeExtraSection` with the sections of 10.2.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/readme_extra_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, readme_extra_sections}
+///
+/// /// The Dream standards, with `Docs.ReadmeExtraSection` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(readme_extra_sections() |> set_severity(Off))
+/// }
+/// ```
+pub fn readme_extra_sections() -> Rule {
+  docs.readme_extra_sections(readme_sections_list)
+  |> set_why("These sections, in this order, with no others:")
+  |> set_link(text_url <> "#102-every-readme-has-the-same-shape")
+}
+
+/// Creates the rule of rule 10.2: the sections of the README are in the order of the list.
+///
+/// Returns `Docs.ReadmeSectionOrder` with the sections of 10.2.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/readme_section_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, readme_section_order}
+///
+/// /// The Dream standards, with `Docs.ReadmeSectionOrder` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(readme_section_order() |> set_severity(Off))
+/// }
+/// ```
+pub fn readme_section_order() -> Rule {
+  docs.readme_section_order(readme_sections_list)
+  |> set_why("These sections, in this order, with no others:")
+  |> set_link(text_url <> "#102-every-readme-has-the-same-shape")
+}
+
+/// Creates the rule of rule 10.3: each code fence names its language.
+///
+/// Returns `Docs.FenceLanguage`. It reads each Markdown file.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/fence_language.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, fence_language}
+///
+/// /// The Dream standards, with `Docs.FenceLanguage` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(fence_language() |> set_severity(Off))
+/// }
+/// ```
+pub fn fence_language() -> Rule {
+  docs.fence_language()
+  |> set_why("Every fence names its language.")
+  |> set_link(text_url <> "#103-every-code-block-is-tested")
+}
+
+/// Creates the rule of rule 10.4: each guide links to its own headings.
+///
+/// Returns `Docs.GuideContents` for the guides in `docs/guides/`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/guide_contents.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, guide_contents}
+///
+/// /// The Dream standards, with `Docs.GuideContents` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(guide_contents() |> set_severity(Off))
+/// }
+/// ```
+pub fn guide_contents() -> Rule {
+  docs.guide_contents(guide_paths)
+  |> set_why(
+    "A guide takes the reader through one real problem from start to finish. It has a table of contents at the top, working code early, numbered steps, common pitfalls, and where to go next.",
+  )
+  |> set_link(text_url <> "#104-guides-solve-a-problem")
+}
+
+/// Creates the rule of rule 11: Erlang code passes named functions, not anonymous ones.
+///
+/// Returns `Erlang.NoAnonymousFun`. It reads the Erlang files of `src`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_anonymous_fun.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_anonymous_fun}
+///
+/// /// The Dream standards, with `Erlang.NoAnonymousFun` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_anonymous_fun() |> set_severity(Off))
+/// }
+/// ```
+pub fn no_anonymous_fun() -> Rule {
+  erlang.no_anonymous_fun()
+  |> set_why(
+    "Use it only when Gleam has no way to do the job. Keep it thin, and put the logic and the types in Gleam.",
+  )
+  |> set_link(text_url <> "#11-processes-and-erlang-code")
+}
+
+/// Creates the rule of rule 12.3: a branch starts with `feature/` or `fix/`.
+///
+/// Returns `Git.BranchName` with the prefixes `feature/` and `fix/`, and `main` as the base branch.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/branch_name.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{branch_name, create_dream_standards}
+///
+/// /// The Dream standards, with `Git.BranchName` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(branch_name() |> set_severity(Off))
+/// }
+/// ```
+pub fn branch_name() -> Rule {
+  branch_prefixes(["feature/", "fix/"], base: ["main"])
+  |> set_why(
+    "`main` is the only long-lived branch. Work on `feature/…` or `fix/…`, and open a pull request.",
+  )
+  |> set_link(text_url <> "#123-branches-and-pull-requests")
+}
+
+/// Creates the rule of rule 12.3: a pull request has a label. `correct_labels()` asks a reader whether the label is the correct one.
+///
+/// Returns `Git.PullRequestLabel`. It reads the labels of the pull request that `--pull-request` gives.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/pull_request_label.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, pull_request_label}
+///
+/// /// The Dream standards, with `Git.PullRequestLabel` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(pull_request_label() |> set_severity(Off))
+/// }
+/// ```
+pub fn pull_request_label() -> Rule {
+  pull_request_labels()
+  |> set_why("Give each pull request the correct labels.")
+  |> set_link(text_url <> "#123-branches-and-pull-requests")
+}
+
+/// Creates the rule of rule 12.4: the package has each file of 12.4.
+///
+/// Returns `Files.Necessary` with the files of 12.4. A folder must hold a file, and `releases/release-*.md` must match one.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/necessary_files.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, necessary_files}
+///
+/// /// The Dream standards, with `Files.Necessary` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(necessary_files() |> set_severity(Off))
+/// }
+/// ```
+pub fn necessary_files() -> Rule {
+  modules.necessary_files(necessary_paths)
+  |> set_why("The files that every package has")
+  |> set_link(text_url <> "#124-the-files-that-every-package-has")
+}
+
+/// Creates the rule of rule 12.5: each release note has the six sections that 12.5 asks of each note.
+///
+/// Returns `Docs.ReleaseNoteMissingSection` with Key Highlights, What's New, Testing, Upgrading, Documentation and Community. Removed, Bug Fixes and Known Limits can be left out.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/release_note_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, release_note_sections}
+///
+/// /// The Dream standards, with `Docs.ReleaseNoteMissingSection` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(release_note_sections() |> set_severity(Off))
+/// }
+/// ```
+pub fn release_note_sections() -> Rule {
+  docs.release_note_sections(release_note_headings)
+  |> set_why(
+    "Release notes have these sections: Key Highlights, What's New, Removed, Bug Fixes, Known Limits, Testing, Upgrading, Documentation, Community. Leave out Removed, Bug Fixes or Known Limits when there is nothing to say.",
+  )
+  |> set_link(text_url <> "#125-releases")
+}
+
+/// Creates the rule of rule 12.5: `gleam.toml` has no dependency with a Git address.
+///
+/// Returns `Imports.NoGitDependency`. It reads `dependencies` and `dev-dependencies`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_git_dependencies.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_git_dependencies}
+///
+/// /// The Dream standards, with `Imports.NoGitDependency` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_git_dependencies() |> set_severity(Off))
+/// }
+/// ```
+pub fn no_git_dependencies() -> Rule {
+  imports.no_git_dependencies()
+  |> set_why(
+    "A published package depends only on Hex packages. It has no path or Git dependency, also not for development.",
+  )
+  |> set_link(text_url <> "#125-releases")
+}
+
+/// Creates the rule of rule 12.5: `gleam.toml` has no dependency with a path.
+///
+/// Returns `Imports.NoPathDependency`. It reads `dependencies` and `dev-dependencies`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_path_dependencies.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_path_dependencies}
+///
+/// /// The Dream standards, with `Imports.NoPathDependency` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_path_dependencies() |> set_severity(Off))
+/// }
+/// ```
+pub fn no_path_dependencies() -> Rule {
+  imports.no_path_dependencies()
+  |> set_why(
+    "A published package depends only on Hex packages. It has no path or Git dependency, also not for development.",
+  )
+  |> set_link(text_url <> "#125-releases")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 6.1: no Error(_) in src drops a reason.
+///
+/// Returns `Errors.NoDroppedReason`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_dropped_reason.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_dropped_reason}
+///
+/// /// The Dream standards, with `Errors.NoDroppedReason` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_dropped_reason() |> set_severity(Off))
+/// }
+/// ```
+pub fn no_dropped_reason() -> Rule {
+  create_rule(
+    name: "Errors.NoDroppedReason",
+    description: "No Error(_) in src drops a reason.",
+    check: ByReader(
+      steps: [
+        "Search the changed files of src for Error(_) and for a case clause that does not name the error.",
+        "For each one, ask whether it throws a reason away, also where Lint.NoErrorDiscard does not look: a case on a value, not on a call.",
+      ],
+      good: "Each error keeps its reason, or the code says in its type why there is none.",
+      fix: "Keep the reason in the error, or map it to a constructor that holds it.",
+    ),
+  )
+  |> set_why(
+    "The reason is the only thing that tells a person what went wrong. Without it, a permission problem looks like a missing file.",
+  )
+  |> set_link(text_url <> "#61-never-drop-a-reason")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 6.4: errors stay typed, and become text only at a boundary.
+///
+/// Returns `Errors.TextAtBoundary`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/error_text_at_boundary.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, error_text_at_boundary}
+///
+/// /// The Dream standards, with `Errors.TextAtBoundary` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(error_text_at_boundary() |> set_severity(Off))
+/// }
+/// ```
+pub fn error_text_at_boundary() -> Rule {
+  create_rule(
+    name: "Errors.TextAtBoundary",
+    description: "Errors stay typed, and become text only at a boundary.",
+    check: ByReader(
+      steps: [
+        "Find each place in the change where an error becomes text.",
+        "For each one, ask whether it is a system boundary: a log, a response to a client, or a message to a person.",
+        "For each public error type, check that it has one constructor for each thing that can go wrong.",
+      ],
+      good: "Each error is a type until a boundary, and only the boundary makes text of it.",
+      fix: "Return the typed error, and make the text at the boundary.",
+    ),
+  )
+  |> set_why(
+    "Code can act on a type. It can retry a timeout and not a refused card, and the compiler checks that each case is handled.",
+  )
+  |> set_link(text_url <> "#64-an-error-becomes-text-only-at-a-system-boundary")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 4.3: names are full words.
+///
+/// Returns `Naming.FullWords`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/full_words.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, full_words}
+///
+/// /// The Dream standards, with `Naming.FullWords` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(full_words() |> set_severity(Off))
+/// }
+/// ```
+pub fn full_words() -> Rule {
+  create_rule(
+    name: "Naming.FullWords",
+    description: "Names are full words.",
+    check: ByReader(
+      steps: [
+        "Read each name that the change adds: functions, types, constructors, fields, parameters and variables.",
+        "For each short form, check that it is one that everyone knows, such as id, http, url or json.",
+      ],
+      good: "Each name is made of full words.",
+      fix: "Write the word out.",
+    ),
+  )
+  |> set_why(
+    "Do not shorten a name. The allowed short forms are the ones that everyone knows, such as `id`, `http`, `url`, `html`, `json`, `xml`, `sql` and `api`.",
+  )
+  |> set_link(text_url <> "#43-full-words")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 4.1: each function starts with the correct verb.
+///
+/// Returns `Naming.CorrectVerb`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/correct_verb.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{correct_verb, create_dream_standards}
+///
+/// /// The Dream standards, with `Naming.CorrectVerb` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(correct_verb() |> set_severity(Off))
+/// }
+/// ```
+pub fn correct_verb() -> Rule {
+  create_rule(
+    name: "Naming.CorrectVerb",
+    description: "Each function starts with the correct verb.",
+    check: ByReader(
+      steps: [
+        "For each function that the change adds, say in one sentence what it does.",
+        "Find its first word in the table of 4.1, and compare the job of that verb with your sentence.",
+      ],
+      good: "The job of each first word is what the function does.",
+      fix: "Rename the function to the verb whose job it does, everywhere in one change.",
+    ),
+  )
+  |> set_why("The verb says what happens. The noun says what it happens to.")
+  |> set_link(text_url <> "#41-functions-are-verb_noun")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 4.8: each new prefix has a pull request to Dream.
+///
+/// Returns `Naming.PrefixProposal`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/prefix_proposal.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, prefix_proposal}
+///
+/// /// The Dream standards, with `Naming.PrefixProposal` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(prefix_proposal() |> set_severity(Off))
+/// }
+/// ```
+pub fn prefix_proposal() -> Rule {
+  create_rule(
+    name: "Naming.PrefixProposal",
+    description: "Each new prefix has a pull request to Dream.",
+    check: ByReader(
+      steps: [
+        "List each first word of a function that the table of 4.1 does not have.",
+        "For each one, find the pull request to Dream that adds it to the naming page.",
+      ],
+      good: "Each new prefix has a pull request to Dream.",
+      fix: "Open a pull request to Dream that adds the prefix, with its purpose, when to use it, examples and when not to use it.",
+    ),
+  )
+  |> set_why(
+    "A forced prefix tells the reader something false. A private verb in each package gives the same job many names.",
+  )
+  |> set_link(text_url <> "#48-when-no-prefix-fits")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 3.6: zero warnings.
+///
+/// Returns `Code.NoWarnings`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_warnings.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_warnings}
+///
+/// /// The Dream standards, with `Code.NoWarnings` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_warnings() |> set_severity(Off))
+/// }
+/// ```
+pub fn no_warnings() -> Rule {
+  create_rule(
+    name: "Code.NoWarnings",
+    description: "Zero warnings.",
+    check: ByReader(
+      steps: [
+        "Run gleam build --warnings-as-errors.",
+      ],
+      good: "The build has no warning.",
+      fix: "Write the missing code, or remove what is not used. Do not hide a value with _.",
+    ),
+  )
+  |> set_why(
+    "Code compiles with zero warnings. Do not hide an unused variable with `_`.",
+  )
+  |> set_link(text_url <> "#36-no-warnings")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 3.8: the code is formatted.
+///
+/// Returns `Code.Formatted`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/formatted.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, formatted}
+///
+/// /// The Dream standards, with `Code.Formatted` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(formatted() |> set_severity(Off))
+/// }
+/// ```
+pub fn formatted() -> Rule {
+  create_rule(
+    name: "Code.Formatted",
+    description: "The code is formatted.",
+    check: ByReader(
+      steps: [
+        "Run gleam format --check src test.",
+      ],
+      good: "The check finds nothing to change.",
+      fix: "Run gleam format.",
+    ),
+  )
+  |> set_why("Run `gleam format`. Do not argue with it.")
+  |> set_link(text_url <> "#38-format")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 8.2: the subject is first, then what does the work, then labels.
+///
+/// Returns `Api.ArgumentOrder`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/argument_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{argument_order, create_dream_standards}
+///
+/// /// The Dream standards, with `Api.ArgumentOrder` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(argument_order() |> set_severity(Off))
+/// }
+/// ```
+pub fn argument_order() -> Rule {
+  create_rule(
+    name: "Api.ArgumentOrder",
+    description: "The subject is first, then what does the work, then labels.",
+    check: ByReader(
+      steps: [
+        "For each public function that the change adds, find its subject, the value that it acts on.",
+        "Check that the subject is first, then a connection, a client or a server as the last plain argument, then the labels.",
+        "Check that a person who acts is by:.",
+      ],
+      good: "Each new function has the same order as the other functions of the package.",
+      fix: "Put the parameters in the order of 8.1 and 8.2.",
+    ),
+  )
+  |> set_why(
+    "A connection, a client or a server is the last plain argument. Labels come after it.",
+  )
+  |> set_link(text_url <> "#82-then-what-does-the-work-then-labels")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 8.3: optional facts are pipe steps.
+///
+/// Returns `Api.OptionalFactsInPipe`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/optional_facts_in_pipe.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, optional_facts_in_pipe}
+///
+/// /// The Dream standards, with `Api.OptionalFactsInPipe` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(optional_facts_in_pipe() |> set_severity(Off))
+/// }
+/// ```
+pub fn optional_facts_in_pipe() -> Rule {
+  create_rule(
+    name: "Api.OptionalFactsInPipe",
+    description: "Optional facts are pipe steps.",
+    check: ByReader(
+      steps: [
+        "For each public function that the change adds, list its parameters.",
+        "For each one, ask whether a caller always needs it.",
+      ],
+      good: "Each optional fact, or fact that can repeat, is a pipe step, and only needed facts are arguments.",
+      fix: "Make the optional fact a pipe step that sets it.",
+    ),
+  )
+  |> set_why(
+    "A fact that is always needed is an argument of the constructor. A fact that is optional or can repeat is a pipe step.",
+  )
+  |> set_link(text_url <> "#83-build-with-a-pipe-end-with-one-call")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 8.4: no two arguments of one call can disagree.
+///
+/// Returns `Api.EachFactOnce`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/each_fact_once.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, each_fact_once}
+///
+/// /// The Dream standards, with `Api.EachFactOnce` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(each_fact_once() |> set_severity(Off))
+/// }
+/// ```
+pub fn each_fact_once() -> Rule {
+  create_rule(
+    name: "Api.EachFactOnce",
+    description: "No two arguments of one call can disagree.",
+    check: ByReader(
+      steps: [
+        "For each public function that the change adds, take two of its arguments at a time.",
+        "Ask whether one of them already holds the other, such as a person who already has an organization.",
+      ],
+      good: "No call can name a fact two times.",
+      fix: "Take the argument away, and read the fact from the value that holds it.",
+    ),
+  )
+  |> set_why(
+    "Say each fact once. The person already has an organization, so this call can name a wrong one.",
+  )
+  |> set_link(text_url <> "#84-say-each-fact-once")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 8.7: the compiler stops each mistake that it can.
+///
+/// Returns `Api.MistakeDoesNotCompile`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/mistake_does_not_compile.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, mistake_does_not_compile}
+///
+/// /// The Dream standards, with `Api.MistakeDoesNotCompile` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(mistake_does_not_compile() |> set_severity(Off))
+/// }
+/// ```
+pub fn mistake_does_not_compile() -> Rule {
+  create_rule(
+    name: "Api.MistakeDoesNotCompile",
+    description: "The compiler stops each mistake that it can.",
+    check: ByReader(
+      steps: [
+        "List what a user can get wrong with each public function that the change adds.",
+        "For each mistake, ask whether the compiler stops it.",
+      ],
+      good: "The compiler stops each mistake that a type can stop.",
+      fix: "Make the required fact an argument, or give the unfinished value its own type.",
+    ),
+  )
+  |> set_why(
+    "A required fact is an argument. If a pipe step sets a required fact, the unfinished value has its own type.",
+  )
+  |> set_link(text_url <> "#87-a-mistake-does-not-compile")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 7.5: each public name has a user who needs it, and none is public for a test.
+///
+/// Returns `Api.PublicHasUse`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/public_has_use.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, public_has_use}
+///
+/// /// The Dream standards, with `Api.PublicHasUse` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(public_has_use() |> set_severity(Off))
+/// }
+/// ```
+pub fn public_has_use() -> Rule {
+  create_rule(
+    name: "Api.PublicHasUse",
+    description: "Each public name has a user who needs it, and none is public for a test.",
+    check: ByReader(
+      steps: [
+        "For each name that the change makes public, name the user who needs it.",
+        "Check that no test is its only caller.",
+      ],
+      good: "Each public name has a user outside the tests.",
+      fix: "Make the name private, and test it through the public API.",
+    ),
+  )
+  |> set_why(
+    "You cannot take back a public name without breaking users. A public function for a test is also a shortcut around black-box testing.",
+  )
+  |> set_link(
+    text_url <> "#75-nothing-is-public-without-a-use-and-a-test-is-not-a-use",
+  )
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 9.2: each case is its own it, with Arrange, Act and Assert.
+///
+/// Returns `Tests.WrittenOut`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/written_out.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, written_out}
+///
+/// /// The Dream standards, with `Tests.WrittenOut` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(written_out() |> set_severity(Off))
+/// }
+/// ```
+pub fn written_out() -> Rule {
+  create_rule(
+    name: "Tests.WrittenOut",
+    description: "Each case is its own it, with Arrange, Act and Assert.",
+    check: ByReader(
+      steps: [
+        "Read each test that the change adds.",
+        "Check that it has the three parts, one assertion, and exact values.",
+      ],
+      good: "Each it tests one case, with Arrange, Act and Assert.",
+      fix: "Split the test into one it for each case.",
+    ),
+  )
+  |> set_why(
+    "Each `it` has Arrange, Act and Assert. It makes one assertion and compares exact values.",
+  )
+  |> set_link(text_url <> "#92-each-test-is-written-out")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 9.3: each test name states the behavior, and stays true if the code or the test is rewritten.
+///
+/// Returns `Tests.NameStatesBehavior`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/name_states_behavior.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, name_states_behavior}
+///
+/// /// The Dream standards, with `Tests.NameStatesBehavior` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(name_states_behavior() |> set_severity(Off))
+/// }
+/// ```
+pub fn name_states_behavior() -> Rule {
+  create_rule(
+    name: "Tests.NameStatesBehavior",
+    description: "Each test name states the behavior, and stays true if the code or the test is rewritten.",
+    check: ByReader(
+      steps: [
+        "Read the name of each test that the change adds.",
+        "Ask whether the name stays true if the code is written another way, or the test checks the same behavior another way.",
+      ],
+      good: "Each name states what the code does for a user.",
+      fix: "Rename the test to the behavior that it shows.",
+    ),
+  )
+  |> set_why(
+    "The name is then independent of the implementation. You can rewrite the code, or test the same behavior in a different way, and the name is still true.",
+  )
+  |> set_link(
+    text_url <> "#93-a-test-name-states-the-behavior-not-how-it-is-tested",
+  )
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 9.4: each assertion is a matcher.
+///
+/// Returns `Tests.AssertionIsMatcher`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/assertion_is_matcher.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{assertion_is_matcher, create_dream_standards}
+///
+/// /// The Dream standards, with `Tests.AssertionIsMatcher` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(assertion_is_matcher() |> set_severity(Off))
+/// }
+/// ```
+pub fn assertion_is_matcher() -> Rule {
+  create_rule(
+    name: "Tests.AssertionIsMatcher",
+    description: "Each assertion is a matcher.",
+    check: ByReader(
+      steps: [
+        "Read the Assert part of each test that the change adds.",
+        "Check that no test computes a Bool or a count and then compares it.",
+      ],
+      good: "Each assertion is a matcher of Dream Test or of test/matchers/.",
+      fix: "Use the matcher that says what failed, or write one in test/matchers/.",
+    ),
+  )
+  |> set_why("Do not compute a `Bool` or a count and then compare it.")
+  |> set_link(text_url <> "#94-every-assertion-is-a-matcher")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 9.7: the tests attack the code.
+///
+/// Returns `Tests.AttackTheCode`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/attack_the_code.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{attack_the_code, create_dream_standards}
+///
+/// /// The Dream standards, with `Tests.AttackTheCode` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(attack_the_code() |> set_severity(Off))
+/// }
+/// ```
+pub fn attack_the_code() -> Rule {
+  create_rule(
+    name: "Tests.AttackTheCode",
+    description: "The tests attack the code.",
+    check: ByReader(
+      steps: [
+        "For each function that the change adds or changes, list the inputs that can break it: nothing, the edges, the wrong thing, too much, the wrong order, a broken world and a hostile user.",
+        "Find a test for each one that applies.",
+      ],
+      good: "Each kind of input that can break the code has a test.",
+      fix: "Write the test for each missing kind.",
+    ),
+  )
+  |> set_why(
+    "A person who wants to show that code works picks input that works. The bugs are in the input that nobody tried.",
+  )
+  |> set_link(text_url <> "#97-try-to-make-the-code-fail")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 9.7: for a bug fix, the test fails on the old code.
+///
+/// Returns `Tests.FailsOnOldCode`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/fails_on_old_code.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, fails_on_old_code}
+///
+/// /// The Dream standards, with `Tests.FailsOnOldCode` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(fails_on_old_code() |> set_severity(Off))
+/// }
+/// ```
+pub fn fails_on_old_code() -> Rule {
+  create_rule(
+    name: "Tests.FailsOnOldCode",
+    description: "For a bug fix, the test fails on the old code.",
+    check: ByReader(
+      steps: [
+        "Run the new test on the code before the fix.",
+        "Check that it fails there, and passes with the fix.",
+      ],
+      good: "The test fails on the old code and passes on the new code.",
+      fix: "Change the test until it fails on the old code.",
+    ),
+  )
+  |> set_why("A bug that you find is a success. Keep its test.")
+  |> set_link(text_url <> "#97-try-to-make-the-code-fail")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 9.1: coverage is 100%.
+///
+/// Returns `Tests.FullCoverage`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/full_coverage.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, full_coverage}
+///
+/// /// The Dream standards, with `Tests.FullCoverage` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(full_coverage() |> set_severity(Off))
+/// }
+/// ```
+pub fn full_coverage() -> Rule {
+  create_rule(
+    name: "Tests.FullCoverage",
+    description: "Coverage is 100%.",
+    check: ByReader(
+      steps: [
+        "Run gleam test, and read the coverage line of each file of src.",
+      ],
+      good: "Each file of src has 100% coverage.",
+      fix: "Test the missing lines through the public API, or delete code that no public call reaches.",
+    ),
+  )
+  |> set_why(
+    "Hidden code that no public call can reach is dead code. Delete it.",
+  )
+  |> set_link(text_url <> "#91-test-as-a-user")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 10.3: each code block has a tested file and a badge.
+///
+/// Returns `Docs.TestedBlock`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/tested_block.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, tested_block}
+///
+/// /// The Dream standards, with `Docs.TestedBlock` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(tested_block() |> set_severity(Off))
+/// }
+/// ```
+pub fn tested_block() -> Rule {
+  create_rule(
+    name: "Docs.TestedBlock",
+    description: "Each code block has a tested file and a badge.",
+    check: ByReader(
+      steps: [
+        "For each code block that the change adds to a doc, find its file under test/snippets/.",
+        "Check the heading with the badge above it, and run gleam run -m dream_snippets.",
+      ],
+      good: "Each block has its file, its badge, and Dream Snippets finds no problem.",
+      fix: "Put the code in a file under test/snippets/, run it from a test, and add the heading with the badge.",
+    ),
+  )
+  |> set_why(
+    "A block with no tested source can be wrong, and nobody knows until a reader tries it.",
+  )
+  |> set_link(text_url <> "#103-every-code-block-is-tested")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 12.5: the changelog has an entry.
+///
+/// Returns `Docs.ChangelogEntry`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/changelog_entry.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{changelog_entry, create_dream_standards}
+///
+/// /// The Dream standards, with `Docs.ChangelogEntry` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(changelog_entry() |> set_severity(Off))
+/// }
+/// ```
+pub fn changelog_entry() -> Rule {
+  create_rule(
+    name: "Docs.ChangelogEntry",
+    description: "The changelog has an entry.",
+    check: ByReader(
+      steps: [
+        "Read the entry of the next version in CHANGELOG.md.",
+        "Check that it names each change that a user sees.",
+      ],
+      good: "The changelog names each change of this pull request that a user sees.",
+      fix: "Add the entry under the next version.",
+    ),
+  )
+  |> set_why(
+    "The tag, `gleam.toml`, the changelog and the release notes name the same version.",
+  )
+  |> set_link(text_url <> "#125-releases")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 10.5: nothing speaks badly of another project.
+///
+/// Returns `Docs.SpeakWellOfOthers`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/speak_well_of_others.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, speak_well_of_others}
+///
+/// /// The Dream standards, with `Docs.SpeakWellOfOthers` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(speak_well_of_others() |> set_severity(Off))
+/// }
+/// ```
+pub fn speak_well_of_others() -> Rule {
+  create_rule(
+    name: "Docs.SpeakWellOfOthers",
+    description: "Nothing speaks badly of another project.",
+    check: ByReader(
+      steps: [
+        "Read each text that the change adds: docs, comments, commit messages and the pull request.",
+        "Find each place that names another project, tool or person, and read it again.",
+      ],
+      good: "Each such place states the fact and the reason.",
+      fix: "State the fact and the reason, with no judgment and no joke about them.",
+    ),
+  )
+  |> set_why(
+    "Never speak badly of another project, tool or person. This includes jokes about them.",
+  )
+  |> set_link(text_url <> "#105-tone")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 12.3: each pull request has the correct labels.
+///
+/// Returns `Git.CorrectLabels`, an item of the checklist with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/correct_labels.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{correct_labels, create_dream_standards}
+///
+/// /// The Dream standards, with `Git.CorrectLabels` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(correct_labels() |> set_severity(Off))
+/// }
+/// ```
+pub fn correct_labels() -> Rule {
+  create_rule(
+    name: "Git.CorrectLabels",
+    description: "Each pull request has the correct labels.",
+    check: ByReader(
+      steps: [
+        "Read the labels of the pull request.",
+        "Compare them with what the change does.",
+      ],
+      good: "Each label is true of the change.",
+      fix: "Set the labels that say what the change does.",
+    ),
+  )
+  |> set_why("Give each pull request the correct labels.")
+  |> set_link(text_url <> "#123-branches-and-pull-requests")
 }
 
 /// The three headings of the text of a commit, for each rule of the
