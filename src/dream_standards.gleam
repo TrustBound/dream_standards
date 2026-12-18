@@ -23,7 +23,8 @@ import dream_quality/rules/git.{
 import dream_quality/rules/hidden_modules
 import dream_quality/rules/imports
 import dream_quality/rules/modules.{
-  Imports, PrivateFunctions, PublicFunctions, Types, forbidden_imports,
+  Imports, OpaqueTypeAccess, OwnPackageOnly, PrivateFunctions, PublicFunctions,
+  Types, forbidden_imports, set_internal_callers,
 }
 import dream_quality/rules/names.{banned_first_words, banned_words}
 import dream_quality/rules/tests.{set_optional_sections}
@@ -197,6 +198,7 @@ pub fn create_dream_standards() -> RulePackage {
     no_module_and_folder(),
     internal_folders(),
     no_hidden_outside_internal(),
+    no_internal_attribute(),
     order_in_file(),
     no_error_discard(),
     no_dropped_error(),
@@ -209,6 +211,7 @@ pub fn create_dream_standards() -> RulePackage {
     no_fixed_option(),
     no_fixed_text(),
     no_hidden_imports_in_tests(),
+    no_hidden_code(),
     no_lost_assertion(),
     no_compared_bool(),
     one_matcher_per_file(),
@@ -1376,6 +1379,38 @@ pub fn no_hidden_imports_in_tests() -> Rule {
   |> set_link(text_url <> "#91-test-as-a-user")
 }
 
+/// Creates the rule of rule 9.1 for the rest of the hidden code: a test
+/// uses no item with `@internal`, and calls no hidden module or Erlang
+/// file of `internal/` with `@external`.
+///
+/// Returns `Tests.NoHiddenCode`, with its include `test/**`. The hidden
+/// modules come from `internal_modules` in `gleam.toml`, or `internal/`
+/// when the line is not there.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_hidden_code.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_exclude}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_hidden_code}
+///
+/// /// The Dream standards, for a team whose fixtures call hidden code.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_hidden_code() |> set_exclude(["test/fixtures/**"]))
+/// }
+/// ```
+pub fn no_hidden_code() -> Rule {
+  tests.no_hidden_code()
+  |> set_why(
+    "A test does not use an `@internal` item, and does not call a hidden module or an Erlang file under `internal/` with `@external`.",
+  )
+  |> set_link(text_url <> "#91-test-as-a-user")
+}
+
 /// Creates the rule of rule 9.2: no test throws the result of an assertion
 /// away.
 ///
@@ -2134,6 +2169,41 @@ pub fn no_hidden_outside_internal() -> Rule {
   hidden_modules.no_hidden_outside_internal()
   |> set_why(
     "Gleam has only `pub`. By default, Gleam treats `src/<package>/internal/` as hidden, so `gleam.toml` needs no `internal_modules` line.",
+  )
+  |> set_link(text_url <> "#54-hidden-code-goes-under-internal")
+}
+
+/// Creates the rule of rule 5.4 and 7.5 for `@internal`: it is only for a
+/// function or a constant that must stay in the module of an opaque type.
+///
+/// Returns `Api.NoInternalAttribute` with `OpaqueTypeAccess` and
+/// `OwnPackageOnly`, because no Dream package calls the `@internal` code of
+/// another package. It reports `@internal` in a hidden module, an item
+/// that can move to a hidden module, and a function or a constant that only
+/// tests use.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_internal_attribute.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality/rules/modules.{AnyPackage, set_internal_callers}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_internal_attribute}
+///
+/// /// The Dream standards, for a package whose @internal code another
+/// /// package calls.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_internal_attribute() |> set_internal_callers(AnyPackage))
+/// }
+/// ```
+pub fn no_internal_attribute() -> Rule {
+  modules.no_internal_attribute(allow: OpaqueTypeAccess)
+  |> set_internal_callers(OwnPackageOnly)
+  |> set_why(
+    "`@internal` is only for a function or a constant that must stay in the module of an opaque type: only that module can build or read the type, and another module of the package needs it. No package calls the `@internal` code of another package.",
   )
   |> set_link(text_url <> "#54-hidden-code-goes-under-internal")
 }

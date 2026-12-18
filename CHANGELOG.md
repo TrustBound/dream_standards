@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The text of the Dream Ecosystem Standards, `DREAM_ECOSYSTEM_STANDARDS.md`,
   also as a page of the docs.
-- `create_dream_standards()`: the rule package `dream_standards` with 95
-  rules in the order of the text: 68 that Dream Quality proves and 27 checks
+- `create_dream_standards()`: the rule package `dream_standards` with 97
+  rules in the order of the text: 70 that Dream Quality proves and 27 checks
   that a reader does, each an error, each with a link to its
   rule in the text, and each but `Modules.Order` and
   `Git.BlankLineAfterTitle` with a why from the text.
@@ -91,6 +91,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `order_in_file()` (5.5).
 - The rules of the API: `no_fixed_option()` (8.3) and `no_fixed_text()`
   (8.8).
+- `no_internal_attribute()`: `Api.NoInternalAttribute`, `@internal` is
+  only for a function or a constant that must stay in the module of an
+  opaque type, for rules 5.4 and 7.5. No Dream package calls the
+  `@internal` code of another package, so the rule also reports an item
+  that can move under `internal/`, and one that only tests use.
+- `no_hidden_code()`: `Tests.NoHiddenCode`, a test uses no `@internal`
+  item and calls no hidden module or Erlang file with `@external`, for
+  rule 9.1.
 - The rules of tests: `no_hidden_imports_in_tests()` (9.1),
   `no_lost_assertion()` (9.2), `no_compared_bool()` (9.4),
   `one_matcher_per_file()` (9.5) and `test_file_for_module()` (9.6).

@@ -688,6 +688,8 @@ A name is never both a public module and a public folder.
 
 Gleam has only `pub`. By default, Gleam treats `src/<package>/internal/` as hidden, so `gleam.toml` needs no `internal_modules` line. In `internal/`, each module is in the folder of its job.
 
+`@internal` is only for a function or a constant that must stay in the module of an opaque type: only that module can build or read the type, and another module of the package needs it. Hidden types, constants and other functions go under `internal/`. A module under `internal/` needs no `@internal`. No package calls the `@internal` code of another package.
+
 ❌ **Counterexample:** a user sees `array_codec` in the docs and imports it.
 
 ```text
@@ -988,6 +990,8 @@ fn split_header(line: String) -> Result(#(String, String), Nil) {
 
 If no public call can reach the code that you want to test, the code is dead. Delete it.
 
+An `@internal` function that no other module of the package uses is public only for a test.
+
 Two more things have no use: a public type or field that nothing sets, and a second way to do the same thing.
 
 ### 7.6 Public means documented and tested
@@ -1263,7 +1267,7 @@ The purpose of a test is to make the code fail. Every rule in this section serve
 
 ### 9.1 Test as a user
 
-Tests call the public API, the way that a user does. They do not test private functions, and they do not call modules under `internal/`. Line coverage of `src` is 100%, and the test run fails below that. Hidden code that no public call can reach is dead code. Delete it.
+Tests call the public API, the way that a user does. They do not test private functions, and they do not call modules under `internal/`. A test does not use an `@internal` item, and does not call a hidden module or an Erlang file under `internal/` with `@external`. Line coverage of `src` is 100%, and the test run fails below that. Hidden code that no public call can reach is dead code. Delete it.
 
 **Dream Errors has plain Gleam tests,** because it depends on no Dream package (12.6). What 9.2, 9.4 and 9.5 say about Dream Test does not count there. Its coverage is still 100%.
 
