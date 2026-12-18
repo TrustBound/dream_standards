@@ -3,7 +3,7 @@ import dream_quality/command.{run_command}
 import dream_quality/severity.{Off, Warn}
 import dream_quality/standards.{
   type Standards, add_package, create_standards, set_agent_document,
-  set_document, set_rule,
+  set_baseline, set_document, set_rule,
 }
 import dream_standards.{
   create_dream_standards, dependency_levels, few_paths,
@@ -28,5 +28,6 @@ pub fn get_standards() -> Standards {
   |> set_rule(dependency_levels() |> set_severity(Off))
   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
   |> set_document("STANDARDS.md")
+  |> set_baseline("standards_baseline")
   |> set_agent_document("AGENTS.md")
 }

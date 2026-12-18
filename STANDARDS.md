@@ -170,19 +170,27 @@ No error of a known type that a call to a public function of the package gives b
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#64-an-error-becomes-text-only-at-a-system-boundary>
 
-## Types
-
-### Types.NoPairedOptions
-
-No two Option fields of a private or opaque type are both set or both empty at each place that builds it.
-
-**Why?** Choose types that cannot hold a wrong value. That is better than a check that finds the wrong value later.
-
-*A problem fails the check*
-
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#24-make-the-wrong-state-impossible>
-
 ## Functions
+
+### Functions.LookForExisting
+
+A new function does a job that no function of the package does yet.
+
+**Why?** Write the plainest code that does the job. Before you add a function or a concept, look for an existing one that does the job.
+
+**How to check:**
+
+1. For each function that the change adds, say in one sentence what it does.
+2. Search the package for a function that already does that job, also under another name.
+3. Where two functions have the same body, ask whether they state one fact or two, such as two defaults that are both 10.
+
+**Good:** Each new function does a job that no other function does, and two bodies that are the same state two different facts.
+
+**If not:** Call the function that exists, and delete the new one.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#23-simple-is-better-than-clever>
 
 ### Functions.FewPaths
 
@@ -213,6 +221,18 @@ No parameter that only picks a branch of a case gets a fixed text from each call
 *A problem fails the check*
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#88-pass-values-not-names-in-text>
+
+## Types
+
+### Types.NoPairedOptions
+
+No two Option fields of a private or opaque type are both set or both empty at each place that builds it.
+
+**Why?** Choose types that cannot hold a wrong value. That is better than a check that finds the wrong value later.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#24-make-the-wrong-state-impossible>
 
 ## Naming
 
@@ -440,6 +460,8 @@ The title of a commit is type(scope): text.
 
 **Why?** In a long list of titles, a reader can tell this commit from each other one and can find it again.
 
+The title names the main subject of the commit. The scope is the issue number, such as DRM-123, or the part of the project when there is no issue. Add ! before the colon for a breaking change.
+
 *A problem fails the check · `types` is `feat; fix; docs; refactor; test; perf; build; ci; chore` · `type_case` is `exact` · `scope` is `needed` · `scopes` is empty · `scope_patterns` is empty · `breaking_mark` is `allowed` · `first_letter` is `any`*
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
@@ -449,6 +471,12 @@ More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_
 The text of a commit has each heading of the list.
 
 **Why?** The diff already shows what changed. The message is the only place where the reason stays.
+
+Run git config commit.cleanup scissors, so that Git keeps the ## headings.
+
+- `## Why This Change Was Made`: The reason for the change. The diff already shows what changed.
+- `## What Was Changed`: Each change, one per line.
+- `## Note to Future Engineer`: The fact that the next engineer needs. Humor goes here, after the fact, and never about a person, a project or a tool.
 
 *A problem fails the check · `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer` · `free_types` is empty · `free_type_case` is `exact`*
 
@@ -491,5 +519,82 @@ An empty line stands between the title and the body.
 *A problem fails the check*
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+
+### Git.ReasonInWhy
+
+The section Why This Change Was Made gives the reason, not the diff again.
+
+**Why?** The diff already shows what changed. The message is the only place where the reason stays.
+
+**How to check:**
+
+1. Read the section ## Why This Change Was Made of each commit.
+2. For each line, ask whether it says why the change was needed, or only says again what the diff shows.
+
+**Good:** Each line gives a reason that the diff does not show.
+
+**If not:** Write the problem that the change solves, or the need that it meets.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+
+### Git.TitleNamesSubject
+
+The title of a commit names its main subject.
+
+**Why?** In a long list of titles, a reader can tell this commit from each other one and can find it again.
+
+**How to check:**
+
+1. Read the title of each commit next to the titles of the commits before it.
+2. Ask whether the title alone tells this commit from each other one.
+3. Read the diff, and ask whether the title is true of it.
+
+**Good:** The title names the main subject, and the diff does what it says.
+
+**If not:** Name the main subject of the change in the title.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+
+### Git.HumorInNote
+
+Humor is only in the note, and never about a person, a project or a tool.
+
+**Why?** A person who reads that note probably just went through some pain with this code. So laugh with the reader, never at them.
+
+**How to check:**
+
+1. Read each section of the message of each commit, and find each joke.
+2. Check that each joke is in ## Note to Future Engineer, after the useful fact.
+3. Check that no joke is about a person, a project or a tool.
+
+**Good:** Each joke is in the note, after the fact, and laughs with the reader.
+
+**If not:** Move the joke into the note, after the fact. Take out a joke about a person, a project or a tool.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+
+## Checklist
+
+### Checklist.MissingBox
+
+The pull request has a box for each item of the checklist.
+
+**Why?** The steps of the checklist reach the author only in the text of the pull request.
+
+*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.`*
+
+### Checklist.OpenBox
+
+Each box of the checklist in the pull request has a tick.
+
+**Why?** A tick says that the author did the check. An open box is a check that nobody did.
+
+*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.`*
 
 <!-- dream_quality:end -->

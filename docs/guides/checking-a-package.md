@@ -27,8 +27,8 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "e6a37923915d867d51e01c932800e670e9b70894" }
-dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "f3ce1588608aab98c48654544492e327b6fbd857" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "6c9d56c26d2dcf2b7a6ceb69319b94c706196518" }
+dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 
 ## Write the standards with init <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/commands/start.sh"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
@@ -38,15 +38,15 @@ gleam run -m dream_quality -- init --package=dream_standards
 gleam run -m our_standards
 ```
 
-1. The first command writes `dev/our_standards.gleam`, with every rule of the package, and `STANDARDS.md` and `AGENTS.md`, the rules for people and for agents.
-2. The second command runs the rules on `src`, `test` and `dev`.
+1. The first command writes `dev/our_standards.gleam`, with every rule of the package and the baseline `standards_baseline`, and `STANDARDS.md` and `AGENTS.md`, the rules for people and for agents.
+2. The second command runs the rules on `src`, `test` and `dev`. It also writes `.github/pull_request_template.md`, with a box for each check that a reader does. `Checklist.MissingBox` and `Checklist.OpenBox` check those boxes in each pull request.
 
 ### The file that init writes <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_quality/command.{run_command}
 import dream_quality/standards.{
-  add_package, create_standards, set_agent_document, set_document,
+  add_package, create_standards, set_agent_document, set_baseline, set_document,
 }
 import dream_standards.{create_dream_standards}
 
@@ -54,12 +54,13 @@ pub fn main() -> Nil {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_document("STANDARDS.md")
+  |> set_baseline("standards_baseline")
   |> set_agent_document("AGENTS.md")
   |> run_command
 }
 ```
 
-`add_package` adds the 44 rules of the package. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 48 rules of the package: 44 that the tool proves, and 4 checks that a reader does, with their steps. Because of those 4, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
 
 ### The rules of the package
 
@@ -68,6 +69,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | Rule of the text | Rule | Function | Setting |
 | --- | --- | --- | --- |
 | 2.2 | `Lint.BannedCalls` | `no_global_state()` | `calls`: `persistent_term:put`, `erlang:put`, `application:set_env`; only `src` |
+| 2.3 | `Functions.LookForExisting` | `look_for_existing()` | A check of a reader, with 3 steps |
 | 2.4 | `Types.NoPairedOptions` | `no_paired_options()` | None |
 | 3.1 | `Lint.NoNestedCase` | `no_nested_case()` | `max_depth` 1 |
 | 3.2 | `Lint.NoAnonymousLogic` | `no_anonymous_logic()` | Only `src` |
@@ -109,6 +111,9 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 12.1 | `Git.EmptyCommitSection` | `empty_commit_sections()` | The three headings |
 | 12.1 | `Git.TextBeforeSections` | `text_before_sections()` | The three headings |
 | 12.1 | `Git.BlankLineAfterTitle` | `blank_line_after_title()` | None |
+| 12.1 | `Git.ReasonInWhy` | `reason_in_why()` | A check of a reader, with 2 steps |
+| 12.1 | `Git.TitleNamesSubject` | `title_names_subject()` | A check of a reader, with 3 steps |
+| 12.1 | `Git.HumorInNote` | `humor_in_note()` | A check of a reader, with 3 steps |
 | 12.6 | `Imports.DependencyLevels` | `dependency_levels()` | The four levels of 12.6 |
 | 12.6 | `Imports.ForbiddenDevelopmentDependencies` | `forbidden_development_dependencies()` | The second table of 12.6 |
 
@@ -177,13 +182,13 @@ Lint.NoNestedCase, 1 error
   Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
 src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
 
-3 problems. STANDARDS.md is up to date. AGENTS.md is up to date.
+3 problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have.
 ```
 
 1. Each rule has a group. The first line of a group names the rule and the count.
 2. The next line is the why of the rule, from the text of the standards.
 3. Then each problem has one line: the file, the line, the column, the rule and what to do.
-4. The last line gives the count of all problems.
+4. The last line gives the count of all problems, and the files that the run keeps up to date. A run with a problem that the baseline does not have leaves `standards_baseline` as it is. To accept the problems that a rule finds now, run `gleam run -m our_standards -- baseline record Lint.NoNestedCase`, with the name of the rule.
 
 One change repairs the first two problems: move the inner `case` into a function of its own. An error makes the run exit with code 1, so CI fails. To see the why and the link of a rule again, run `gleam run -m our_standards -- explain Lint.NoNestedCase`.
 
@@ -192,7 +197,7 @@ When the rules find nothing, the run prints one line and exits with code 0.
 ### A clean run <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
-No problems. STANDARDS.md is up to date. AGENTS.md is up to date.
+No problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline is up to date.
 ```
 
 ## Change a rule, or turn it off
@@ -207,7 +212,7 @@ import dream_quality/command.{run_command}
 import dream_quality/severity.{Off, Warn}
 import dream_quality/standards.{
   type Standards, add_package, create_standards, set_agent_document,
-  set_document, set_rule,
+  set_baseline, set_document, set_rule,
 }
 import dream_standards.{
   create_dream_standards, dependency_levels, few_paths,
@@ -232,6 +237,7 @@ pub fn get_standards() -> Standards {
   |> set_rule(dependency_levels() |> set_severity(Off))
   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
   |> set_document("STANDARDS.md")
+  |> set_baseline("standards_baseline")
   |> set_agent_document("AGENTS.md")
 }
 ```
@@ -249,7 +255,7 @@ src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it int
 
 Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
 Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
-2 problems. STANDARDS.md was updated. AGENTS.md was updated.
+2 problems. STANDARDS.md was updated. AGENTS.md was updated. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have.
 ```
 
 1. `no_nested_case() |> set_severity(Warn)` and `few_paths() |> set_severity(Warn)` make the two rules warnings. A warning does not fail CI.
@@ -260,19 +266,19 @@ Each run shows what you changed, on the `Changed:` line, and the rules that are 
 
 ## Check the rest with the checklist
 
-The 44 rules prove only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
+The 44 rules that the tool proves cover only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
 
 The rules also prove only a part of some rules:
 
 - **2.2:** the rule knows three calls that keep global state. A person checks other global state and hidden registration.
-- **2.3:** no rule. Two functions with the same body can state two different facts, such as two defaults that are both `10`. A person checks that a new function does not do the job of one that exists.
+- **2.3:** no rule of the tool. Two functions with the same body can state two different facts, such as two defaults that are both `10`, so `Lint.NoCopiedFunction` of Dream Quality is not in the package. `Functions.LookForExisting` puts it on the checklist: a person checks that a new function does not do the job of one that exists.
 - **3.3:** the rule counts the paths of a function. The text gives no limit for the length of a function, so a person checks a function of more than 40 lines.
 - **4.2:** the rules report a public function that starts with the module name, and a public function named `{type}_{field}` that only reads that field. A person checks each other property reader.
 - **4.3:** the rule knows the twelve short forms of the table. A person checks other short forms.
 - **4.8:** the rule knows `do` and `manage`. `process` is also a noun, as in `process_to_text`, so a person checks it, and other verbs that say nothing.
 - **6.1:** `Lint.NoErrorDiscard` reports `Error(_)` in a `case` directly on a call. `Lint.NoDroppedError` reads types: it reports a function of `gleam/result` or `gleam/option` that drops the error of a direct call to a function of the package, when the type of the error is known. A person checks a reason that the code drops in another way.
 - **6.4:** `Lint.NoInspectedError` reads types: it reports `string.inspect` on the error of a direct call to a function of the package, when the type of the error is known. A person checks each other place where an error becomes text, and the files of a system boundary leave the rule out with `set_exclude`.
-- **12.1:** the rules read the messages of the commits of a branch: the form of the title, the three headings in their order, a line of text in each section, no text before the first section, and the empty line after the title. A person checks that the text under `## Why This Change Was Made` gives the reason, and that the humor of the note is never about a person, a project or a tool. Run `git config commit.cleanup scissors` once, or Git drops each line that starts with `#` from a message that you write in the editor.
+- **12.1:** the rules read the messages of the commits of a branch: the form of the title, the three headings in their order, a line of text in each section, no text before the first section, and the empty line after the title. The three checks of a reader, `Git.ReasonInWhy`, `Git.TitleNamesSubject` and `Git.HumorInNote`, are items of the checklist: the text under `## Why This Change Was Made` gives the reason, the title names the main subject and is true, and a joke is only in the note and never about a person, a project or a tool. Run `git config commit.cleanup scissors` once, or Git drops each line that starts with `#` from a message that you write in the editor.
 - **12.6:** the rules know only the packages of the tables. A person checks that each new Dream package has its place in the tables, and that each of the five packages has its project of its own.
 
 ## Common pitfalls
