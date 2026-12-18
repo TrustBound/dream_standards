@@ -38,19 +38,23 @@ gleam run -m dream_quality -- init --package=dream_standards
 gleam run -m our_standards
 ```
 
-1. The first command writes `dev/our_standards.gleam`, with every rule of the package.
+1. The first command writes `dev/our_standards.gleam`, with every rule of the package, and `STANDARDS.md` and `AGENTS.md`, the rules for people and for agents.
 2. The second command runs the rules on `src`, `test` and `dev`.
 
 ### The file that init writes <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_quality/command.{run_command}
-import dream_quality/standards.{add_package, create_standards}
+import dream_quality/standards.{
+  add_package, create_standards, set_agent_document, set_document,
+}
 import dream_standards.{create_dream_standards}
 
 pub fn main() -> Nil {
   create_standards()
   |> add_package(create_dream_standards())
+  |> set_document("STANDARDS.md")
+  |> set_agent_document("AGENTS.md")
   |> run_command
 }
 ```
@@ -173,7 +177,7 @@ Lint.NoNestedCase, 1 error
   Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
 src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
 
-3 problems.
+3 problems. STANDARDS.md is up to date. AGENTS.md is up to date.
 ```
 
 1. Each rule has a group. The first line of a group names the rule and the count.
@@ -188,7 +192,7 @@ When the rules find nothing, the run prints one line and exits with code 0.
 ### A clean run <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
-No problems.
+No problems. STANDARDS.md is up to date. AGENTS.md is up to date.
 ```
 
 ## Change a rule, or turn it off
@@ -202,7 +206,8 @@ import dream_quality.{set_exclude, set_severity}
 import dream_quality/command.{run_command}
 import dream_quality/severity.{Off, Warn}
 import dream_quality/standards.{
-  type Standards, add_package, create_standards, set_rule,
+  type Standards, add_package, create_standards, set_agent_document,
+  set_document, set_rule,
 }
 import dream_standards.{
   create_dream_standards, dependency_levels, few_paths,
@@ -226,6 +231,8 @@ pub fn get_standards() -> Standards {
   |> set_rule(no_module_prefix() |> set_severity(Off))
   |> set_rule(dependency_levels() |> set_severity(Off))
   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
+  |> set_document("STANDARDS.md")
+  |> set_agent_document("AGENTS.md")
 }
 ```
 
@@ -242,7 +249,7 @@ src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it int
 
 Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
 Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
-2 problems.
+2 problems. STANDARDS.md was updated. AGENTS.md was updated.
 ```
 
 1. `no_nested_case() |> set_severity(Warn)` and `few_paths() |> set_severity(Warn)` make the two rules warnings. A warning does not fail CI.
