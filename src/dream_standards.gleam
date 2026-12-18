@@ -97,7 +97,7 @@ const own_projects = [
 /// ```gleam
 /// import dream_quality/command.{run_command}
 /// import dream_quality/standards.{
-///   add_package, create_standards, set_agent_document, set_document,
+///   add_package, create_standards, set_agent_document, set_baseline, set_document,
 /// }
 /// import dream_standards.{create_dream_standards}
 ///
@@ -105,6 +105,7 @@ const own_projects = [
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_document("STANDARDS.md")
+///   |> set_baseline("standards_baseline")
 ///   |> set_agent_document("AGENTS.md")
 ///   |> run_command
 /// }
@@ -174,7 +175,7 @@ pub fn create_dream_standards() -> RulePackage {
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_agent_document,
-///   set_document, set_rule,
+///   set_baseline, set_document, set_rule,
 /// }
 /// import dream_standards.{
 ///   create_dream_standards, dependency_levels, few_paths,
@@ -199,6 +200,7 @@ pub fn create_dream_standards() -> RulePackage {
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
 ///   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
 ///   |> set_document("STANDARDS.md")
+///   |> set_baseline("standards_baseline")
 ///   |> set_agent_document("AGENTS.md")
 /// }
 /// ```
@@ -223,7 +225,7 @@ pub fn no_nested_case() -> Rule {
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_agent_document,
-///   set_document, set_rule,
+///   set_baseline, set_document, set_rule,
 /// }
 /// import dream_standards.{
 ///   create_dream_standards, dependency_levels, few_paths,
@@ -248,6 +250,7 @@ pub fn no_nested_case() -> Rule {
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
 ///   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
 ///   |> set_document("STANDARDS.md")
+///   |> set_baseline("standards_baseline")
 ///   |> set_agent_document("AGENTS.md")
 /// }
 /// ```
@@ -335,7 +338,7 @@ pub fn no_inspected_error() -> Rule {
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_agent_document,
-///   set_document, set_rule,
+///   set_baseline, set_document, set_rule,
 /// }
 /// import dream_standards.{
 ///   create_dream_standards, dependency_levels, few_paths,
@@ -360,6 +363,7 @@ pub fn no_inspected_error() -> Rule {
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
 ///   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
 ///   |> set_document("STANDARDS.md")
+///   |> set_baseline("standards_baseline")
 ///   |> set_agent_document("AGENTS.md")
 /// }
 /// ```
@@ -385,7 +389,7 @@ pub fn no_module_prefix() -> Rule {
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_agent_document,
-///   set_document, set_rule,
+///   set_baseline, set_document, set_rule,
 /// }
 /// import dream_standards.{
 ///   create_dream_standards, dependency_levels, few_paths,
@@ -410,6 +414,7 @@ pub fn no_module_prefix() -> Rule {
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
 ///   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
 ///   |> set_document("STANDARDS.md")
+///   |> set_baseline("standards_baseline")
 ///   |> set_agent_document("AGENTS.md")
 /// }
 /// ```
@@ -437,7 +442,7 @@ pub fn dependency_levels() -> Rule {
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_agent_document,
-///   set_document, set_rule,
+///   set_baseline, set_document, set_rule,
 /// }
 /// import dream_standards.{
 ///   create_dream_standards, dependency_levels, few_paths,
@@ -462,6 +467,7 @@ pub fn dependency_levels() -> Rule {
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
 ///   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
 ///   |> set_document("STANDARDS.md")
+///   |> set_baseline("standards_baseline")
 ///   |> set_agent_document("AGENTS.md")
 /// }
 /// ```

@@ -77,7 +77,7 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 ```gleam
 import dream_quality/command.{run_command}
 import dream_quality/standards.{
-  add_package, create_standards, set_agent_document, set_document,
+  add_package, create_standards, set_agent_document, set_baseline, set_document,
 }
 import dream_standards.{create_dream_standards}
 
@@ -85,12 +85,13 @@ pub fn main() -> Nil {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_document("STANDARDS.md")
+  |> set_baseline("standards_baseline")
   |> set_agent_document("AGENTS.md")
   |> run_command
 }
 ```
 
-`init` writes this file to `dev/our_standards.gleam`, and writes `STANDARDS.md` and `AGENTS.md`. Run it with `gleam run -m our_standards`. Each run keeps the rules in the two files up to date. It also keeps `.github/pull_request_template.md` up to date, with a box for each check that a reader does.
+`init` writes this file to `dev/our_standards.gleam`, and writes `STANDARDS.md` and `AGENTS.md`. Run it with `gleam run -m our_standards`. Each run keeps the rules in the two files up to date. It also keeps `.github/pull_request_template.md` up to date, with a box for each check that a reader does. A full run with no problem outside the baseline writes the baseline into `standards_baseline/`. Commit that folder with your code.
 
 ### What a report shows <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/problems.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#a-report-with-problems-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
@@ -107,7 +108,7 @@ Lint.NoNestedCase, 1 error
   Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
 src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
 
-3 problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date.
+3 problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have.
 ```
 
 Each rule has a group. The first line names the rule and the count. The second line says why the rule exists, in the words of the standards. Then each problem has one line: the file, the line, the column, the rule and what to do. An error makes the command exit with code 1, so CI fails.
@@ -115,7 +116,7 @@ Each rule has a group. The first line names the rule and the count. The second l
 ### What you see when it finds nothing <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#a-clean-run-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
 ```text
-No problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date.
+No problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline is up to date.
 ```
 
 ### Change a rule, or turn it off <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#the-changes-of-a-team-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
@@ -126,7 +127,7 @@ import dream_quality/command.{run_command}
 import dream_quality/severity.{Off, Warn}
 import dream_quality/standards.{
   type Standards, add_package, create_standards, set_agent_document,
-  set_document, set_rule,
+  set_baseline, set_document, set_rule,
 }
 import dream_standards.{
   create_dream_standards, dependency_levels, few_paths,
@@ -151,6 +152,7 @@ pub fn get_standards() -> Standards {
   |> set_rule(dependency_levels() |> set_severity(Off))
   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
   |> set_document("STANDARDS.md")
+  |> set_baseline("standards_baseline")
   |> set_agent_document("AGENTS.md")
 }
 ```
@@ -168,7 +170,7 @@ src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it int
 
 Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
 Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
-2 problems. STANDARDS.md was updated. AGENTS.md was updated. .github/pull_request_template.md is up to date.
+2 problems. STANDARDS.md was updated. AGENTS.md was updated. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have.
 ```
 
 The nested case and the paths are warnings now, so the command exits with code 0. The `Changed:` and `Off:` lines show how your rules differ from the standards.
@@ -185,7 +187,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "22592c4909fb86a77b7b0902998474e4582fa678" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "6c9d56c26d2dcf2b7a6ceb69319b94c706196518" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 
