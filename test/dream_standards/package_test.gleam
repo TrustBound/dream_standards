@@ -47,10 +47,11 @@ pub fn tests() {
           "Tests.TestFileForModule", "Docs.ModuleDoc", "Docs.FunctionDoc",
           "Docs.TypeDoc", "Docs.ConstructorDoc", "Docs.ConstantDoc",
           "Docs.FunctionExample", "Git.CommitTitle", "Git.CommitSections",
-          "Git.BlankLineAfterTitle", "Imports.DependencyLevels",
-          "Imports.ForbiddenDevelopmentDependencies",
+          "Git.CommitSectionOrder", "Git.EmptyCommitSection",
+          "Git.TextBeforeSections", "Git.BlankLineAfterTitle",
+          "Imports.DependencyLevels", "Imports.ForbiddenDevelopmentDependencies",
         ])
-        |> or_fail_with("Expected the 41 rules of the package")
+        |> or_fail_with("Expected the 44 rules of the package")
       },
     ),
     it("makes each rule an error", fn() {
@@ -63,7 +64,7 @@ pub fn tests() {
       // Assert
       severities
       |> should
-      |> be_equal(repeat(severity.Error, 41))
+      |> be_equal(repeat(severity.Error, 44))
       |> or_fail_with("Expected each rule to be an error")
     }),
     it("links each rule to the text at the version of the package", fn() {
@@ -116,6 +117,9 @@ pub fn tests() {
         Some(page <> "#101-document-every-public-item"),
         Some(page <> "#101-document-every-public-item"),
         Some(page <> "#101-document-every-public-item"),
+        Some(page <> "#121-a-commit-message-says-why"),
+        Some(page <> "#121-a-commit-message-says-why"),
+        Some(page <> "#121-a-commit-message-says-why"),
         Some(page <> "#121-a-commit-message-says-why"),
         Some(page <> "#121-a-commit-message-says-why"),
         Some(page <> "#121-a-commit-message-says-why"),
@@ -315,6 +319,9 @@ pub fn tests() {
         2,
         1,
         0,
+        2,
+        2,
+        2,
         2,
         0,
         2,

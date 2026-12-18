@@ -13,7 +13,9 @@ import dream_quality.{
 import dream_quality/rules/code.{banned_calls}
 import dream_quality/rules/docs
 import dream_quality/rules/errors
-import dream_quality/rules/git.{NeedsScope, create_template, create_title_form}
+import dream_quality/rules/git.{
+  type Template, NeedsScope, create_template, create_title_form,
+}
 import dream_quality/rules/imports
 import dream_quality/rules/modules.{
   Imports, PrivateFunctions, PublicFunctions, Types, forbidden_imports,
@@ -143,6 +145,9 @@ pub fn create_dream_standards() -> RulePackage {
     function_example(),
     commit_title(),
     commit_sections(),
+    commit_section_order(),
+    empty_commit_sections(),
+    text_before_sections(),
     blank_line_after_title(),
     dependency_levels(),
     forbidden_development_dependencies(),
@@ -1448,7 +1453,7 @@ pub fn commit_title() -> Rule {
 /// }
 /// ```
 pub fn commit_sections() -> Rule {
-  git.commit_sections(create_template(headings: commit_headings))
+  git.commit_sections(create_commit_template())
   |> set_why(
     "The diff already shows what changed. The message is the only place where the reason stays.",
   )
@@ -1495,4 +1500,103 @@ pub fn commit_sections() -> Rule {
 pub fn blank_line_after_title() -> Rule {
   git.blank_line_after_title()
   |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the rule of rule 12.1 for the order of the sections of a commit:
+/// the three headings come in the order of the text.
+///
+/// Returns `Git.CommitSectionOrder` with the same headings as
+/// `commit_sections()`. A missing heading is the claim of that rule.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/commit_section_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{commit_section_order, create_dream_standards}
+///
+/// /// The Dream standards, where a heading out of order is a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(commit_section_order() |> set_severity(Warn))
+/// }
+/// ```
+pub fn commit_section_order() -> Rule {
+  git.commit_section_order(create_commit_template())
+  |> set_why(
+    "The diff already shows what changed. The message is the only place where the reason stays.",
+  )
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the rule of rule 12.1 for the text of each section of a commit:
+/// each of the three sections has at least one line of text.
+///
+/// Returns `Git.EmptyCommitSection` with the same headings as
+/// `commit_sections()`. Blank lines and the trailers of Git are no text.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/empty_commit_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, empty_commit_sections}
+///
+/// /// The Dream standards, where an empty section is a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(empty_commit_sections() |> set_severity(Warn))
+/// }
+/// ```
+pub fn empty_commit_sections() -> Rule {
+  git.empty_commit_sections(create_commit_template())
+  |> set_why(
+    "The diff already shows what changed. The message is the only place where the reason stays.",
+  )
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the rule of rule 12.1 for the start of the body of a commit: no
+/// text comes before the first of the three sections.
+///
+/// Returns `Git.TextBeforeSections` with the same headings as
+/// `commit_sections()`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/text_before_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, text_before_sections}
+///
+/// /// The Dream standards, where text before the first heading is allowed.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(text_before_sections() |> set_severity(Off))
+/// }
+/// ```
+pub fn text_before_sections() -> Rule {
+  git.text_before_sections(create_commit_template())
+  |> set_why(
+    "The diff already shows what changed. The message is the only place where the reason stays.",
+  )
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// The three headings of the text of a commit, for each rule of the
+/// sections.
+fn create_commit_template() -> Template {
+  create_template(headings: commit_headings)
 }

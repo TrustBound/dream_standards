@@ -1885,6 +1885,8 @@ fix(DRM-123): keep the folder's excludes when a rule sets only severity
 - An empty list on a rule means "not set". It does not mean "exclude nothing". If you lost an afternoon to that, welcome. We kept you a chair.
 ```
 
+**The message has these three sections, in this order.** Below the title comes one empty line, then `## Why This Change Was Made`, `## What Was Changed` and `## Note to Future Engineer`. Each section has at least one line of text. No text comes before the first section.
+
 **Humor belongs in the note to the future engineer.** It can be sarcastic about the code, the bug or the situation. It is never about a person, a project or a tool (10.5). The useful fact comes first, and the joke comes after it.
 
 **Why:** a person who reads that note probably just went through some pain with this code. The joke gives them a moment of relief, and tells them "we get you, we were here too". So laugh with the reader, never at them.

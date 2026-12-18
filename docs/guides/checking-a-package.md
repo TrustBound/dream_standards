@@ -55,7 +55,7 @@ pub fn main() -> Nil {
 }
 ```
 
-`add_package` adds the 41 rules of the package. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 44 rules of the package. Dream Quality also runs its four rules of the `nolint` comments in each run.
 
 ### The rules of the package
 
@@ -101,6 +101,9 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 10.1 | `Docs.FunctionExample` | `function_example()` | None |
 | 12.1 | `Git.CommitTitle` | `commit_title()` | The nine types, and a scope in each title |
 | 12.1 | `Git.CommitSections` | `commit_sections()` | The three headings, each with the guidance of 12.1 |
+| 12.1 | `Git.CommitSectionOrder` | `commit_section_order()` | The three headings, in the order of the text |
+| 12.1 | `Git.EmptyCommitSection` | `empty_commit_sections()` | The three headings |
+| 12.1 | `Git.TextBeforeSections` | `text_before_sections()` | The three headings |
 | 12.1 | `Git.BlankLineAfterTitle` | `blank_line_after_title()` | None |
 | 12.6 | `Imports.DependencyLevels` | `dependency_levels()` | The four levels of 12.6 |
 | 12.6 | `Imports.ForbiddenDevelopmentDependencies` | `forbidden_development_dependencies()` | The second table of 12.6 |
@@ -250,7 +253,7 @@ Each run shows what you changed, on the `Changed:` line, and the rules that are 
 
 ## Check the rest with the checklist
 
-The 41 rules prove only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
+The 44 rules prove only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
 
 The rules also prove only a part of some rules:
 
@@ -262,7 +265,7 @@ The rules also prove only a part of some rules:
 - **4.8:** the rule knows `do` and `manage`. `process` is also a noun, as in `process_to_text`, so a person checks it, and other verbs that say nothing.
 - **6.1:** `Lint.NoErrorDiscard` reports `Error(_)` in a `case` directly on a call. `Lint.NoDroppedError` reads types: it reports a function of `gleam/result` or `gleam/option` that drops the error of a direct call to a function of the package, when the type of the error is known. A person checks a reason that the code drops in another way.
 - **6.4:** `Lint.NoInspectedError` reads types: it reports `string.inspect` on the error of a direct call to a function of the package, when the type of the error is known. A person checks each other place where an error becomes text, and the files of a system boundary leave the rule out with `set_exclude`.
-- **12.1:** the rules read the messages of the commits of a branch: the form of the title, the three headings, and the empty line after the title. A person checks that the text under `## Why This Change Was Made` gives the reason, and that the humor of the note is never about a person, a project or a tool. Run `git config commit.cleanup scissors` once, or Git drops each line that starts with `#` from a message that you write in the editor.
+- **12.1:** the rules read the messages of the commits of a branch: the form of the title, the three headings in their order, a line of text in each section, no text before the first section, and the empty line after the title. A person checks that the text under `## Why This Change Was Made` gives the reason, and that the humor of the note is never about a person, a project or a tool. Run `git config commit.cleanup scissors` once, or Git drops each line that starts with `#` from a message that you write in the editor.
 - **12.6:** the rules know only the packages of the tables. A person checks that each new Dream package has its place in the tables, and that each of the five packages has its project of its own.
 
 ## Common pitfalls

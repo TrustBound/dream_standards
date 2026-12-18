@@ -46,6 +46,9 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
 - `Docs.FunctionExample`: The doc comment of each public function in src has a Gleam example.
 - `Git.CommitTitle`: The title of a commit is type(scope): text. `types` is `feat; fix; docs; refactor; test; perf; build; ci; chore`. `type_case` is `exact`. `scope` is `needed`. `scopes` is empty. `scope_patterns` is empty. `breaking_mark` is `allowed`. `first_letter` is `any`.
 - `Git.CommitSections`: The text of a commit has each heading of the list. `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer`. `free_types` is empty. `free_type_case` is `exact`.
+- `Git.CommitSectionOrder`: The headings of a commit come in the order of the template. `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer`. `free_types` is empty. `free_type_case` is `exact`.
+- `Git.EmptyCommitSection`: Each section of a commit holds text. `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer`. `free_types` is empty. `free_type_case` is `exact`.
+- `Git.TextBeforeSections`: The body of a commit starts with a heading of the template. `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer`. `free_types` is empty. `free_type_case` is `exact`.
 - `Git.BlankLineAfterTitle`: An empty line stands between the title and the body.
 - `Imports.DependencyLevels`: Each package under `[dependencies]` is at a lower level than the package.
   - `levels`, in order:

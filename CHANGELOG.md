@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The text of the Dream Ecosystem Standards, `DREAM_ECOSYSTEM_STANDARDS.md`,
   also as a page of the docs.
-- `create_dream_standards()`: the rule package `dream_standards` with 41
+- `create_dream_standards()`: the rule package `dream_standards` with 44
   rules in the order of the text, each an error, each with a link to its
   rule in the text, and each but `Modules.Order`, `Git.CommitTitle` and
   `Git.BlankLineAfterTitle` with a why from the text.
@@ -23,8 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The rules of commit messages, for rule 12.1: `commit_title()`,
   `Git.CommitTitle` with the nine types and a scope in each title;
   `commit_sections()`, `Git.CommitSections` with the three headings and
-  the guidance of 12.1 for each; and `blank_line_after_title()`,
-  `Git.BlankLineAfterTitle`.
+  the guidance of 12.1 for each; `commit_section_order()`,
+  `Git.CommitSectionOrder`; `empty_commit_sections()`,
+  `Git.EmptyCommitSection`; `text_before_sections()`,
+  `Git.TextBeforeSections`; and `blank_line_after_title()`,
+  `Git.BlankLineAfterTitle`. The four rules of the sections share one
+  template.
 - A test that Dream Quality, at level 1, does not ship with Dream
   Snippets.
 - `no_module_prefix()`: `Naming.NoModulePrefix`, for rule 4.2.
