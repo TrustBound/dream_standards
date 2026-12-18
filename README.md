@@ -36,8 +36,9 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | --- | --- |
 | 🪆 **No `case` inside a `case`** | `Lint.NoNestedCase` reports each inner `case`, for rule 3.1. |
 | 🔎 **No dropped error reason** | `Lint.NoErrorDiscard` reports `Error(_)` in a `case` directly on a call, for rule 6.1. |
+| 🧷 **Errors stay typed** | `Lint.NoDroppedError` reports a function of `gleam/result` or `gleam/option` that drops an error of a known type, for rule 6.1, and `Lint.NoInspectedError` reports `string.inspect` on it, for rule 6.4. Both read types. |
 | 🏷️ **No module name in a function name** | `Naming.NoModulePrefix` reports a public function in `src` that starts with the name of its module, for rule 4.2. |
-| 🪜 **Dependencies point down** | `Imports.DependencyLevels` reports a Dream package that ships with a Dream package at its own level or above, for rule 12.6. |
+| 🪜 **Dependencies point down** | `Imports.DependencyLevels` reports a Dream package that depends on a Dream package at its own level or above, for rule 12.6. |
 | 🧰 **The tools in a project of their own** | `Imports.ForbiddenDevelopmentDependencies` reports the five packages of rule 12.6 that use the tools that must check them from outside. |
 | 💥 **No crash in `src`** | `Lint.NoPanic`, `Lint.NoLetAssert`, `Lint.NoAssert`, `Lint.NoTodo` and `Lint.NoEcho`, one rule each, for rule 3.7. |
 | 🧩 **One job for each function** | `Functions.FewPaths` reports a function that does work and has more than two paths, for rule 3.3. No closure in `src` and no hidden unused parameter, for rules 3.2 and 3.6. |

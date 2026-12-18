@@ -40,7 +40,8 @@ pub fn tests() {
           "Naming.NoPropertyWithoutGet", "Naming.BannedWords",
           "Naming.BannedFirstWords", "Imports.NoNeedlessQualification",
           "Modules.NoModuleAndFolder", "Modules.InternalFolders",
-          "Modules.Order", "Lint.NoErrorDiscard", "Functions.NoFixedOption",
+          "Modules.Order", "Lint.NoErrorDiscard", "Lint.NoDroppedError",
+          "Lint.NoInspectedError", "Functions.NoFixedOption",
           "Functions.NoFixedText", "Imports.Forbidden", "Tests.NoLostAssertion",
           "Tests.NoComparedBool", "Tests.OneMatcherPerFile",
           "Tests.TestFileForModule", "Docs.ModuleDoc", "Docs.FunctionDoc",
@@ -48,7 +49,7 @@ pub fn tests() {
           "Docs.FunctionExample", "Imports.DependencyLevels",
           "Imports.ForbiddenDevelopmentDependencies",
         ])
-        |> or_fail_with("Expected the 36 rules of the package")
+        |> or_fail_with("Expected the 38 rules of the package")
       },
     ),
     it("makes each rule an error", fn() {
@@ -61,7 +62,7 @@ pub fn tests() {
       // Assert
       severities
       |> should
-      |> be_equal(repeat(severity.Error, 36))
+      |> be_equal(repeat(severity.Error, 38))
       |> or_fail_with("Expected each rule to be an error")
     }),
     it("links each rule to the text at the version of the package", fn() {
@@ -99,6 +100,8 @@ pub fn tests() {
         Some(page <> "#54-hidden-code-goes-under-internal"),
         Some(page <> "#55-order-in-a-file"),
         Some(page <> "#61-never-drop-a-reason"),
+        Some(page <> "#61-never-drop-a-reason"),
+        Some(page <> "#64-an-error-becomes-text-only-at-a-system-boundary"),
         Some(page <> "#83-build-with-a-pipe-end-with-one-call"),
         Some(page <> "#88-pass-values-not-names-in-text"),
         Some(page <> "#91-test-as-a-user"),

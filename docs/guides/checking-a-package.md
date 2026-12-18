@@ -55,7 +55,7 @@ pub fn main() -> Nil {
 }
 ```
 
-`add_package` adds the 36 rules of the package. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 38 rules of the package. Dream Quality also runs its four rules of the `nolint` comments in each run.
 
 ### The rules of the package
 
@@ -84,6 +84,8 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 5.4 | `Modules.InternalFolders` | `internal_folders()` | None |
 | 5.5 | `Modules.Order` | `order_in_file()` | `order`: imports, types, public functions, private functions |
 | 6.1 | `Lint.NoErrorDiscard` | `no_error_discard()` | None |
+| 6.1 | `Lint.NoDroppedError` | `no_dropped_error()` | None |
+| 6.4 | `Lint.NoInspectedError` | `no_inspected_error()` | None |
 | 8.3 | `Functions.NoFixedOption` | `no_fixed_option()` | None |
 | 8.8 | `Functions.NoFixedText` | `no_fixed_text()` | None |
 | 9.1 | `Imports.Forbidden` | `no_hidden_imports_in_tests()` | `modules`: `*/internal`, `*/internal/**`; only `test` |
@@ -245,7 +247,7 @@ Each run shows what you changed, on the `Changed:` line, and the rules that are 
 
 ## Check the rest with the checklist
 
-The 36 rules prove only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
+The 38 rules prove only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
 
 The rules also prove only a part of some rules:
 
@@ -255,7 +257,8 @@ The rules also prove only a part of some rules:
 - **4.2:** the rules report a public function that starts with the module name, and a public function named `{type}_{field}` that only reads that field. A person checks each other property reader.
 - **4.3:** the rule knows the twelve short forms of the table. A person checks other short forms.
 - **4.8:** the rule knows `do` and `manage`. `process` is also a noun, as in `process_to_text`, so a person checks it, and other verbs that say nothing.
-- **6.1:** the rule reports `Error(_)` in a `case` directly on a call. A person checks a reason that the code drops in another way.
+- **6.1:** `Lint.NoErrorDiscard` reports `Error(_)` in a `case` directly on a call. `Lint.NoDroppedError` reads types: it reports a function of `gleam/result` or `gleam/option` that drops the error of a direct call to a function of the package, when the type of the error is known. A person checks a reason that the code drops in another way.
+- **6.4:** `Lint.NoInspectedError` reads types: it reports `string.inspect` on the error of a direct call to a function of the package, when the type of the error is known. A person checks each other place where an error becomes text, and the files of a system boundary leave the rule out with `set_exclude`.
 - **12.6:** the rules know only the packages of the tables. A person checks that each new Dream package has its place in the tables, and that each of the five packages has its project of its own.
 
 ## Common pitfalls

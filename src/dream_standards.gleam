@@ -11,6 +11,7 @@ import dream_quality.{
 }
 import dream_quality/rules/code.{banned_calls}
 import dream_quality/rules/docs
+import dream_quality/rules/errors
 import dream_quality/rules/imports
 import dream_quality/rules/modules.{
   Imports, PrivateFunctions, PublicFunctions, Types, forbidden_imports,
@@ -71,7 +72,7 @@ const own_projects = [
 /// Creates the rule package with all rules of the Dream Ecosystem Standards
 /// that Dream Quality can prove today. Each rule is an error.
 ///
-/// Returns the package `dream_standards` with 36 rules, in the order of the
+/// Returns the package `dream_standards` with 38 rules, in the order of the
 /// text: from `Lint.BannedCalls` for rule 2.2 to
 /// `Imports.ForbiddenDevelopmentDependencies` for rule 12.6. The guide
 /// "Check a package" lists each one.
@@ -112,6 +113,8 @@ pub fn create_dream_standards() -> RulePackage {
     internal_folders(),
     order_in_file(),
     no_error_discard(),
+    no_dropped_error(),
+    no_inspected_error(),
     no_fixed_option(),
     no_fixed_text(),
     no_hidden_imports_in_tests(),
@@ -222,6 +225,68 @@ pub fn no_error_discard() -> Rule {
   |> set_link(text_url <> "#61-never-drop-a-reason")
 }
 
+/// Creates the second rule of rule 6.1: a function of `gleam/result` or
+/// `gleam/option` does not drop the error of a direct call to a function of
+/// the package, when the type of that error is known.
+///
+/// Returns `Lint.NoDroppedError`. It reads types, so it runs only on a
+/// package that builds.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_dropped_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_exclude}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_dropped_error}
+///
+/// /// The Dream standards, where the tests can drop a reason.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_dropped_error() |> set_exclude(["test/**"]))
+/// }
+/// ```
+pub fn no_dropped_error() -> Rule {
+  errors.no_dropped_error()
+  |> set_why(
+    "The reason is the only thing that tells a person what went wrong. Without it, a permission problem looks like a missing file.",
+  )
+  |> set_link(text_url <> "#61-never-drop-a-reason")
+}
+
+/// Creates the rule of rule 6.4: `string.inspect` does not turn the error of
+/// a direct call to a function of the package into text, when the type of
+/// that error is known.
+///
+/// Returns `Lint.NoInspectedError`. It reads types, so it runs only on a
+/// package that builds.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_inspected_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_exclude}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_inspected_error}
+///
+/// /// The Dream standards, where the command line is a system boundary.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_inspected_error() |> set_exclude(["src/cli/**"]))
+/// }
+/// ```
+pub fn no_inspected_error() -> Rule {
+  errors.no_inspected_error()
+  |> set_why(
+    "Code can act on a type. It can retry a timeout and not a refused card, and the compiler checks that each case is handled. Text ends all of that.",
+  )
+  |> set_link(text_url <> "#64-an-error-becomes-text-only-at-a-system-boundary")
+}
+
 /// Creates the rule of rule 4.2: a public function in `src` does not start
 /// with the name of its module.
 ///
@@ -267,7 +332,7 @@ pub fn no_module_prefix() -> Rule {
   |> set_link(text_url <> "#42-do-not-repeat-the-module-name")
 }
 
-/// Creates the first rule of rule 12.6: a Dream package ships only with
+/// Creates the first rule of rule 12.6: a Dream package depends only on
 /// Dream packages at a lower level. It reads `[dependencies]` in
 /// `gleam.toml`.
 ///
@@ -397,8 +462,8 @@ pub fn no_global_state() -> Rule {
   |> set_link(text_url <> "#22-explicit-is-better-than-implicit")
 }
 
-/// Creates the rule of rule 2.4: two `Option` fields of an opaque or private
-/// type are not always set together.
+/// Creates the rule of rule 2.4: no two `Option` fields of an opaque or
+/// private type are both set or both empty at each place that builds it.
 ///
 /// Returns `Types.NoPairedOptions`, for every Gleam file.
 ///
