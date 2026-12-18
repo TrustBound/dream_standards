@@ -10,11 +10,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The text of the Dream Ecosystem Standards, `DREAM_ECOSYSTEM_STANDARDS.md`,
   also as a page of the docs.
-- `create_dream_standards()`: the rule package `dream_standards` with 36
+- `create_dream_standards()`: the rule package `dream_standards` with 44
   rules in the order of the text, each an error, each with a link to its
-  rule in the text, and each but `Modules.Order` with a why from the text.
+  rule in the text, and each but `Modules.Order` and
+  `Git.BlankLineAfterTitle` with a why from the text.
 - `no_nested_case()`: `Lint.NoNestedCase` with `max_depth` 1, for rule 3.1.
 - `no_error_discard()`: `Lint.NoErrorDiscard`, for rule 6.1.
+- The rules that read types: `no_dropped_error()`, `Lint.NoDroppedError`
+  for rule 6.1, and `no_inspected_error()`, `Lint.NoInspectedError` for
+  rule 6.4.
+- The package's own standards keep the page of its rules in `STANDARDS.md`,
+  and its section for agents in `AGENTS.md`.
+- The rules of commit messages, for rule 12.1: `commit_title()`,
+  `Git.CommitTitle` with the nine types and a scope in each title, and
+  the guidance that the title names the main subject of the commit;
+  `commit_sections()`, `Git.CommitSections` with the three headings and
+  the guidance of 12.1 for each; `commit_section_order()`,
+  `Git.CommitSectionOrder`; `empty_commit_sections()`,
+  `Git.EmptyCommitSection`; `text_before_sections()`,
+  `Git.TextBeforeSections`; and `blank_line_after_title()`,
+  `Git.BlankLineAfterTitle`. The four rules of the sections share one
+  template.
+- A test that Dream Quality, at level 1, does not ship with Dream
+  Snippets.
 - `no_module_prefix()`: `Naming.NoModulePrefix`, for rule 4.2.
 - `dependency_levels()`: `Imports.DependencyLevels` with the four levels of
   the first table of rule 12.6.

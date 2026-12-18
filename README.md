@@ -36,8 +36,10 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | --- | --- |
 | 🪆 **No `case` inside a `case`** | `Lint.NoNestedCase` reports each inner `case`, for rule 3.1. |
 | 🔎 **No dropped error reason** | `Lint.NoErrorDiscard` reports `Error(_)` in a `case` directly on a call, for rule 6.1. |
+| 🧷 **Errors stay typed** | `Lint.NoDroppedError` reports a function of `gleam/result` or `gleam/option` that drops an error of a known type, for rule 6.1, and `Lint.NoInspectedError` reports `string.inspect` on it, for rule 6.4. Both read types. |
 | 🏷️ **No module name in a function name** | `Naming.NoModulePrefix` reports a public function in `src` that starts with the name of its module, for rule 4.2. |
-| 🪜 **Dependencies point down** | `Imports.DependencyLevels` reports a Dream package that ships with a Dream package at its own level or above, for rule 12.6. |
+| 🪜 **Dependencies point down** | `Imports.DependencyLevels` reports a Dream package that depends on a Dream package at its own level or above, for rule 12.6. |
+| 📝 **A commit message says why** | `Git.CommitTitle`, `Git.CommitSections`, `Git.CommitSectionOrder`, `Git.EmptyCommitSection`, `Git.TextBeforeSections` and `Git.BlankLineAfterTitle` check the title with its type and scope, the three headings in their order with text in each and none before them, and the empty line after the title, for rule 12.1. |
 | 🧰 **The tools in a project of their own** | `Imports.ForbiddenDevelopmentDependencies` reports the five packages of rule 12.6 that use the tools that must check them from outside. |
 | 💥 **No crash in `src`** | `Lint.NoPanic`, `Lint.NoLetAssert`, `Lint.NoAssert`, `Lint.NoTodo` and `Lint.NoEcho`, one rule each, for rule 3.7. |
 | 🧩 **One job for each function** | `Functions.FewPaths` reports a function that does work and has more than two paths, for rule 3.3. No closure in `src` and no hidden unused parameter, for rules 3.2 and 3.6. |
@@ -74,17 +76,21 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 
 ```gleam
 import dream_quality/command.{run_command}
-import dream_quality/standards.{add_package, create_standards}
+import dream_quality/standards.{
+  add_package, create_standards, set_agent_document, set_document,
+}
 import dream_standards.{create_dream_standards}
 
 pub fn main() -> Nil {
   create_standards()
   |> add_package(create_dream_standards())
+  |> set_document("STANDARDS.md")
+  |> set_agent_document("AGENTS.md")
   |> run_command
 }
 ```
 
-`init` writes this file to `dev/our_standards.gleam`. Run it with `gleam run -m our_standards`.
+`init` writes this file to `dev/our_standards.gleam`, and writes `STANDARDS.md` and `AGENTS.md`. Run it with `gleam run -m our_standards`. Each run keeps the rules in the two files up to date.
 
 ### What a report shows <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/problems.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#a-report-with-problems-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
@@ -101,7 +107,7 @@ Lint.NoNestedCase, 1 error
   Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
 src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
 
-3 problems.
+3 problems. STANDARDS.md is up to date. AGENTS.md is up to date.
 ```
 
 Each rule has a group. The first line names the rule and the count. The second line says why the rule exists, in the words of the standards. Then each problem has one line: the file, the line, the column, the rule and what to do. An error makes the command exit with code 1, so CI fails.
@@ -109,7 +115,7 @@ Each rule has a group. The first line names the rule and the count. The second l
 ### What you see when it finds nothing <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#a-clean-run-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
 ```text
-No problems.
+No problems. STANDARDS.md is up to date. AGENTS.md is up to date.
 ```
 
 ### Change a rule, or turn it off <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#the-changes-of-a-team-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
@@ -119,7 +125,8 @@ import dream_quality.{set_exclude, set_severity}
 import dream_quality/command.{run_command}
 import dream_quality/severity.{Off, Warn}
 import dream_quality/standards.{
-  type Standards, add_package, create_standards, set_rule,
+  type Standards, add_package, create_standards, set_agent_document,
+  set_document, set_rule,
 }
 import dream_standards.{
   create_dream_standards, dependency_levels, few_paths,
@@ -143,6 +150,8 @@ pub fn get_standards() -> Standards {
   |> set_rule(no_module_prefix() |> set_severity(Off))
   |> set_rule(dependency_levels() |> set_severity(Off))
   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
+  |> set_document("STANDARDS.md")
+  |> set_agent_document("AGENTS.md")
 }
 ```
 
@@ -159,7 +168,7 @@ src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it int
 
 Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
 Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
-2 problems.
+2 problems. STANDARDS.md was updated. AGENTS.md was updated.
 ```
 
 The nested case and the paths are warnings now, so the command exits with code 0. The `Changed:` and `Off:` lines show how your rules differ from the standards.
@@ -176,7 +185,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "75e52465b86d4c290c6ee1c45f83d35628ae09ab" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "e6a37923915d867d51e01c932800e670e9b70894" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "f3ce1588608aab98c48654544492e327b6fbd857" }
 ```
 
@@ -187,13 +196,14 @@ gleam run -m dream_quality -- init --package=dream_standards
 gleam run -m our_standards
 ```
 
-The first command writes `dev/our_standards.gleam` with every rule of the package. The second command runs the rules.
+The first command writes `dev/our_standards.gleam` with every rule of the package, and `STANDARDS.md` and `AGENTS.md`. The second command runs the rules.
 
 ## Guides
 
 - [Check a package](docs/guides/checking-a-package.md): add the rules to a package, run them, read a report, and change a rule.
 - [A project of its own](docs/guides/own-project.md): check Dream Errors, Dream Test, Dream Snippets, Dream Quality and Dream Quality Matchers from a small project next to their code, as rule 12.6 asks.
 - [The Dream Ecosystem Standards](DREAM_ECOSYSTEM_STANDARDS.md): the full text, with the checklist in section 14.
+- [STANDARDS.md](STANDARDS.md): the page that Dream Quality writes from the rules of the package.
 
 ## Requirements
 

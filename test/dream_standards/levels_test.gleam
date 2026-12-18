@@ -287,7 +287,7 @@ pub fn tests() {
       |> have_problems([
         create_expected_problem(
           at: format_requirement("dream_postgres"),
-          message: "dream_uuid is at level 1 and ships with dream_postgres at level 2: a package ships only with packages at a lower level",
+          message: "dream_uuid is at level 1 and depends on dream_postgres at level 2: a package depends only on packages at a lower level",
         ),
       ])
       |> or_fail_with("Expected Dream Postgres to be too high for Dream UUID")
@@ -310,11 +310,36 @@ pub fn tests() {
       |> have_problems([
         create_expected_problem(
           at: format_requirement("dream_snippets"),
-          message: "dream_test is at level 1 and ships with dream_snippets at level 1: a package ships only with packages at a lower level",
+          message: "dream_test is at level 1 and depends on dream_snippets at level 1: a package depends only on packages at a lower level",
         ),
       ])
       |> or_fail_with(
         "Expected Dream Snippets to be at the same level as Dream Test",
+      )
+    }),
+    it("reports Dream Quality that ships with Dream Snippets", fn() {
+      // Arrange
+      let sample =
+        create_toml_sample(
+          name: "dream_quality",
+          dependencies: ["dream_errors", "dream_snippets"],
+          development: ["dream_test"],
+        )
+
+      // Act
+      let run = run_rule(sample, dependency_levels())
+
+      // Assert
+      run
+      |> should
+      |> have_problems([
+        create_expected_problem(
+          at: format_requirement("dream_snippets"),
+          message: "dream_quality is at level 1 and depends on dream_snippets at level 1: a package depends only on packages at a lower level",
+        ),
+      ])
+      |> or_fail_with(
+        "Expected the tool to ship with Dream Errors alone, and Dream Snippets only for its tests",
       )
     }),
     it("reports Dream Errors that ships with a Dream package", fn() {
@@ -335,7 +360,7 @@ pub fn tests() {
       |> have_problems([
         create_expected_problem(
           at: format_requirement("dream_json"),
-          message: "dream_errors is at level 0 and ships with dream_json at level 1: a package ships only with packages at a lower level",
+          message: "dream_errors is at level 0 and depends on dream_json at level 1: a package depends only on packages at a lower level",
         ),
       ])
       |> or_fail_with("Expected Dream Errors to ship with no Dream package")

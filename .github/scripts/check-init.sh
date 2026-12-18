@@ -53,6 +53,14 @@ printf 'pub fn main() -> Nil {\n  Nil\n}\n' > "$project/test/init_check_test.gle
 
 cd "$project"
 
+# The new package is a Git repository of its own on the branch main, as a
+# package that `gleam new` makes. Else the rules of commits read the
+# repository of this checkout, whose branches differ between a machine
+# and CI.
+git init -q -b main
+git add -A
+git -c user.name=check -c user.email=check@example.com commit -q -m "chore: start the package"
+
 # Compares the output of one run with a file of the docs, and the exit code
 # with the one that the docs say.
 check_run() {

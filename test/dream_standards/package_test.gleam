@@ -40,15 +40,18 @@ pub fn tests() {
           "Naming.NoPropertyWithoutGet", "Naming.BannedWords",
           "Naming.BannedFirstWords", "Imports.NoNeedlessQualification",
           "Modules.NoModuleAndFolder", "Modules.InternalFolders",
-          "Modules.Order", "Lint.NoErrorDiscard", "Functions.NoFixedOption",
+          "Modules.Order", "Lint.NoErrorDiscard", "Lint.NoDroppedError",
+          "Lint.NoInspectedError", "Functions.NoFixedOption",
           "Functions.NoFixedText", "Imports.Forbidden", "Tests.NoLostAssertion",
           "Tests.NoComparedBool", "Tests.OneMatcherPerFile",
           "Tests.TestFileForModule", "Docs.ModuleDoc", "Docs.FunctionDoc",
           "Docs.TypeDoc", "Docs.ConstructorDoc", "Docs.ConstantDoc",
-          "Docs.FunctionExample", "Imports.DependencyLevels",
-          "Imports.ForbiddenDevelopmentDependencies",
+          "Docs.FunctionExample", "Git.CommitTitle", "Git.CommitSections",
+          "Git.CommitSectionOrder", "Git.EmptyCommitSection",
+          "Git.TextBeforeSections", "Git.BlankLineAfterTitle",
+          "Imports.DependencyLevels", "Imports.ForbiddenDevelopmentDependencies",
         ])
-        |> or_fail_with("Expected the 36 rules of the package")
+        |> or_fail_with("Expected the 44 rules of the package")
       },
     ),
     it("makes each rule an error", fn() {
@@ -61,7 +64,7 @@ pub fn tests() {
       // Assert
       severities
       |> should
-      |> be_equal(repeat(severity.Error, 36))
+      |> be_equal(repeat(severity.Error, 44))
       |> or_fail_with("Expected each rule to be an error")
     }),
     it("links each rule to the text at the version of the package", fn() {
@@ -99,6 +102,8 @@ pub fn tests() {
         Some(page <> "#54-hidden-code-goes-under-internal"),
         Some(page <> "#55-order-in-a-file"),
         Some(page <> "#61-never-drop-a-reason"),
+        Some(page <> "#61-never-drop-a-reason"),
+        Some(page <> "#64-an-error-becomes-text-only-at-a-system-boundary"),
         Some(page <> "#83-build-with-a-pipe-end-with-one-call"),
         Some(page <> "#88-pass-values-not-names-in-text"),
         Some(page <> "#91-test-as-a-user"),
@@ -112,6 +117,12 @@ pub fn tests() {
         Some(page <> "#101-document-every-public-item"),
         Some(page <> "#101-document-every-public-item"),
         Some(page <> "#101-document-every-public-item"),
+        Some(page <> "#121-a-commit-message-says-why"),
+        Some(page <> "#121-a-commit-message-says-why"),
+        Some(page <> "#121-a-commit-message-says-why"),
+        Some(page <> "#121-a-commit-message-says-why"),
+        Some(page <> "#121-a-commit-message-says-why"),
+        Some(page <> "#121-a-commit-message-says-why"),
         Some(page <> "#126-dependencies-point-down"),
         Some(page <> "#126-dependencies-point-down"),
       ])
@@ -295,6 +306,8 @@ pub fn tests() {
         2,
         2,
         2,
+        2,
+        2,
         1,
         1,
         1,
@@ -305,6 +318,12 @@ pub fn tests() {
         2,
         2,
         1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        0,
         2,
         2,
       ])

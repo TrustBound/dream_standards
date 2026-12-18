@@ -27,7 +27,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "75e52465b86d4c290c6ee1c45f83d35628ae09ab" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "e6a37923915d867d51e01c932800e670e9b70894" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "f3ce1588608aab98c48654544492e327b6fbd857" }
 ```
 
@@ -38,24 +38,28 @@ gleam run -m dream_quality -- init --package=dream_standards
 gleam run -m our_standards
 ```
 
-1. The first command writes `dev/our_standards.gleam`, with every rule of the package.
+1. The first command writes `dev/our_standards.gleam`, with every rule of the package, and `STANDARDS.md` and `AGENTS.md`, the rules for people and for agents.
 2. The second command runs the rules on `src`, `test` and `dev`.
 
 ### The file that init writes <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_quality/command.{run_command}
-import dream_quality/standards.{add_package, create_standards}
+import dream_quality/standards.{
+  add_package, create_standards, set_agent_document, set_document,
+}
 import dream_standards.{create_dream_standards}
 
 pub fn main() -> Nil {
   create_standards()
   |> add_package(create_dream_standards())
+  |> set_document("STANDARDS.md")
+  |> set_agent_document("AGENTS.md")
   |> run_command
 }
 ```
 
-`add_package` adds the 36 rules of the package. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 44 rules of the package. Dream Quality also runs its four rules of the `nolint` comments in each run.
 
 ### The rules of the package
 
@@ -84,6 +88,8 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 5.4 | `Modules.InternalFolders` | `internal_folders()` | None |
 | 5.5 | `Modules.Order` | `order_in_file()` | `order`: imports, types, public functions, private functions |
 | 6.1 | `Lint.NoErrorDiscard` | `no_error_discard()` | None |
+| 6.1 | `Lint.NoDroppedError` | `no_dropped_error()` | None |
+| 6.4 | `Lint.NoInspectedError` | `no_inspected_error()` | None |
 | 8.3 | `Functions.NoFixedOption` | `no_fixed_option()` | None |
 | 8.8 | `Functions.NoFixedText` | `no_fixed_text()` | None |
 | 9.1 | `Imports.Forbidden` | `no_hidden_imports_in_tests()` | `modules`: `*/internal`, `*/internal/**`; only `test` |
@@ -97,6 +103,12 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 10.1 | `Docs.ConstructorDoc` | `constructor_doc()` | None |
 | 10.1 | `Docs.ConstantDoc` | `constant_doc()` | None |
 | 10.1 | `Docs.FunctionExample` | `function_example()` | None |
+| 12.1 | `Git.CommitTitle` | `commit_title()` | The nine types, and a scope in each title |
+| 12.1 | `Git.CommitSections` | `commit_sections()` | The three headings, each with the guidance of 12.1 |
+| 12.1 | `Git.CommitSectionOrder` | `commit_section_order()` | The three headings, in the order of the text |
+| 12.1 | `Git.EmptyCommitSection` | `empty_commit_sections()` | The three headings |
+| 12.1 | `Git.TextBeforeSections` | `text_before_sections()` | The three headings |
+| 12.1 | `Git.BlankLineAfterTitle` | `blank_line_after_title()` | None |
 | 12.6 | `Imports.DependencyLevels` | `dependency_levels()` | The four levels of 12.6 |
 | 12.6 | `Imports.ForbiddenDevelopmentDependencies` | `forbidden_development_dependencies()` | The second table of 12.6 |
 
@@ -165,7 +177,7 @@ Lint.NoNestedCase, 1 error
   Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
 src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
 
-3 problems.
+3 problems. STANDARDS.md is up to date. AGENTS.md is up to date.
 ```
 
 1. Each rule has a group. The first line of a group names the rule and the count.
@@ -180,7 +192,7 @@ When the rules find nothing, the run prints one line and exits with code 0.
 ### A clean run <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
-No problems.
+No problems. STANDARDS.md is up to date. AGENTS.md is up to date.
 ```
 
 ## Change a rule, or turn it off
@@ -194,7 +206,8 @@ import dream_quality.{set_exclude, set_severity}
 import dream_quality/command.{run_command}
 import dream_quality/severity.{Off, Warn}
 import dream_quality/standards.{
-  type Standards, add_package, create_standards, set_rule,
+  type Standards, add_package, create_standards, set_agent_document,
+  set_document, set_rule,
 }
 import dream_standards.{
   create_dream_standards, dependency_levels, few_paths,
@@ -218,6 +231,8 @@ pub fn get_standards() -> Standards {
   |> set_rule(no_module_prefix() |> set_severity(Off))
   |> set_rule(dependency_levels() |> set_severity(Off))
   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
+  |> set_document("STANDARDS.md")
+  |> set_agent_document("AGENTS.md")
 }
 ```
 
@@ -234,7 +249,7 @@ src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it int
 
 Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
 Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
-2 problems.
+2 problems. STANDARDS.md was updated. AGENTS.md was updated.
 ```
 
 1. `no_nested_case() |> set_severity(Warn)` and `few_paths() |> set_severity(Warn)` make the two rules warnings. A warning does not fail CI.
@@ -245,7 +260,7 @@ Each run shows what you changed, on the `Changed:` line, and the rules that are 
 
 ## Check the rest with the checklist
 
-The 36 rules prove only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
+The 44 rules prove only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
 
 The rules also prove only a part of some rules:
 
@@ -255,7 +270,9 @@ The rules also prove only a part of some rules:
 - **4.2:** the rules report a public function that starts with the module name, and a public function named `{type}_{field}` that only reads that field. A person checks each other property reader.
 - **4.3:** the rule knows the twelve short forms of the table. A person checks other short forms.
 - **4.8:** the rule knows `do` and `manage`. `process` is also a noun, as in `process_to_text`, so a person checks it, and other verbs that say nothing.
-- **6.1:** the rule reports `Error(_)` in a `case` directly on a call. A person checks a reason that the code drops in another way.
+- **6.1:** `Lint.NoErrorDiscard` reports `Error(_)` in a `case` directly on a call. `Lint.NoDroppedError` reads types: it reports a function of `gleam/result` or `gleam/option` that drops the error of a direct call to a function of the package, when the type of the error is known. A person checks a reason that the code drops in another way.
+- **6.4:** `Lint.NoInspectedError` reads types: it reports `string.inspect` on the error of a direct call to a function of the package, when the type of the error is known. A person checks each other place where an error becomes text, and the files of a system boundary leave the rule out with `set_exclude`.
+- **12.1:** the rules read the messages of the commits of a branch: the form of the title, the three headings in their order, a line of text in each section, no text before the first section, and the empty line after the title. A person checks that the text under `## Why This Change Was Made` gives the reason, and that the humor of the note is never about a person, a project or a tool. Run `git config commit.cleanup scissors` once, or Git drops each line that starts with `#` from a message that you write in the editor.
 - **12.6:** the rules know only the packages of the tables. A person checks that each new Dream package has its place in the tables, and that each of the five packages has its project of its own.
 
 ## Common pitfalls

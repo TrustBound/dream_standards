@@ -7,10 +7,15 @@
 //// is the checklist.
 
 import dream_quality.{
-  type Rule, type RulePackage, create_package, set_include, set_link, set_why,
+  type Rule, type RulePackage, create_package, set_guidance, set_include,
+  set_link, set_part_guidance, set_why,
 }
 import dream_quality/rules/code.{banned_calls}
 import dream_quality/rules/docs
+import dream_quality/rules/errors
+import dream_quality/rules/git.{
+  type Template, NeedsScope, create_template, create_title_form,
+}
 import dream_quality/rules/imports
 import dream_quality/rules/modules.{
   Imports, PrivateFunctions, PublicFunctions, Types, forbidden_imports,
@@ -32,6 +37,17 @@ const global_state_calls = [
 const short_words = [
   "ctx", "req", "res", "cfg", "msg", "val", "db", "conn", "args", "err", "idx",
   "acc",
+]
+
+/// The types of the title of a commit, from rule 12.1.
+const commit_types = [
+  "feat", "fix", "docs", "refactor", "test", "perf", "build", "ci", "chore",
+]
+
+/// The headings of the text of a commit, from rule 12.1.
+const commit_headings = [
+  "## Why This Change Was Made", "## What Was Changed",
+  "## Note to Future Engineer",
 ]
 
 /// The verbs that say nothing, from rule 4.8.
@@ -71,7 +87,7 @@ const own_projects = [
 /// Creates the rule package with all rules of the Dream Ecosystem Standards
 /// that Dream Quality can prove today. Each rule is an error.
 ///
-/// Returns the package `dream_standards` with 36 rules, in the order of the
+/// Returns the package `dream_standards` with 38 rules, in the order of the
 /// text: from `Lint.BannedCalls` for rule 2.2 to
 /// `Imports.ForbiddenDevelopmentDependencies` for rule 12.6. The guide
 /// "Check a package" lists each one.
@@ -80,12 +96,16 @@ const own_projects = [
 ///
 /// ```gleam
 /// import dream_quality/command.{run_command}
-/// import dream_quality/standards.{add_package, create_standards}
+/// import dream_quality/standards.{
+///   add_package, create_standards, set_agent_document, set_document,
+/// }
 /// import dream_standards.{create_dream_standards}
 ///
 /// pub fn main() -> Nil {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
+///   |> set_document("STANDARDS.md")
+///   |> set_agent_document("AGENTS.md")
 ///   |> run_command
 /// }
 /// ```
@@ -112,6 +132,8 @@ pub fn create_dream_standards() -> RulePackage {
     internal_folders(),
     order_in_file(),
     no_error_discard(),
+    no_dropped_error(),
+    no_inspected_error(),
     no_fixed_option(),
     no_fixed_text(),
     no_hidden_imports_in_tests(),
@@ -125,6 +147,12 @@ pub fn create_dream_standards() -> RulePackage {
     constructor_doc(),
     constant_doc(),
     function_example(),
+    commit_title(),
+    commit_sections(),
+    commit_section_order(),
+    empty_commit_sections(),
+    text_before_sections(),
+    blank_line_after_title(),
     dependency_levels(),
     forbidden_development_dependencies(),
   ])
@@ -142,7 +170,8 @@ pub fn create_dream_standards() -> RulePackage {
 /// import dream_quality/command.{run_command}
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
-///   type Standards, add_package, create_standards, set_rule,
+///   type Standards, add_package, create_standards, set_agent_document,
+///   set_document, set_rule,
 /// }
 /// import dream_standards.{
 ///   create_dream_standards, dependency_levels, few_paths,
@@ -166,6 +195,8 @@ pub fn create_dream_standards() -> RulePackage {
 ///   |> set_rule(no_module_prefix() |> set_severity(Off))
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
 ///   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
+///   |> set_document("STANDARDS.md")
+///   |> set_agent_document("AGENTS.md")
 /// }
 /// ```
 pub fn no_nested_case() -> Rule {
@@ -188,7 +219,8 @@ pub fn no_nested_case() -> Rule {
 /// import dream_quality/command.{run_command}
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
-///   type Standards, add_package, create_standards, set_rule,
+///   type Standards, add_package, create_standards, set_agent_document,
+///   set_document, set_rule,
 /// }
 /// import dream_standards.{
 ///   create_dream_standards, dependency_levels, few_paths,
@@ -212,6 +244,8 @@ pub fn no_nested_case() -> Rule {
 ///   |> set_rule(no_module_prefix() |> set_severity(Off))
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
 ///   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
+///   |> set_document("STANDARDS.md")
+///   |> set_agent_document("AGENTS.md")
 /// }
 /// ```
 pub fn no_error_discard() -> Rule {
@@ -220,6 +254,68 @@ pub fn no_error_discard() -> Rule {
     "The reason is the only thing that tells a person what went wrong. Without it, a permission problem looks like a missing file.",
   )
   |> set_link(text_url <> "#61-never-drop-a-reason")
+}
+
+/// Creates the second rule of rule 6.1: a function of `gleam/result` or
+/// `gleam/option` does not drop the error of a direct call to a function of
+/// the package, when the type of that error is known.
+///
+/// Returns `Lint.NoDroppedError`. It reads types, so it runs only on a
+/// package that builds.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_dropped_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_exclude}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_dropped_error}
+///
+/// /// The Dream standards, where the tests can drop a reason.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_dropped_error() |> set_exclude(["test/**"]))
+/// }
+/// ```
+pub fn no_dropped_error() -> Rule {
+  errors.no_dropped_error()
+  |> set_why(
+    "The reason is the only thing that tells a person what went wrong. Without it, a permission problem looks like a missing file.",
+  )
+  |> set_link(text_url <> "#61-never-drop-a-reason")
+}
+
+/// Creates the rule of rule 6.4: `string.inspect` does not turn the error of
+/// a direct call to a function of the package into text, when the type of
+/// that error is known.
+///
+/// Returns `Lint.NoInspectedError`. It reads types, so it runs only on a
+/// package that builds.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_inspected_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_exclude}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_inspected_error}
+///
+/// /// The Dream standards, where the command line is a system boundary.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_inspected_error() |> set_exclude(["src/cli/**"]))
+/// }
+/// ```
+pub fn no_inspected_error() -> Rule {
+  errors.no_inspected_error()
+  |> set_why(
+    "Code can act on a type. It can retry a timeout and not a refused card, and the compiler checks that each case is handled.",
+  )
+  |> set_link(text_url <> "#64-an-error-becomes-text-only-at-a-system-boundary")
 }
 
 /// Creates the rule of rule 4.2: a public function in `src` does not start
@@ -235,7 +331,8 @@ pub fn no_error_discard() -> Rule {
 /// import dream_quality/command.{run_command}
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
-///   type Standards, add_package, create_standards, set_rule,
+///   type Standards, add_package, create_standards, set_agent_document,
+///   set_document, set_rule,
 /// }
 /// import dream_standards.{
 ///   create_dream_standards, dependency_levels, few_paths,
@@ -259,6 +356,8 @@ pub fn no_error_discard() -> Rule {
 ///   |> set_rule(no_module_prefix() |> set_severity(Off))
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
 ///   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
+///   |> set_document("STANDARDS.md")
+///   |> set_agent_document("AGENTS.md")
 /// }
 /// ```
 pub fn no_module_prefix() -> Rule {
@@ -267,7 +366,7 @@ pub fn no_module_prefix() -> Rule {
   |> set_link(text_url <> "#42-do-not-repeat-the-module-name")
 }
 
-/// Creates the first rule of rule 12.6: a Dream package ships only with
+/// Creates the first rule of rule 12.6: a Dream package depends only on
 /// Dream packages at a lower level. It reads `[dependencies]` in
 /// `gleam.toml`.
 ///
@@ -282,7 +381,8 @@ pub fn no_module_prefix() -> Rule {
 /// import dream_quality/command.{run_command}
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
-///   type Standards, add_package, create_standards, set_rule,
+///   type Standards, add_package, create_standards, set_agent_document,
+///   set_document, set_rule,
 /// }
 /// import dream_standards.{
 ///   create_dream_standards, dependency_levels, few_paths,
@@ -306,6 +406,8 @@ pub fn no_module_prefix() -> Rule {
 ///   |> set_rule(no_module_prefix() |> set_severity(Off))
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
 ///   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
+///   |> set_document("STANDARDS.md")
+///   |> set_agent_document("AGENTS.md")
 /// }
 /// ```
 pub fn dependency_levels() -> Rule {
@@ -331,7 +433,8 @@ pub fn dependency_levels() -> Rule {
 /// import dream_quality/command.{run_command}
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
-///   type Standards, add_package, create_standards, set_rule,
+///   type Standards, add_package, create_standards, set_agent_document,
+///   set_document, set_rule,
 /// }
 /// import dream_standards.{
 ///   create_dream_standards, dependency_levels, few_paths,
@@ -355,6 +458,8 @@ pub fn dependency_levels() -> Rule {
 ///   |> set_rule(no_module_prefix() |> set_severity(Off))
 ///   |> set_rule(dependency_levels() |> set_severity(Off))
 ///   |> set_rule(forbidden_development_dependencies() |> set_severity(Off))
+///   |> set_document("STANDARDS.md")
+///   |> set_agent_document("AGENTS.md")
 /// }
 /// ```
 pub fn forbidden_development_dependencies() -> Rule {
@@ -397,8 +502,8 @@ pub fn no_global_state() -> Rule {
   |> set_link(text_url <> "#22-explicit-is-better-than-implicit")
 }
 
-/// Creates the rule of rule 2.4: two `Option` fields of an opaque or private
-/// type are not always set together.
+/// Creates the rule of rule 2.4: no two `Option` fields of an opaque or
+/// private type are both set or both empty at each place that builds it.
 ///
 /// Returns `Types.NoPairedOptions`, for every Gleam file.
 ///
@@ -1305,4 +1410,216 @@ pub fn function_example() -> Rule {
   docs.function_example()
   |> set_why("Then give an example with its imports.")
   |> set_link(text_url <> "#101-document-every-public-item")
+}
+
+/// Creates the rule of rule 12.1 for the title of a commit: one of the nine
+/// types, then the scope in brackets, then a colon and the words.
+///
+/// Returns `Git.CommitTitle` with the types `feat`, `fix`, `docs`,
+/// `refactor`, `test`, `perf`, `build`, `ci` and `chore`, and a scope that
+/// each title needs. The guidance says that the title names the main
+/// subject of the commit, and what a scope is.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/commit_title.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{commit_title, create_dream_standards}
+///
+/// /// The Dream standards, where a title in another form is a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(commit_title() |> set_severity(Warn))
+/// }
+/// ```
+pub fn commit_title() -> Rule {
+  git.commit_title(create_title_form(types: commit_types, scope: NeedsScope))
+  |> set_why(
+    "In a long list of titles, a reader can tell this commit from each other one and can find it again.",
+  )
+  |> set_guidance(
+    "The title names the main subject of the commit. The scope is the issue number, such as DRM-123, or the part of the project when there is no issue. Add ! before the colon for a breaking change.",
+  )
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the rule of rule 12.1 for the text of a commit: it has the three
+/// headings of the standards.
+///
+/// Returns `Git.CommitSections` with the headings `## Why This Change Was
+/// Made`, `## What Was Changed` and `## Note to Future Engineer`, with the
+/// guidance of 12.1 for each heading.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/commit_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_guidance}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{commit_sections, create_dream_standards}
+///
+/// /// The Dream standards, with the guidance of a team that writes its
+/// /// messages in the terminal.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(
+///     commit_sections()
+///     |> set_guidance("Write the message with git commit, not with -m."),
+///   )
+/// }
+/// ```
+pub fn commit_sections() -> Rule {
+  git.commit_sections(create_commit_template())
+  |> set_why(
+    "The diff already shows what changed. The message is the only place where the reason stays.",
+  )
+  |> set_guidance(
+    "Run git config commit.cleanup scissors, so that Git keeps the ## headings.",
+  )
+  |> set_part_guidance(
+    part: "## Why This Change Was Made",
+    text: "The reason for the change. The diff already shows what changed.",
+  )
+  |> set_part_guidance(
+    part: "## What Was Changed",
+    text: "Each change, one per line.",
+  )
+  |> set_part_guidance(
+    part: "## Note to Future Engineer",
+    text: "The fact that the next engineer needs. Humor goes here, after the fact, and never about a person, a project or a tool.",
+  )
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the rule of rule 12.1 for the line after the title of a commit:
+/// it is empty, so that Git and each tool can tell the title from the text.
+///
+/// Returns `Git.BlankLineAfterTitle`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/blank_line_after_title.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{blank_line_after_title, create_dream_standards}
+///
+/// /// The Dream standards, for a team whose tool writes the body itself.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(blank_line_after_title() |> set_severity(Off))
+/// }
+/// ```
+pub fn blank_line_after_title() -> Rule {
+  git.blank_line_after_title()
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the rule of rule 12.1 for the order of the sections of a commit:
+/// the three headings come in the order of the text.
+///
+/// Returns `Git.CommitSectionOrder` with the same headings as
+/// `commit_sections()`. A missing heading is the claim of that rule.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/commit_section_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{commit_section_order, create_dream_standards}
+///
+/// /// The Dream standards, where a heading out of order is a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(commit_section_order() |> set_severity(Warn))
+/// }
+/// ```
+pub fn commit_section_order() -> Rule {
+  git.commit_section_order(create_commit_template())
+  |> set_why(
+    "The diff already shows what changed. The message is the only place where the reason stays.",
+  )
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the rule of rule 12.1 for the text of each section of a commit:
+/// each of the three sections has at least one line of text.
+///
+/// Returns `Git.EmptyCommitSection` with the same headings as
+/// `commit_sections()`. Blank lines and the trailers of Git are no text.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/empty_commit_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, empty_commit_sections}
+///
+/// /// The Dream standards, where an empty section is a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(empty_commit_sections() |> set_severity(Warn))
+/// }
+/// ```
+pub fn empty_commit_sections() -> Rule {
+  git.empty_commit_sections(create_commit_template())
+  |> set_why(
+    "The diff already shows what changed. The message is the only place where the reason stays.",
+  )
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the rule of rule 12.1 for the start of the body of a commit: no
+/// text comes before the first of the three sections.
+///
+/// Returns `Git.TextBeforeSections` with the same headings as
+/// `commit_sections()`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/text_before_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, text_before_sections}
+///
+/// /// The Dream standards, where text before the first heading is allowed.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(text_before_sections() |> set_severity(Off))
+/// }
+/// ```
+pub fn text_before_sections() -> Rule {
+  git.text_before_sections(create_commit_template())
+  |> set_why(
+    "The diff already shows what changed. The message is the only place where the reason stays.",
+  )
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// The three headings of the text of a commit, for each rule of the
+/// sections.
+fn create_commit_template() -> Template {
+  create_template(headings: commit_headings)
 }

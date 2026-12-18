@@ -23,14 +23,13 @@ check-hidden-types:
 	@gleam export package-interface --out build/interface.json
 	@sh .github/scripts/check-hidden-types.sh build/interface.json
 
-# Start a new package from this rule package, run its standards, and
-# compare each output with the file that the docs show. It
-# downloads the packages of the new package, so CI runs it, and make check
-# does not.
 # Check that the Git lines of the docs name the commits that exist.
 check-git-lines:
 	@sh .github/scripts/check-git-lines.sh
 
+# Start a new package from this rule package, run its standards, and
+# compare each output with the file that the docs show. It downloads the
+# packages of the new package.
 check-init:
 	@sh .github/scripts/check-init.sh
 
@@ -38,8 +37,10 @@ check-init:
 check-snippets:
 	@gleam run -m dream_snippets
 
-# CI-style check: format check, build, the hidden types, tests, the rules
-# on the package itself, the snippet check, and the docs
+# The steps of CI, in its order: format check, build, the hidden types,
+# tests, the rules on the package itself, a new package started from this
+# one, the snippet check, the Git lines and the docs. Keep this list and
+# .github/workflows/ci.yml the same.
 check:
 	@gleam format --check src test dev
 	@gleam build --warnings-as-errors
@@ -47,6 +48,7 @@ check:
 	@sh .github/scripts/check-hidden-types.sh build/interface.json
 	@gleam test
 	@gleam run -m our_standards
+	@sh .github/scripts/check-init.sh
 	@gleam run -m dream_snippets
 	@sh .github/scripts/check-git-lines.sh
 	@gleam docs build
