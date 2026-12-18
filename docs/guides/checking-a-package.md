@@ -27,7 +27,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "52b85d43fb2c26d0865b68c0e4fa943e7dae8da3" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "e6a37923915d867d51e01c932800e670e9b70894" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "f3ce1588608aab98c48654544492e327b6fbd857" }
 ```
 
