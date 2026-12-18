@@ -7,11 +7,13 @@
 //// is the checklist.
 
 import dream_quality.{
-  type Rule, type RulePackage, create_package, set_include, set_link, set_why,
+  type Rule, type RulePackage, create_package, set_guidance, set_include,
+  set_link, set_part_guidance, set_why,
 }
 import dream_quality/rules/code.{banned_calls}
 import dream_quality/rules/docs
 import dream_quality/rules/errors
+import dream_quality/rules/git.{NeedsScope, create_template, create_title_form}
 import dream_quality/rules/imports
 import dream_quality/rules/modules.{
   Imports, PrivateFunctions, PublicFunctions, Types, forbidden_imports,
@@ -33,6 +35,17 @@ const global_state_calls = [
 const short_words = [
   "ctx", "req", "res", "cfg", "msg", "val", "db", "conn", "args", "err", "idx",
   "acc",
+]
+
+/// The types of the title of a commit, from rule 12.1.
+const commit_types = [
+  "feat", "fix", "docs", "refactor", "test", "perf", "build", "ci", "chore",
+]
+
+/// The headings of the text of a commit, from rule 12.1.
+const commit_headings = [
+  "## Why This Change Was Made", "## What Was Changed",
+  "## Note to Future Engineer",
 ]
 
 /// The verbs that say nothing, from rule 4.8.
@@ -128,6 +141,9 @@ pub fn create_dream_standards() -> RulePackage {
     constructor_doc(),
     constant_doc(),
     function_example(),
+    commit_title(),
+    commit_sections(),
+    blank_line_after_title(),
     dependency_levels(),
     forbidden_development_dependencies(),
   ])
@@ -282,7 +298,7 @@ pub fn no_dropped_error() -> Rule {
 pub fn no_inspected_error() -> Rule {
   errors.no_inspected_error()
   |> set_why(
-    "Code can act on a type. It can retry a timeout and not a refused card, and the compiler checks that each case is handled. Text ends all of that.",
+    "Code can act on a type. It can retry a timeout and not a refused card, and the compiler checks that each case is handled.",
   )
   |> set_link(text_url <> "#64-an-error-becomes-text-only-at-a-system-boundary")
 }
@@ -1370,4 +1386,113 @@ pub fn function_example() -> Rule {
   docs.function_example()
   |> set_why("Then give an example with its imports.")
   |> set_link(text_url <> "#101-document-every-public-item")
+}
+
+/// Creates the rule of rule 12.1 for the title of a commit: one of the nine
+/// types, then the scope in brackets, then a colon and the words.
+///
+/// Returns `Git.CommitTitle` with the types `feat`, `fix`, `docs`,
+/// `refactor`, `test`, `perf`, `build`, `ci` and `chore`, and a scope that
+/// each title needs. The guidance says what a scope is.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/commit_title.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{commit_title, create_dream_standards}
+///
+/// /// The Dream standards, where a title in another form is a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(commit_title() |> set_severity(Warn))
+/// }
+/// ```
+pub fn commit_title() -> Rule {
+  git.commit_title(create_title_form(types: commit_types, scope: NeedsScope))
+  |> set_guidance(
+    "The scope is the issue number, such as DRM-123, or the part of the project when there is no issue. Add ! before the colon for a breaking change.",
+  )
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the rule of rule 12.1 for the text of a commit: it has the three
+/// headings of the standards.
+///
+/// Returns `Git.CommitSections` with the headings `## Why This Change Was
+/// Made`, `## What Was Changed` and `## Note to Future Engineer`, with the
+/// guidance of 12.1 for each heading.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/commit_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_guidance}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{commit_sections, create_dream_standards}
+///
+/// /// The Dream standards, with the guidance of a team that writes its
+/// /// messages in the terminal.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(
+///     commit_sections()
+///     |> set_guidance("Write the message with git commit, not with -m."),
+///   )
+/// }
+/// ```
+pub fn commit_sections() -> Rule {
+  git.commit_sections(create_template(headings: commit_headings))
+  |> set_why(
+    "The diff already shows what changed. The message is the only place where the reason stays.",
+  )
+  |> set_guidance(
+    "Run git config commit.cleanup scissors, so that Git keeps the ## headings.",
+  )
+  |> set_part_guidance(
+    part: "## Why This Change Was Made",
+    text: "The reason for the change. The diff already shows what changed.",
+  )
+  |> set_part_guidance(
+    part: "## What Was Changed",
+    text: "Each change, one per line.",
+  )
+  |> set_part_guidance(
+    part: "## Note to Future Engineer",
+    text: "The fact that the next engineer needs. Humor goes here, after the fact, and never about a person, a project or a tool.",
+  )
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the rule of rule 12.1 for the line after the title of a commit:
+/// it is empty, so that Git and each tool can tell the title from the text.
+///
+/// Returns `Git.BlankLineAfterTitle`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/blank_line_after_title.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{blank_line_after_title, create_dream_standards}
+///
+/// /// The Dream standards, for a team whose tool writes the body itself.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(blank_line_after_title() |> set_severity(Off))
+/// }
+/// ```
+pub fn blank_line_after_title() -> Rule {
+  git.blank_line_after_title()
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
 }

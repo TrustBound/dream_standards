@@ -46,10 +46,11 @@ pub fn tests() {
           "Tests.NoComparedBool", "Tests.OneMatcherPerFile",
           "Tests.TestFileForModule", "Docs.ModuleDoc", "Docs.FunctionDoc",
           "Docs.TypeDoc", "Docs.ConstructorDoc", "Docs.ConstantDoc",
-          "Docs.FunctionExample", "Imports.DependencyLevels",
+          "Docs.FunctionExample", "Git.CommitTitle", "Git.CommitSections",
+          "Git.BlankLineAfterTitle", "Imports.DependencyLevels",
           "Imports.ForbiddenDevelopmentDependencies",
         ])
-        |> or_fail_with("Expected the 38 rules of the package")
+        |> or_fail_with("Expected the 41 rules of the package")
       },
     ),
     it("makes each rule an error", fn() {
@@ -62,7 +63,7 @@ pub fn tests() {
       // Assert
       severities
       |> should
-      |> be_equal(repeat(severity.Error, 38))
+      |> be_equal(repeat(severity.Error, 41))
       |> or_fail_with("Expected each rule to be an error")
     }),
     it("links each rule to the text at the version of the package", fn() {
@@ -115,6 +116,9 @@ pub fn tests() {
         Some(page <> "#101-document-every-public-item"),
         Some(page <> "#101-document-every-public-item"),
         Some(page <> "#101-document-every-public-item"),
+        Some(page <> "#121-a-commit-message-says-why"),
+        Some(page <> "#121-a-commit-message-says-why"),
+        Some(page <> "#121-a-commit-message-says-why"),
         Some(page <> "#126-dependencies-point-down"),
         Some(page <> "#126-dependencies-point-down"),
       ])
@@ -298,6 +302,8 @@ pub fn tests() {
         2,
         2,
         2,
+        2,
+        2,
         1,
         1,
         1,
@@ -308,6 +314,9 @@ pub fn tests() {
         2,
         2,
         1,
+        0,
+        2,
+        0,
         2,
         2,
       ])
