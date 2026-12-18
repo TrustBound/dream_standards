@@ -45,7 +45,12 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
 - `Docs.ConstantDoc`: Each public constant in src has a doc comment.
 - `Docs.FunctionExample`: The doc comment of each public function in src has a Gleam example.
 - `Git.CommitTitle`: The title of a commit is type(scope): text. `types` is `feat; fix; docs; refactor; test; perf; build; ci; chore`. `type_case` is `exact`. `scope` is `needed`. `scopes` is empty. `scope_patterns` is empty. `breaking_mark` is `allowed`. `first_letter` is `any`.
+  - The title names the main subject of the commit. The scope is the issue number, such as DRM-123, or the part of the project when there is no issue. Add ! before the colon for a breaking change.
 - `Git.CommitSections`: The text of a commit has each heading of the list. `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer`. `free_types` is empty. `free_type_case` is `exact`.
+  - Run git config commit.cleanup scissors, so that Git keeps the ## headings.
+  - `## Why This Change Was Made`: The reason for the change. The diff already shows what changed.
+  - `## What Was Changed`: Each change, one per line.
+  - `## Note to Future Engineer`: The fact that the next engineer needs. Humor goes here, after the fact, and never about a person, a project or a tool.
 - `Git.CommitSectionOrder`: The headings of a commit come in the order of the template. `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer`. `free_types` is empty. `free_type_case` is `exact`.
 - `Git.EmptyCommitSection`: Each section of a commit holds text. `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer`. `free_types` is empty. `free_type_case` is `exact`.
 - `Git.TextBeforeSections`: The body of a commit starts with a heading of the template. `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer`. `free_types` is empty. `free_type_case` is `exact`.
@@ -63,5 +68,26 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
     - `dream_snippets: dream_quality, dream_standards`
     - `dream_quality: dream_standards`
     - `dream_quality_matchers: dream_standards`
+
+No tool checks these rules. Do each check before you commit.
+- `Git.ReasonInWhy`: The section Why This Change Was Made gives the reason, not the diff again.
+  1. Read the section ## Why This Change Was Made of each commit.
+  2. For each line, ask whether it says why the change was needed, or only says again what the diff shows.
+  - Good: Each line gives a reason that the diff does not show.
+  - If not: Write the problem that the change solves, or the need that it meets.
+- `Git.TitleNamesSubject`: The title of a commit names its main subject.
+  1. Read the title of each commit next to the titles of the commits before it.
+  2. Ask whether the title alone tells this commit from each other one.
+  3. Read the diff, and ask whether the title is true of it.
+  - Good: The title names the main subject, and the diff does what it says.
+  - If not: Name the main subject of the change in the title.
+- `Git.HumorInNote`: Humor is only in the note, and never about a person, a project or a tool.
+  1. Read each section of the message of each commit, and find each joke.
+  2. Check that each joke is in ## Note to Future Engineer, after the useful fact.
+  3. Check that no joke is about a person, a project or a tool.
+  - Good: Each joke is in the note, after the fact, and laughs with the reader.
+  - If not: Move the joke into the note, after the fact. Take out a joke about a person, a project or a tool.
+
+The pull request has a box for each check of the second list. Tick each box after you do its check.
 
 <!-- dream_quality:agents:end dream_standards -->

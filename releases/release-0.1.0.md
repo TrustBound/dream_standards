@@ -6,7 +6,7 @@ Dream Standards 0.1.0 is the first release. It gives the rules of the Dream Ecos
 
 ## Key Highlights
 
-- **36 rules of the standards, ready to run:** for rules 2.2 to 12.6, each with a link to its rule and a why from the text. The guide "Check a package" lists each one.
+- **47 rules of the standards, ready to run:** 44 that Dream Quality proves and 3 checks of rule 12.1 that a reader does, for rules 2.2 to 12.6, each with a link to its rule and a why from the text. The guide "Check a package" lists each one.
 - **The text of the standards:** all 67 rules, with the review checklist for the rules that a person checks.
 - **Rules that agree with the text:** each rule finds nothing in the correct examples of the text, and finds each counterexample that it claims. The rules of `todo`, doc comments and test files do not run on the correct examples, because the examples leave those out on purpose.
 - **Your team decides:** change each rule or turn it off with `set_rule`.
@@ -36,7 +36,7 @@ pub fn main() -> Nil {
 ## Known Limits
 
 - Dream Standards and Dream Quality are not on Hex yet. Until they are, `gleam.toml` names one exact commit of Dream Quality, and the README gives the Git lines for both.
-- The 36 rules prove a part of the standards. A person checks the rest from section 14 of the text.
+- The 44 rules that Dream Quality proves cover a part of the standards. A person checks the rest from section 14 of the text.
 
 ## Testing
 

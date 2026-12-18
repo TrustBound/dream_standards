@@ -7,8 +7,8 @@
 //// is the checklist.
 
 import dream_quality.{
-  type Rule, type RulePackage, create_package, set_guidance, set_include,
-  set_link, set_part_guidance, set_why,
+  type Rule, type RulePackage, ByReader, create_package, create_rule,
+  set_guidance, set_include, set_link, set_part_guidance, set_why,
 }
 import dream_quality/rules/code.{banned_calls}
 import dream_quality/rules/docs
@@ -153,6 +153,9 @@ pub fn create_dream_standards() -> RulePackage {
     empty_commit_sections(),
     text_before_sections(),
     blank_line_after_title(),
+    reason_in_why(),
+    title_names_subject(),
+    humor_in_note(),
     dependency_levels(),
     forbidden_development_dependencies(),
   ])
@@ -1522,6 +1525,131 @@ pub fn commit_sections() -> Rule {
 /// ```
 pub fn blank_line_after_title() -> Rule {
   git.blank_line_after_title()
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the check of rule 12.1 that a reader does: the section `## Why This Change Was Made` gives the reason for the change.
+///
+/// Returns `Git.ReasonInWhy`. No tool can prove it, so it is an item of the
+/// checklist, with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/reason_in_why.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, reason_in_why}
+///
+/// /// The Dream standards, for a team that reviews its messages in another way.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(reason_in_why() |> set_severity(Off))
+/// }
+/// ```
+pub fn reason_in_why() -> Rule {
+  create_rule(
+    name: "Git.ReasonInWhy",
+    description: "The section Why This Change Was Made gives the reason, not the diff again.",
+    check: ByReader(
+      steps: [
+        "Read the section ## Why This Change Was Made of each commit.",
+        "For each line, ask whether it says why the change was needed, or only says again what the diff shows.",
+      ],
+      good: "Each line gives a reason that the diff does not show.",
+      fix: "Write the problem that the change solves, or the need that it meets.",
+    ),
+  )
+  |> set_why(
+    "The diff already shows what changed. The message is the only place where the reason stays.",
+  )
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the check of rule 12.1 that a reader does: the title names the main subject of the commit, and is true of it.
+///
+/// Returns `Git.TitleNamesSubject`. No tool can prove it, so it is an item of the
+/// checklist, with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/title_names_subject.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, title_names_subject}
+///
+/// /// The Dream standards, for a team that reviews its titles in another way.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(title_names_subject() |> set_severity(Off))
+/// }
+/// ```
+pub fn title_names_subject() -> Rule {
+  create_rule(
+    name: "Git.TitleNamesSubject",
+    description: "The title of a commit names its main subject.",
+    check: ByReader(
+      steps: [
+        "Read the title of each commit next to the titles of the commits before it.",
+        "Ask whether the title alone tells this commit from each other one.",
+        "Read the diff, and ask whether the title is true of it.",
+      ],
+      good: "The title names the main subject, and the diff does what it says.",
+      fix: "Name the main subject of the change in the title.",
+    ),
+  )
+  |> set_why(
+    "In a long list of titles, a reader can tell this commit from each other one and can find it again.",
+  )
+  |> set_link(text_url <> "#121-a-commit-message-says-why")
+}
+
+/// Creates the check of rule 12.1 that a reader does: a joke is only in `## Note to Future Engineer`, after the useful fact, and never about a person, a project or a tool.
+///
+/// Returns `Git.HumorInNote`. No tool can prove it, so it is an item of the
+/// checklist, with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/humor_in_note.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, humor_in_note}
+///
+/// /// The Dream standards, for a team that reviews its messages in another way.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(humor_in_note() |> set_severity(Off))
+/// }
+/// ```
+pub fn humor_in_note() -> Rule {
+  create_rule(
+    name: "Git.HumorInNote",
+    description: "Humor is only in the note, and never about a person, a project or a tool.",
+    check: ByReader(
+      steps: [
+        "Read each section of the message of each commit, and find each joke.",
+        "Check that each joke is in ## Note to Future Engineer, after the useful fact.",
+        "Check that no joke is about a person, a project or a tool.",
+      ],
+      good: "Each joke is in the note, after the fact, and laughs with the reader.",
+      fix: "Move the joke into the note, after the fact. Take out a joke about a person, a project or a tool.",
+    ),
+  )
+  |> set_why(
+    "A person who reads that note probably just went through some pain with this code. So laugh with the reader, never at them.",
+  )
   |> set_link(text_url <> "#121-a-commit-message-says-why")
 }
 
