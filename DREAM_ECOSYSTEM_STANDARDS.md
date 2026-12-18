@@ -429,6 +429,8 @@ The verb says what happens. The noun says what it happens to. Each verb has one 
 
 Use a listed prefix when it has the job. When none does, follow 4.8. Do not bend a listed prefix to a job that it does not have.
 
+**The noun shows how many.** `find_` says nothing about how many items come back. When a `find_` function gives more than one item, its noun is plural, where the word has a plural: `find_imports` gives a list, `find_import` gives one. The return type is the proof for the compiler. The plural is for the reader of the call.
+
 ❌ **Counterexample:** `list_` and `check_` take jobs that `load_` and `authorize_` have.
 
 ```gleam
@@ -2131,6 +2133,8 @@ pub fn show_user(
 - [ ] Errors stay typed, and become text only at a boundary
 - [ ] No `Error(_)`, `panic`, `let assert`, `assert`, `todo` or `echo` in `src`
 - [ ] Names are full words, and each function starts with the correct verb
+- [ ] The noun of a `find_` function is plural when it gives more than one item
+- [ ] A function named as the value that it gives only makes the value
 - [ ] Each new prefix has a pull request to Dream
 - [ ] Imports are unqualified where nothing clashes
 - [ ] Zero warnings, and formatted

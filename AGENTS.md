@@ -178,10 +178,10 @@ No tool checks these rules. Do each check before you commit.
   3. For each function whose name starts with no verb of the table, check the four conditions of "A function named as the value that it gives" in 4.1.
   - Good: The job of each first word is what the function does, and each function with no verb meets the four conditions.
   - If not: Rename the function to the verb whose job it does, everywhere in one change.
-- `Naming.PluralFindNoun`: The noun of a `find_` function is plural when the function gives more than one item.
+- `Naming.PluralFindNoun`: The noun of a `find_` function is plural when it gives more than one item.
   1. For each `find_` function that the change adds, read its return type, and say if it gives more than one item.
   2. For each one that gives more than one item, read the last word of its name, and say if that word has a plural.
-  - Good: Each `find_` function that gives more than one item ends with a plural noun, where the word has a plural: `find_long_files` gives a list, `find_long_file` gives one file.
+  - Good: Each `find_` function that gives more than one item ends with a plural noun, where the word has a plural: `find_imports` gives a list, `find_import` gives one.
   - If not: Rename the function to the plural noun, everywhere in one change.
 - `Naming.ValueNameOnlyMakes`: A function named as the value that it gives only makes the value.
   1. List each function that the change adds whose name starts with no verb of the table of 4.1.

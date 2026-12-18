@@ -2890,8 +2890,8 @@ pub fn correct_verb() -> Rule {
 }
 
 /// Creates the check of the review checklist that a reader does, for rule
-/// 4.1: the noun of a `find_` function is plural when it gives more than one
-/// item.
+/// 4.1, "The noun shows how many": the noun of a `find_` function is plural
+/// when it gives more than one item.
 ///
 /// Returns `Naming.PluralFindNoun`, an item of the checklist with its steps.
 /// The verb `find_` does not say how many items the function gives, and no
@@ -2918,17 +2918,19 @@ pub fn correct_verb() -> Rule {
 pub fn plural_find_noun() -> Rule {
   create_rule(
     name: "Naming.PluralFindNoun",
-    description: "The noun of a `find_` function is plural when the function gives more than one item.",
+    description: "The noun of a `find_` function is plural when it gives more than one item.",
     check: ByReader(
       steps: [
         "For each `find_` function that the change adds, read its return type, and say if it gives more than one item.",
         "For each one that gives more than one item, read the last word of its name, and say if that word has a plural.",
       ],
-      good: "Each `find_` function that gives more than one item ends with a plural noun, where the word has a plural: `find_long_files` gives a list, `find_long_file` gives one file.",
+      good: "Each `find_` function that gives more than one item ends with a plural noun, where the word has a plural: `find_imports` gives a list, `find_import` gives one.",
       fix: "Rename the function to the plural noun, everywhere in one change.",
     ),
   )
-  |> set_why("The verb says what happens. The noun says what it happens to.")
+  |> set_why(
+    "`find_` says nothing about how many items come back. The plural is for the reader of the call.",
+  )
   |> set_link(text_url <> "#41-functions-are-verb_noun")
 }
 

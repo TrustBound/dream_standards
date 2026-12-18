@@ -44,7 +44,7 @@ pub fn create_shop_standards() -> Standards {
 - Dream Standards and Dream Quality are not on Hex yet. Until they are, `gleam.toml` names one exact commit of Dream Quality, and the README gives the Git lines for both.
 - The 70 rules that Dream Quality proves cover a part of the standards. The 29 checks of a reader cover the rest of section 14, and the parts of 4.1 that a tool cannot prove.
 - No rule proves yet that a function named as its value has the form of 4.1: one return type that is not a `Result`, an `Option` or a list, a name that ends with the last word of that type, and the same form for each function of the package that gives the type. A reader checks it with `Naming.CorrectVerb`.
-- The section of `AGENTS.md` for the Dream rules is 22,993 bytes and 3,758 words, about 5,700 tokens (bytes divided by 4). An agent reads it with each task.
+- The section of `AGENTS.md` for the Dream rules is 22,972 bytes and 3,756 words, about 5,700 tokens (bytes divided by 4). An agent reads it with each task.
 - The five rules that read types ask the compiler for the public API, about half a second for each run, and the package must compile.
 - The package has one Git dependency, on Dream Quality, until Dream Quality is on Hex. Its baseline holds that one problem of `Imports.NoGitDependency`.
 
