@@ -26,7 +26,7 @@ import dream_quality/rules/modules.{
   Imports, PrivateFunctions, PublicFunctions, Types, forbidden_imports,
 }
 import dream_quality/rules/names.{banned_first_words, banned_words}
-import dream_quality/rules/tests
+import dream_quality/rules/tests.{set_optional_sections}
 
 /// The text of the standards at the version of this package. Each link adds
 /// the heading of its rule.
@@ -178,6 +178,7 @@ pub fn create_dream_standards() -> RulePackage {
     no_nested_case(),
     no_anonymous_logic(),
     no_kept_capture(),
+    closure_exception(),
     few_paths(),
     no_function_result(),
     no_hidden_unused_parameter(),
@@ -212,6 +213,7 @@ pub fn create_dream_standards() -> RulePackage {
     no_compared_bool(),
     one_matcher_per_file(),
     test_file_for_module(),
+    arrange_act_assert(),
     module_doc(),
     function_doc(),
     type_doc(),
@@ -779,6 +781,51 @@ pub fn no_kept_capture() -> Rule {
   |> set_include(["src/**"])
   |> set_why(
     "Do not return a capture or keep it in a variable. Then it is a closure: the place that calls it does not show the value that it holds.",
+  )
+  |> set_link(text_url <> "#32-no-closures-or-anonymous-functions-in-src")
+}
+
+/// Creates the check of rule 3.2 that a reader does: a closure in `src` is
+/// one of the three exceptions of the rule.
+///
+/// Returns `Functions.ClosureException`. `Lint.NoAnonymousLogic` does not
+/// report an anonymous function whose one call uses a name from outside
+/// it, because the code does not show which exception it is. So it is an
+/// item of the checklist, with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/closure_exception.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{closure_exception, create_dream_standards}
+///
+/// /// The Dream standards, for a team that reviews its closures in another
+/// /// way.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(closure_exception() |> set_severity(Off))
+/// }
+/// ```
+pub fn closure_exception() -> Rule {
+  create_rule(
+    name: "Functions.ClosureException",
+    description: "A closure in src is one of the three exceptions of 3.2.",
+    check: ByReader(
+      steps: [
+        "Find each anonymous function in src that the change adds and whose body uses a name from outside it, such as fn() { send_count(result, limit) }.",
+        "Name the exception of 3.2 that it is: the start of a process, a callback that a framework stores, or a library outside Dream that takes only one shape of function, with a comment that says why.",
+      ],
+      good: "Each closure in src is one of the three exceptions, and its body is one call to a named function.",
+      fix: "Give the value to a named function as a parameter, and pass that function.",
+    ),
+  )
+  |> set_why(
+    "A closure hides what the code depends on. In each case, the body is exactly one call to a named function.",
   )
   |> set_link(text_url <> "#32-no-closures-or-anonymous-functions-in-src")
 }
@@ -1354,7 +1401,9 @@ pub fn no_hidden_imports_in_tests() -> Rule {
 /// ```
 pub fn no_lost_assertion() -> Rule {
   tests.no_lost_assertion(assertions: ["dream_test/matchers.or_fail_with"])
-  |> set_why("It makes one assertion and compares exact values.")
+  |> set_why(
+    "`// Assert` makes one assertion on that name and compares exact values.",
+  )
   |> set_link(text_url <> "#92-each-test-is-written-out")
 }
 
@@ -1450,6 +1499,50 @@ pub fn test_file_for_module() -> Rule {
   tests.test_file_for_module()
   |> set_why("Tests call the public API, the way that a user does.")
   |> set_link(text_url <> "#96-where-test-code-goes")
+}
+
+/// Creates the rule of rule 9.2: each test has the comment lines
+/// `// Arrange`, `// Act` and `// Assert`, in order, each with a statement
+/// under it.
+///
+/// Returns `Tests.ArrangeActAssert` for the `it` and `skip` of
+/// `dream_test/unit` and `dream_test/unit_context`. `// Arrange` is
+/// optional, for a test with nothing to set up. No line joins two
+/// sections, so Act and Assert are never in one pipe. `written_out()` asks
+/// a reader for the rest of 9.2: one assertion on the value that Act named.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/arrange_act_assert.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{arrange_act_assert, create_dream_standards}
+///
+/// /// The Dream standards, with `Tests.ArrangeActAssert` as a warning.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(arrange_act_assert() |> set_severity(Warn))
+/// }
+/// ```
+pub fn arrange_act_assert() -> Rule {
+  tests.arrange_act_assert(
+    functions: [
+      "dream_test/unit.it",
+      "dream_test/unit.skip",
+      "dream_test/unit_context.it",
+      "dream_test/unit_context.skip",
+    ],
+    sections: ["Arrange", "Act", "Assert"],
+  )
+  |> set_optional_sections(["Arrange"])
+  |> set_why(
+    "Act and Assert are never in one pipe. A reader sees where the value came from and what is tested, without the two mixed together.",
+  )
+  |> set_link(text_url <> "#92-each-test-is-written-out")
 }
 
 /// Creates the rule of rule 10.1: each module in `src` starts with a `////`
@@ -3070,18 +3163,18 @@ pub fn public_has_use() -> Rule {
 pub fn written_out() -> Rule {
   create_rule(
     name: "Tests.WrittenOut",
-    description: "Each case is its own it, with Arrange, Act and Assert.",
+    description: "Each case is its own it, with one assertion on the value that Act named.",
     check: ByReader(
       steps: [
         "Read each test that the change adds.",
-        "Check that it has the three parts, one assertion, and exact values.",
+        "Check that Act runs the code one time, that Assert makes one assertion on the value that Act named, and that it compares exact values. Tests.ArrangeActAssert checks the comment lines of the parts.",
       ],
-      good: "Each it tests one case, with Arrange, Act and Assert.",
-      fix: "Split the test into one it for each case.",
+      good: "Each it tests one case, with one assertion on the named value.",
+      fix: "Split the test into one it for each case, and name the value that Act gives.",
     ),
   )
   |> set_why(
-    "Each `it` has Arrange, Act and Assert. It makes one assertion and compares exact values.",
+    "`// Assert` makes one assertion on that name and compares exact values.",
   )
   |> set_link(text_url <> "#92-each-test-is-written-out")
 }

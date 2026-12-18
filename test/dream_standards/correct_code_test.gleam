@@ -97,10 +97,14 @@ pub fn tests() -> TestSuite {
       let package = create_dream_standards()
 
       // Act
-      let names = map(get_package_rules(package), get_name)
+      let copied_rules =
+        filter(map(get_package_rules(package), get_name), contains(
+          _,
+          "NoCopiedFunction",
+        ))
 
       // Assert
-      filter(names, contains(_, "NoCopiedFunction"))
+      copied_rules
       |> should
       |> be_equal([])
       |> or_fail_with("Expected no rule of copied functions in the package")

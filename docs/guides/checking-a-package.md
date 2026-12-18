@@ -27,7 +27,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "ec24c0c5988f2c5cf7d901cd435a324b2651623b" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "a76cb9efd40afbddecd871ba4ed437cbb50632d0" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 
@@ -62,7 +62,7 @@ pub fn main() -> Nil {
 }
 ```
 
-`add_package` adds the 93 rules of the package: 67 that the tool proves, and 26 checks that a reader does, with their steps. The rules that read types ask the compiler for the public API, about half a second for each run. Because of the checks of a reader, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 95 rules of the package: 68 that the tool proves, and 27 checks that a reader does, with their steps. The rules that read types ask the compiler for the public API, about half a second for each run. Because of the checks of a reader, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
 
 ### The rules of the package
 
@@ -76,6 +76,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 3.1 | `Lint.NoNestedCase` | `no_nested_case()` | `max_depth` 1 |
 | 3.2 | `Lint.NoAnonymousLogic` | `no_anonymous_logic()` | Only `src` |
 | 3.2 | `Lint.NoKeptCapture` | `no_kept_capture()` | Only `src` |
+| 3.2 | `Functions.ClosureException` | `closure_exception()` | A check of a reader, with 2 steps |
 | 3.3 | `Functions.FewPaths` | `few_paths()` | `max_paths` 2 |
 | 3.5 | `Api.NoFunctionResult` | `no_function_result()` | Reads types |
 | 3.6 | `Lint.NoHiddenUnusedParameter` | `no_hidden_unused_parameter()` | None |
@@ -110,6 +111,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 9.4 | `Tests.NoComparedBool` | `no_compared_bool()` | `matchers`: `be_true`, `be_false`; `steps`: `should` |
 | 9.5 | `Tests.OneMatcherPerFile` | `one_matcher_per_file()` | `type_name`: `MatchResult` of Dream Test; only `test` |
 | 9.6 | `Tests.TestFileForModule` | `test_file_for_module()` | None |
+| 9.2 | `Tests.ArrangeActAssert` | `arrange_act_assert()` | `functions`: `it` and `skip` of `dream_test/unit` and `dream_test/unit_context`; `sections`: `Arrange`, `Act`, `Assert`, with `Arrange` optional; no joined sections |
 | 10.1 | `Docs.ModuleDoc` | `module_doc()` | None |
 | 10.1 | `Docs.FunctionDoc` | `function_doc()` | None |
 | 10.1 | `Docs.TypeDoc` | `type_doc()` | None |
@@ -316,18 +318,20 @@ Each run shows what you changed, on the `Changed:` line, and the rules that are 
 
 ## Check the rest with the checklist
 
-The 67 rules that the tool proves cover only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). The package puts each item of it that no rule proves in full on the checklist of the pull request, as a check of a reader with its steps. Five items are not there, because rules prove them in full: no nested `case` and no closure, unqualified imports, no hidden type in the docs, the doc comments with their examples, and the shape of the README. A person, or a coding agent, goes through the checks for each change.
+The 68 rules that the tool proves cover only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). The package puts each item of it that no rule proves in full on the checklist of the pull request, as a check of a reader with its steps. Five items are not there, because rules prove them in full: no nested `case` and no closure, unqualified imports, no hidden type in the docs, the doc comments with their examples, and the shape of the README. A person, or a coding agent, goes through the checks for each change.
 
 The rules also prove only a part of some rules:
 
 - **2.2:** the rule knows three calls that keep global state. A person checks other global state and hidden registration.
 - **2.3:** no rule of the tool. Two functions with the same body can state two different facts, such as two defaults that are both `10`, so `Lint.NoCopiedFunction` of Dream Quality is not in the package. `Functions.LookForExisting` puts it on the checklist: a person checks that a new function does not do the job of one that exists.
+- **3.2:** `Lint.NoAnonymousLogic` reports an anonymous function whose body is not one call of a named function on plain values. A body of one call that uses a name from outside the function is a closure, and the code does not show which exception of 3.2 it is. `Functions.ClosureException` puts it on the checklist.
 - **3.3:** the rule counts the paths of a function. The text gives no limit for the length of a function, so a person checks a function of more than 40 lines.
 - **4.2:** the rules report a public function that starts with the module name, and a public function named `{type}_{field}` that only reads that field. A person checks each other property reader.
 - **4.3:** the rule knows the twelve short forms of the table. A person checks other short forms.
 - **4.8:** the rule knows `do` and `manage`. `process` is also a noun, as in `process_to_text`, so a person checks it, and other verbs that say nothing.
 - **6.1:** `Lint.NoErrorDiscard` reports `Error(_)` in a `case` directly on a call. `Lint.NoDroppedError` reads types: it reports a function of `gleam/result` or `gleam/option` that drops the error of a direct call to a function of the package, when the type of the error is known. A person checks a reason that the code drops in another way.
 - **6.4:** `Lint.NoInspectedError` reads types: it reports `string.inspect` on the error of a direct call to a function of the package, when the type of the error is known. A person checks each other place where an error becomes text, and the files of a system boundary leave the rule out with `set_exclude`.
+- **9.2:** `Tests.ArrangeActAssert` checks the lines `// Arrange`, `// Act` and `// Assert`. `Tests.WrittenOut` puts the rest on the checklist: one assertion on the value that Act named, with exact values.
 - **12.1:** the rules read the messages of the commits of a branch: the form of the title, the three headings in their order, a line of text in each section, no text before the first section, and the empty line after the title. The three checks of a reader, `Git.ReasonInWhy`, `Git.TitleNamesSubject` and `Git.HumorInNote`, are items of the checklist: the text under `## Why This Change Was Made` gives the reason, the title names the main subject and is true, and a joke is only in the note and never about a person, a project or a tool. Run `git config commit.cleanup scissors` once, or Git drops each line that starts with `#` from a message that you write in the editor.
 - **12.6:** the rules know only the packages of the tables. A person checks that each new Dream package has its place in the tables, and that each of the five packages has its project of its own.
 
