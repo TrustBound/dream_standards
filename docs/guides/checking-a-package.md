@@ -27,7 +27,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "6c9d56c26d2dcf2b7a6ceb69319b94c706196518" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "e8285275d4487f0e11a7d9816bf3c01bc1604107" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 
@@ -62,7 +62,7 @@ pub fn main() -> Nil {
 }
 ```
 
-`add_package` adds the 89 rules of the package: 63 that the tool proves, and 26 checks that a reader does, with their steps. The rules that read types ask the compiler for the public API, about half a second for each run. Because of the checks of a reader, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 93 rules of the package: 67 that the tool proves, and 26 checks that a reader does, with their steps. The rules that read types ask the compiler for the public API, about half a second for each run. Because of the checks of a reader, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
 
 ### The rules of the package
 
@@ -85,6 +85,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 3.7 | `Lint.NoTodo` | `no_todo()` | Only `src` |
 | 3.7 | `Lint.NoEcho` | `no_echo()` | Only `src` |
 | 4.1 | `Naming.NoGetFromStorage` | `no_get_from_storage()` | `storage`: `simplifile` |
+| 4.1 | `Functions.BoolPrefix` | `bool_prefix()` | `prefixes`: `is_` and `has_`; all files |
 | 4.2 | `Naming.NoModulePrefix` | `no_module_prefix()` | None |
 | 4.2 | `Naming.NoPropertyWithoutGet` | `no_property_without_get()` | None |
 | 4.3 | `Naming.BannedWords` | `no_short_words()` | `words`: the twelve short forms of 4.3 |
@@ -101,6 +102,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 6.3 | `Api.SharedError` | `shared_error()` | `dream_errors.Error`, for the Dream packages of 12.6; reads types |
 | 6.4 | `Lint.NoInspectedError` | `no_inspected_error()` | None |
 | 7.4 | `Api.NoHiddenType` | `no_hidden_type()` | Reads types |
+| 8.2 | `Functions.ClientPlace` | `client_place()` | `types`: `Connection`, `Client`, `Server`; the place `LastOnly` |
 | 8.3 | `Functions.NoFixedOption` | `no_fixed_option()` | None |
 | 8.8 | `Functions.NoFixedText` | `no_fixed_text()` | None |
 | 9.1 | `Imports.Forbidden` | `no_hidden_imports_in_tests()` | `modules`: `*/internal`, `*/internal/**`; only `test` |
@@ -129,9 +131,11 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 12.1 | `Git.ReasonInWhy` | `reason_in_why()` | A check of a reader, with 2 steps |
 | 12.1 | `Git.TitleNamesSubject` | `title_names_subject()` | A check of a reader, with 3 steps |
 | 12.1 | `Git.HumorInNote` | `humor_in_note()` | A check of a reader, with 3 steps |
-| 12.3 | `Git.BranchName` | `branch_name()` | `feature/` and `fix/`; the base `main` |
+| 12.3 | `Git.BranchName` | `branch_name()` | `feature/`, `fix/` and `release/`; the base `main`. Dream works on a branch `release/<version>` for each release, so the rule allows it beside the two prefixes of 12.3 |
 | 12.3 | `Git.PullRequestLabel` | `pull_request_label()` | None |
-| 12.4 | `Files.Necessary` | `necessary_files()` | The files of 12.4 |
+| 12.4 | `Files.Necessary` | `necessary_files()` | The files of 12.4, `.gitignore` included |
+| 12.4 | `Git.ForbiddenFiles` | `forbidden_files()` | `.env`, `.env.*`, `*.pem`, `*.key` and `*.p12` in any folder; `.env.example` and the keys under `test/` are allowed |
+| 12.4 | `Git.ForbiddenFilesIgnored` | `forbidden_files_ignored()` | The same files as `forbidden_files()` |
 | 12.5 | `Docs.ReleaseNoteMissingSection` | `release_note_sections()` | The six sections that each note has |
 | 12.5 | `Imports.NoGitDependency` | `no_git_dependencies()` | None |
 | 12.5 | `Imports.NoPathDependency` | `no_path_dependencies()` | None |
@@ -301,7 +305,7 @@ src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it int
 Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
 Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
 Baseline: 2 problems in 1 file
-2 problems. STANDARDS.md was updated. AGENTS.md was updated. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have.
+2 problems. STANDARDS.md was updated. AGENTS.md was updated. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have. Each of them is a warning, which does not fail the run. To accept them, run baseline record with each rule: Functions.FewPaths, Lint.NoNestedCase.
 ```
 
 1. `no_nested_case() |> set_severity(Warn)` and `few_paths() |> set_severity(Warn)` make the two rules warnings. A warning does not fail CI.
@@ -312,7 +316,7 @@ Each run shows what you changed, on the `Changed:` line, and the rules that are 
 
 ## Check the rest with the checklist
 
-The 63 rules that the tool proves cover only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). The package puts each item of it that no rule proves in full on the checklist of the pull request, as a check of a reader with its steps. Five items are not there, because rules prove them in full: no nested `case` and no closure, unqualified imports, no hidden type in the docs, the doc comments with their examples, and the shape of the README. A person, or a coding agent, goes through the checks for each change.
+The 67 rules that the tool proves cover only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). The package puts each item of it that no rule proves in full on the checklist of the pull request, as a check of a reader with its steps. Five items are not there, because rules prove them in full: no nested `case` and no closure, unqualified imports, no hidden type in the docs, the doc comments with their examples, and the shape of the README. A person, or a coding agent, goes through the checks for each change.
 
 The rules also prove only a part of some rules:
 

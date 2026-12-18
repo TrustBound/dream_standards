@@ -110,8 +110,10 @@ jobs:
         run: gleam test
 
       - name: Run the rules of the package on its own code
+        # The preflight check proved that the tag is on main. Git checked
+        # out the tag and no branch, so the run gets the name from --branch.
         if: steps.version_check.outputs.should_publish == 'true'
-        run: gleam run -m our_standards
+        run: gleam run -m our_standards -- --branch=main
 
       - name: Check docs code blocks against tested snippets
         if: steps.version_check.outputs.should_publish == 'true'
