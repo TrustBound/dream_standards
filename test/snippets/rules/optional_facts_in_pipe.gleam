@@ -6,7 +6,7 @@ import dream_quality/standards.{
 import dream_standards.{create_dream_standards, optional_facts_in_pipe}
 
 /// The Dream standards, with `Api.OptionalFactsInPipe` off.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(optional_facts_in_pipe() |> set_severity(Off))

@@ -10,7 +10,7 @@ links = [
 
 [dependencies]
 gleam_stdlib = ">= 1.0.0 and < 2.0.0"
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "63e2149a9fed846ab72326fe9fc811a961100ca1" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "9cb49721b2eb8e5157b6fca9e28571c650e0bfcd" }
 
 [dev-dependencies]
 dream_test = ">= 3.0.0 and < 4.0.0"

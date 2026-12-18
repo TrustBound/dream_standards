@@ -27,7 +27,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "63e2149a9fed846ab72326fe9fc811a961100ca1" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "9cb49721b2eb8e5157b6fca9e28571c650e0bfcd" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 
@@ -46,19 +46,24 @@ gleam run -m our_standards
 ### The file that init writes <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
-import dream_quality/command.{run_command}
+import dream_quality/command.{run_command_line}
 import dream_quality/standards.{
-  add_package, create_standards, set_agent_document, set_baseline, set_document,
+  type Standards, add_package, create_standards, set_agent_document,
+  set_baseline, set_document,
 }
 import dream_standards.{create_dream_standards}
 
 pub fn main() -> Nil {
+  run_command_line(create_shop_standards())
+}
+
+/// The standards of the package, for `main`.
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_document("STANDARDS.md")
   |> set_baseline("standards_baseline")
   |> set_agent_document("AGENTS.md")
-  |> run_command
 }
 ```
 
@@ -261,7 +266,7 @@ Nothing in the package is locked. Give `set_rule` your form of a rule.
 
 ```gleam
 import dream_quality.{set_exclude, set_severity}
-import dream_quality/command.{run_command}
+import dream_quality/command.{run_command_line}
 import dream_quality/severity.{Off, Warn}
 import dream_quality/standards.{
   type Standards, add_package, create_standards, set_agent_document,
@@ -274,13 +279,13 @@ import dream_standards.{
 }
 
 pub fn main() -> Nil {
-  run_command(get_standards())
+  run_command_line(create_shop_standards())
 }
 
 /// The standards of a team outside Dream: a nested case and a function with
 /// many paths are warnings, the tests can drop a reason, and the rules about
 /// names and Dream packages are off.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(no_nested_case() |> set_severity(Warn))

@@ -6,7 +6,7 @@ import dream_standards.{commit_sections, create_dream_standards}
 
 /// The Dream standards, with the guidance of a team that writes its
 /// messages in the terminal.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(

@@ -6,7 +6,7 @@ import dream_quality/standards.{
 import dream_standards.{create_dream_standards, humor_in_note}
 
 /// The Dream standards, for a team that reviews its messages in another way.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(humor_in_note() |> set_severity(Off))

@@ -9,13 +9,13 @@ import dream_test/unit.{describe, it}
 import fixtures/package_toml.{read_requirement_line}
 import fixtures/rule_summary.{format_rule}
 import gleam/list.{map}
-import snippets/team_changes.{get_standards}
+import snippets/team_changes.{create_shop_standards}
 
 pub fn tests() {
   describe("the code blocks of the docs", [
     it("keeps each change of a team to the rules of the package", fn() {
       // Arrange
-      let standards = get_standards()
+      let standards = create_shop_standards()
 
       // Act
       let rules = map(get_rules(standards), format_rule)

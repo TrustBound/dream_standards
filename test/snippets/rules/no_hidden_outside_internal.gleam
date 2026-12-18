@@ -6,7 +6,7 @@ import dream_quality/standards.{
 import dream_standards.{create_dream_standards, no_hidden_outside_internal}
 
 /// The Dream standards, with `Modules.HiddenOutsideInternal` off.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(no_hidden_outside_internal() |> set_severity(Off))

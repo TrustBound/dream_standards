@@ -6,7 +6,7 @@ import dream_quality/standards.{
 import dream_standards.{create_dream_standards, no_anonymous_logic}
 
 /// The Dream standards, with `Lint.NoAnonymousLogic` as a warning.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(no_anonymous_logic() |> set_severity(Warn))

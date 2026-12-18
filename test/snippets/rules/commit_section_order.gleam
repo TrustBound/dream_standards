@@ -6,7 +6,7 @@ import dream_quality/standards.{
 import dream_standards.{commit_section_order, create_dream_standards}
 
 /// The Dream standards, where a heading out of order is a warning.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(commit_section_order() |> set_severity(Warn))

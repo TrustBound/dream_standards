@@ -6,7 +6,7 @@ import dream_quality/standards.{
 import dream_standards.{assertion_is_matcher, create_dream_standards}
 
 /// The Dream standards, with `Tests.AssertionIsMatcher` off.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(assertion_is_matcher() |> set_severity(Off))

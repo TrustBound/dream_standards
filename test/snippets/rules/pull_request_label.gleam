@@ -6,7 +6,7 @@ import dream_quality/standards.{
 import dream_standards.{create_dream_standards, pull_request_label}
 
 /// The Dream standards, with `Git.PullRequestLabel` off.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(pull_request_label() |> set_severity(Off))

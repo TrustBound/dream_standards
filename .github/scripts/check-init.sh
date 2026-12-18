@@ -16,7 +16,7 @@
 set -eu
 
 root=$(pwd)
-project="$root/build/init_check"
+project="$root/build/shop"
 rm -rf "$project"
 mkdir -p "$project/src" "$project/test"
 
@@ -24,7 +24,7 @@ mkdir -p "$project/src" "$project/test"
 # Dream Quality as this checkout.
 quality=$(grep '^dream_quality = ' gleam.toml)
 cat > "$project/gleam.toml" <<TOML
-name = "init_check"
+name = "shop"
 version = "1.0.0"
 
 [dependencies]
@@ -36,7 +36,7 @@ dream_standards = { path = "$root" }
 TOML
 # A module that meets the rules: a module doc, a doc comment with an
 # example, and a test file of the same name.
-cat > "$project/src/init_check.gleam" <<'GLEAM'
+cat > "$project/src/shop.gleam" <<'GLEAM'
 //// The greeting of the package.
 
 /// Gets the greeting of the package.
@@ -49,7 +49,7 @@ pub fn get_greeting() -> String {
   "Hello"
 }
 GLEAM
-printf 'pub fn main() -> Nil {\n  Nil\n}\n' > "$project/test/init_check_test.gleam"
+printf 'pub fn main() -> Nil {\n  Nil\n}\n' > "$project/test/shop_test.gleam"
 
 # The files that every Dream package has (12.4), with the shape of 10.2,
 # 10.4 and 12.5, so that the outputs show the rules of the code.
@@ -76,7 +76,7 @@ get_greeting()
 ## Installation
 
 ```sh
-gleam add init_check
+gleam add shop
 ```
 
 ## Guides
