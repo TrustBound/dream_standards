@@ -10,10 +10,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The text of the Dream Ecosystem Standards, `DREAM_ECOSYSTEM_STANDARDS.md`,
   also as a page of the docs.
-- `create_dream_standards()`: the rule package `dream_standards` with 48
-  rules in the order of the text, each an error, each with a link to its
+- `create_dream_standards()`: the rule package `dream_standards` with 89
+  rules in the order of the text: 63 that Dream Quality proves and 26 checks
+  that a reader does, each an error, each with a link to its
   rule in the text, and each but `Modules.Order` and
   `Git.BlankLineAfterTitle` with a why from the text.
+- The rules that read types: `no_function_result()`, `no_text_error()`,
+  `no_nil_error()`, `shared_error()` and `no_hidden_type()`, for rules 3.5,
+  6.2, 6.3 and 7.4.
+- The rules of docs, files and Git: `readme_sections()`,
+  `readme_extra_sections()`, `readme_section_order()`, `fence_language()`,
+  `guide_contents()`, `release_note_sections()`, `necessary_files()`,
+  `branch_name()`, `pull_request_label()`, `no_git_dependencies()`,
+  `no_path_dependencies()`, `no_hidden_outside_internal()`,
+  `no_get_from_storage()` and `no_anonymous_fun()`.
+- The checks of a reader for the items of section 14 that no rule proves in
+  full, and `correct_labels()` for 12.3. Each has its steps.
+- The README lists each other rule of Dream Quality with the reason that
+  the package leaves it out, and a test fails when a rule of Dream Quality
+  is on neither list.
 - `look_for_existing()`: `Functions.LookForExisting`, the check of rule 2.3
   that a reader does: a new function does a job that no function does yet.
   Two bodies that are the same can state two facts, so no rule reports

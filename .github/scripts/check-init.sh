@@ -51,6 +51,96 @@ pub fn get_greeting() -> String {
 GLEAM
 printf 'pub fn main() -> Nil {\n  Nil\n}\n' > "$project/test/init_check_test.gleam"
 
+# The files that every Dream package has (12.4), with the shape of 10.2,
+# 10.4 and 12.5, so that the outputs show the rules of the code.
+mkdir -p "$project/docs/guides" "$project/releases" "$project/.github/workflows"
+cat > "$project/README.md" <<'MD'
+# Init Check
+
+A package for the check of init.
+
+## What is Init Check?
+
+It greets you.
+
+## Features
+
+It has one function.
+
+## A Quick Example
+
+```gleam
+get_greeting()
+```
+
+## Installation
+
+```sh
+gleam add init_check
+```
+
+## Guides
+
+[Greet](docs/guides/greet.md)
+
+## Requirements
+
+Gleam.
+
+## About Dream
+
+Init Check works on its own.
+
+## Contributing
+
+See CONTRIBUTING.md.
+
+## License
+
+Apache-2.0.
+MD
+cat > "$project/docs/guides/greet.md" <<'MD'
+# Greet
+
+- [Steps](#steps)
+
+## Steps
+
+```gleam
+get_greeting()
+```
+MD
+cat > "$project/releases/release-1.0.0.md" <<'MD'
+# Init Check 1.0.0
+
+## Key Highlights
+
+The first release.
+
+## What's New
+
+A greeting.
+
+## Testing
+
+One test.
+
+## Upgrading
+
+Nothing to do.
+
+## Documentation
+
+The guide Greet.
+
+## Community
+
+Open an issue.
+MD
+for file in LICENSE CHANGELOG.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md Makefile .github/workflows/ci.yml; do
+  printf 'The %s of the package.\n' "$file" > "$project/$file"
+done
+
 cd "$project"
 
 # The new package is a Git repository of its own on the branch main, as a
@@ -78,7 +168,12 @@ check_run() {
   diff "$root/$expected_file" output.txt
 }
 
-sh "$root/test/snippets/commands/start.sh" > /dev/null 2>&1
+# The docs add Dream Standards with a Git line. This check adds it with a
+# path, to test the code of this checkout, so its last run reports that
+# line and exits with 1. The check then accepts the line too. The cmp below
+# and each later run check what the commands did.
+sh "$root/test/snippets/commands/start.sh" > /dev/null 2>&1 || true
+gleam run -m our_standards -- baseline record Imports.NoPathDependency > /dev/null 2>&1
 cmp dev/our_standards.gleam "$root/test/snippets/our_standards.gleam"
 check_run test/snippets/output/clean.txt 0
 

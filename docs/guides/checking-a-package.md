@@ -35,11 +35,13 @@ dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", r
 
 ```sh
 gleam run -m dream_quality -- init --package=dream_standards
+gleam run -m our_standards -- baseline record Imports.NoGitDependency
 gleam run -m our_standards
 ```
 
 1. The first command writes `dev/our_standards.gleam`, with every rule of the package and the baseline `standards_baseline`, and `STANDARDS.md` and `AGENTS.md`, the rules for people and for agents.
-2. The second command runs the rules on `src`, `test` and `dev`. It also writes `.github/pull_request_template.md`, with a box for each check that a reader does. `Checklist.MissingBox` and `Checklist.OpenBox` check those boxes in each pull request.
+2. The second command accepts the two Git lines of `gleam.toml` into the baseline. Rule 12.5 allows no Git dependency in a published package, so `Imports.NoGitDependency` reports them until Dream Standards and Dream Quality are on Hex. Then use the versions from Hex, and the next run takes the problem out of the baseline by itself.
+3. The third command runs the rules on the package: `src`, `test`, `dev`, `gleam.toml`, and the files and docs of 12.4, 10.2, 10.3, 10.4 and 12.5. A package that does not have them yet gets a report for each one. It also writes `.github/pull_request_template.md`, with a box for each check that a reader does. `Checklist.MissingBox` and `Checklist.OpenBox` check those boxes in each pull request.
 
 ### The file that init writes <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
@@ -60,7 +62,7 @@ pub fn main() -> Nil {
 }
 ```
 
-`add_package` adds the 48 rules of the package: 44 that the tool proves, and 4 checks that a reader does, with their steps. Because of those 4, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 89 rules of the package: 63 that the tool proves, and 26 checks that a reader does, with their steps. The rules that read types ask the compiler for the public API, about half a second for each run. Because of the checks of a reader, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
 
 ### The rules of the package
 
@@ -75,12 +77,14 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 3.2 | `Lint.NoAnonymousLogic` | `no_anonymous_logic()` | Only `src` |
 | 3.2 | `Lint.NoKeptCapture` | `no_kept_capture()` | Only `src` |
 | 3.3 | `Functions.FewPaths` | `few_paths()` | `max_paths` 2 |
+| 3.5 | `Api.NoFunctionResult` | `no_function_result()` | Reads types |
 | 3.6 | `Lint.NoHiddenUnusedParameter` | `no_hidden_unused_parameter()` | None |
 | 3.7 | `Lint.NoPanic` | `no_panic()` | Only `src` |
 | 3.7 | `Lint.NoLetAssert` | `no_let_assert()` | Only `src` |
 | 3.7 | `Lint.NoAssert` | `no_assert()` | Only `src` |
 | 3.7 | `Lint.NoTodo` | `no_todo()` | Only `src` |
 | 3.7 | `Lint.NoEcho` | `no_echo()` | Only `src` |
+| 4.1 | `Naming.NoGetFromStorage` | `no_get_from_storage()` | `storage`: `simplifile` |
 | 4.2 | `Naming.NoModulePrefix` | `no_module_prefix()` | None |
 | 4.2 | `Naming.NoPropertyWithoutGet` | `no_property_without_get()` | None |
 | 4.3 | `Naming.BannedWords` | `no_short_words()` | `words`: the twelve short forms of 4.3 |
@@ -88,10 +92,15 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 5.1 | `Imports.NoNeedlessQualification` | `no_needless_qualification()` | None |
 | 5.3 | `Modules.NoModuleAndFolder` | `no_module_and_folder()` | None |
 | 5.4 | `Modules.InternalFolders` | `internal_folders()` | None |
+| 5.4 | `Modules.HiddenOutsideInternal` | `no_hidden_outside_internal()` | None |
 | 5.5 | `Modules.Order` | `order_in_file()` | `order`: imports, types, public functions, private functions |
 | 6.1 | `Lint.NoErrorDiscard` | `no_error_discard()` | None |
 | 6.1 | `Lint.NoDroppedError` | `no_dropped_error()` | None |
+| 6.2 | `Api.NoTextError` | `no_text_error()` | Reads types |
+| 6.2 | `Api.NoNilError` | `no_nil_error()` | Reads types |
+| 6.3 | `Api.SharedError` | `shared_error()` | `dream_errors.Error`, for the Dream packages of 12.6; reads types |
 | 6.4 | `Lint.NoInspectedError` | `no_inspected_error()` | None |
+| 7.4 | `Api.NoHiddenType` | `no_hidden_type()` | Reads types |
 | 8.3 | `Functions.NoFixedOption` | `no_fixed_option()` | None |
 | 8.8 | `Functions.NoFixedText` | `no_fixed_text()` | None |
 | 9.1 | `Imports.Forbidden` | `no_hidden_imports_in_tests()` | `modules`: `*/internal`, `*/internal/**`; only `test` |
@@ -105,6 +114,12 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 10.1 | `Docs.ConstructorDoc` | `constructor_doc()` | None |
 | 10.1 | `Docs.ConstantDoc` | `constant_doc()` | None |
 | 10.1 | `Docs.FunctionExample` | `function_example()` | None |
+| 10.2 | `Docs.ReadmeMissingSection` | `readme_sections()` | The nine sections of 10.2 |
+| 10.2 | `Docs.ReadmeExtraSection` | `readme_extra_sections()` | The nine sections of 10.2 |
+| 10.2 | `Docs.ReadmeSectionOrder` | `readme_section_order()` | The nine sections of 10.2 |
+| 10.3 | `Docs.FenceLanguage` | `fence_language()` | None |
+| 10.4 | `Docs.GuideContents` | `guide_contents()` | `docs/guides/*.md` |
+| 11 | `Erlang.NoAnonymousFun` | `no_anonymous_fun()` | None |
 | 12.1 | `Git.CommitTitle` | `commit_title()` | The nine types, and a scope in each title |
 | 12.1 | `Git.CommitSections` | `commit_sections()` | The three headings, each with the guidance of 12.1 |
 | 12.1 | `Git.CommitSectionOrder` | `commit_section_order()` | The three headings, in the order of the text |
@@ -114,8 +129,36 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 12.1 | `Git.ReasonInWhy` | `reason_in_why()` | A check of a reader, with 2 steps |
 | 12.1 | `Git.TitleNamesSubject` | `title_names_subject()` | A check of a reader, with 3 steps |
 | 12.1 | `Git.HumorInNote` | `humor_in_note()` | A check of a reader, with 3 steps |
+| 12.3 | `Git.BranchName` | `branch_name()` | `feature/` and `fix/`; the base `main` |
+| 12.3 | `Git.PullRequestLabel` | `pull_request_label()` | None |
+| 12.4 | `Files.Necessary` | `necessary_files()` | The files of 12.4 |
+| 12.5 | `Docs.ReleaseNoteMissingSection` | `release_note_sections()` | The six sections that each note has |
+| 12.5 | `Imports.NoGitDependency` | `no_git_dependencies()` | None |
+| 12.5 | `Imports.NoPathDependency` | `no_path_dependencies()` | None |
 | 12.6 | `Imports.DependencyLevels` | `dependency_levels()` | The four levels of 12.6 |
 | 12.6 | `Imports.ForbiddenDevelopmentDependencies` | `forbidden_development_dependencies()` | The second table of 12.6 |
+| 14, 6.1 | `Errors.NoDroppedReason` | `no_dropped_reason()` | A check of a reader, with 2 steps |
+| 14, 6.4 | `Errors.TextAtBoundary` | `error_text_at_boundary()` | A check of a reader, with 3 steps |
+| 14, 4.3 | `Naming.FullWords` | `full_words()` | A check of a reader, with 2 steps |
+| 14, 4.1 | `Naming.CorrectVerb` | `correct_verb()` | A check of a reader, with 2 steps |
+| 14, 4.8 | `Naming.PrefixProposal` | `prefix_proposal()` | A check of a reader, with 2 steps |
+| 14, 3.6 | `Code.NoWarnings` | `no_warnings()` | A check of a reader, with 1 step |
+| 14, 3.8 | `Code.Formatted` | `formatted()` | A check of a reader, with 1 step |
+| 14, 8.2 | `Api.ArgumentOrder` | `argument_order()` | A check of a reader, with 3 steps |
+| 14, 8.3 | `Api.OptionalFactsInPipe` | `optional_facts_in_pipe()` | A check of a reader, with 2 steps |
+| 14, 8.4 | `Api.EachFactOnce` | `each_fact_once()` | A check of a reader, with 2 steps |
+| 14, 8.7 | `Api.MistakeDoesNotCompile` | `mistake_does_not_compile()` | A check of a reader, with 2 steps |
+| 14, 7.5 | `Api.PublicHasUse` | `public_has_use()` | A check of a reader, with 2 steps |
+| 14, 9.2 | `Tests.WrittenOut` | `written_out()` | A check of a reader, with 2 steps |
+| 14, 9.3 | `Tests.NameStatesBehavior` | `name_states_behavior()` | A check of a reader, with 2 steps |
+| 14, 9.4 | `Tests.AssertionIsMatcher` | `assertion_is_matcher()` | A check of a reader, with 2 steps |
+| 14, 9.7 | `Tests.AttackTheCode` | `attack_the_code()` | A check of a reader, with 2 steps |
+| 14, 9.7 | `Tests.FailsOnOldCode` | `fails_on_old_code()` | A check of a reader, with 2 steps |
+| 14, 9.1 | `Tests.FullCoverage` | `full_coverage()` | A check of a reader, with 1 step |
+| 14, 10.3 | `Docs.TestedBlock` | `tested_block()` | A check of a reader, with 2 steps |
+| 14, 12.5 | `Docs.ChangelogEntry` | `changelog_entry()` | A check of a reader, with 2 steps |
+| 14, 10.5 | `Docs.SpeakWellOfOthers` | `speak_well_of_others()` | A check of a reader, with 2 steps |
+| 14, 12.3 | `Git.CorrectLabels` | `correct_labels()` | A check of a reader, with 2 steps |
 
 ## Read a report
 
@@ -182,6 +225,7 @@ Lint.NoNestedCase, 1 error
   Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
 src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
 
+Baseline: 2 problems in 1 file
 3 problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have.
 ```
 
@@ -192,11 +236,12 @@ src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it int
 
 One change repairs the first two problems: move the inner `case` into a function of its own. An error makes the run exit with code 1, so CI fails. To see the why and the link of a rule again, run `gleam run -m our_standards -- explain Lint.NoNestedCase`.
 
-When the rules find nothing, the run prints one line and exits with code 0.
+When the rules find nothing outside the baseline, the run exits with code 0. The first line counts the problems that the baseline holds: here the two Git lines of `gleam.toml`.
 
 ### A clean run <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
+Baseline: 2 problems in 1 file
 No problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline is up to date.
 ```
 
@@ -255,6 +300,7 @@ src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it int
 
 Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
 Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
+Baseline: 2 problems in 1 file
 2 problems. STANDARDS.md was updated. AGENTS.md was updated. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have.
 ```
 
@@ -266,7 +312,7 @@ Each run shows what you changed, on the `Changed:` line, and the rules that are 
 
 ## Check the rest with the checklist
 
-The 44 rules that the tool proves cover only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). A person, or a coding agent, goes through it for each change.
+The 63 rules that the tool proves cover only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). The package puts each item of it that no rule proves in full on the checklist of the pull request, as a check of a reader with its steps. Five items are not there, because rules prove them in full: no nested `case` and no closure, unqualified imports, no hidden type in the docs, the doc comments with their examples, and the shape of the README. A person, or a coding agent, goes through the checks for each change.
 
 The rules also prove only a part of some rules:
 
