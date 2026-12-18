@@ -1398,7 +1398,8 @@ pub fn function_example() -> Rule {
 ///
 /// Returns `Git.CommitTitle` with the types `feat`, `fix`, `docs`,
 /// `refactor`, `test`, `perf`, `build`, `ci` and `chore`, and a scope that
-/// each title needs. The guidance says what a scope is.
+/// each title needs. The guidance says that the title names the main
+/// subject of the commit, and what a scope is.
 ///
 /// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/commit_title.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
@@ -1419,8 +1420,11 @@ pub fn function_example() -> Rule {
 /// ```
 pub fn commit_title() -> Rule {
   git.commit_title(create_title_form(types: commit_types, scope: NeedsScope))
+  |> set_why(
+    "In a long list of titles, a reader can tell this commit from each other one and can find it again.",
+  )
   |> set_guidance(
-    "The scope is the issue number, such as DRM-123, or the part of the project when there is no issue. Add ! before the colon for a breaking change.",
+    "The title names the main subject of the commit. The scope is the issue number, such as DRM-123, or the part of the project when there is no issue. Add ! before the colon for a breaking change.",
   )
   |> set_link(text_url <> "#121-a-commit-message-says-why")
 }

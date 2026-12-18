@@ -1895,6 +1895,8 @@ fix(DRM-123): keep the folder's excludes when a rule sets only severity
 - ❌ "If you read the docs, you already know this."
 - ✅ "This took two days to find and one character to fix. If you are here at 2 a.m., we were too."
 
+**The title names the main subject of the commit.** In a long list of titles, a reader can tell this commit from each other one and can find it again. The title follows Conventional Commits: `type(scope): subject`.
+
 The types are `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `ci` and `chore`. Add `!` for a breaking change. The scope is the issue number, or the part of the project when there is no issue.
 
 ### 12.2 What CI checks
