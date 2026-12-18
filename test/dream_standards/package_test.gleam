@@ -55,6 +55,7 @@ pub fn tests() {
           "Lint.NoTodo",
           "Lint.NoEcho",
           "Naming.NoGetFromStorage",
+          "Functions.BoolPrefix",
           "Naming.NoModulePrefix",
           "Naming.NoPropertyWithoutGet",
           "Naming.BannedWords",
@@ -71,6 +72,7 @@ pub fn tests() {
           "Api.SharedError",
           "Lint.NoInspectedError",
           "Api.NoHiddenType",
+          "Functions.ClientPlace",
           "Functions.NoFixedOption",
           "Functions.NoFixedText",
           "Imports.Forbidden",
@@ -102,6 +104,8 @@ pub fn tests() {
           "Git.BranchName",
           "Git.PullRequestLabel",
           "Files.Necessary",
+          "Git.ForbiddenFiles",
+          "Git.ForbiddenFilesIgnored",
           "Docs.ReleaseNoteMissingSection",
           "Imports.NoGitDependency",
           "Imports.NoPathDependency",
@@ -130,7 +134,7 @@ pub fn tests() {
           "Docs.SpeakWellOfOthers",
           "Git.CorrectLabels",
         ])
-        |> or_fail_with("Expected the 89 rules of the package")
+        |> or_fail_with("Expected the 93 rules of the package")
       },
     ),
     it("makes each rule an error", fn() {
@@ -143,7 +147,7 @@ pub fn tests() {
       // Assert
       severities
       |> should
-      |> be_equal(repeat(severity.Error, 89))
+      |> be_equal(repeat(severity.Error, 93))
       |> or_fail_with("Expected each rule to be an error")
     }),
     it("links each rule to the text at the version of the package", fn() {
@@ -175,6 +179,7 @@ pub fn tests() {
         Some(page <> "#37-no-panic-let-assert-assert-todo-or-echo-in-src"),
         Some(page <> "#37-no-panic-let-assert-assert-todo-or-echo-in-src"),
         Some(page <> "#41-functions-are-verb_noun"),
+        Some(page <> "#41-functions-are-verb_noun"),
         Some(page <> "#42-do-not-repeat-the-module-name"),
         Some(page <> "#42-do-not-repeat-the-module-name"),
         Some(page <> "#43-full-words"),
@@ -191,6 +196,7 @@ pub fn tests() {
         Some(page <> "#63-packages-share-one-error-type"),
         Some(page <> "#64-an-error-becomes-text-only-at-a-system-boundary"),
         Some(page <> "#74-a-public-signature-names-only-public-types"),
+        Some(page <> "#82-then-what-does-the-work-then-labels"),
         Some(page <> "#83-build-with-a-pipe-end-with-one-call"),
         Some(page <> "#88-pass-values-not-names-in-text"),
         Some(page <> "#91-test-as-a-user"),
@@ -221,6 +227,8 @@ pub fn tests() {
         Some(page <> "#121-a-commit-message-says-why"),
         Some(page <> "#123-branches-and-pull-requests"),
         Some(page <> "#123-branches-and-pull-requests"),
+        Some(page <> "#124-the-files-that-every-package-has"),
+        Some(page <> "#124-the-files-that-every-package-has"),
         Some(page <> "#124-the-files-that-every-package-has"),
         Some(page <> "#125-releases"),
         Some(page <> "#125-releases"),
@@ -570,6 +578,7 @@ pub fn tests() {
         2,
         2,
         1,
+        1,
         2,
         1,
         1,
@@ -588,6 +597,7 @@ pub fn tests() {
         2,
         2,
         2,
+        2,
         1,
         1,
         1,
@@ -616,6 +626,8 @@ pub fn tests() {
         2,
         1,
         1,
+        2,
+        2,
         2,
         2,
         2,

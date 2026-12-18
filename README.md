@@ -43,14 +43,14 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | 🧰 **The tools in a project of their own** | `Imports.ForbiddenDevelopmentDependencies` reports the five packages of rule 12.6 that use the tools that must check them from outside. |
 | 💥 **No crash in `src`** | `Lint.NoPanic`, `Lint.NoLetAssert`, `Lint.NoAssert`, `Lint.NoTodo` and `Lint.NoEcho`, one rule each, for rule 3.7. |
 | 🧩 **One job for each function** | `Functions.FewPaths` reports a function that does work and has more than two paths, for rule 3.3. No closure in `src` and no hidden unused parameter, for rules 3.2 and 3.6. |
-| 🧱 **Simple, explicit types and calls** | No global state, no options that go together, no fixed option and no fixed text, for rules 2.2, 2.4, 8.3 and 8.8. `Functions.LookForExisting` puts rule 2.3 on the checklist: a new function does a job that no function does yet. |
-| 🔤 **Names** | `get_` for a property, no short form of the table of 4.3, and no verb that says nothing, for rules 4.2, 4.3 and 4.8. |
+| 🧱 **Simple, explicit types and calls** | No global state, no options that go together, a connection, a client or a server as the last plain argument, no fixed option and no fixed text, for rules 2.2, 2.4, 8.2, 8.3 and 8.8. `Functions.LookForExisting` puts rule 2.3 on the checklist: a new function does a job that no function does yet. |
+| 🔤 **Names** | `is_` and `has_` give a `Bool`, `get_` for a property, no short form of the table of 4.3, and no verb that says nothing, for rules 4.1, 4.2, 4.3 and 4.8. |
 | 📦 **Imports and modules** | No needless module name, no module that is also a folder, hidden modules in folders, and the order of a file, for rules 5.1, 5.3, 5.4 and 5.5. |
 | 🧪 **Tests** | No test of hidden code, no lost assertion, no compared `Bool`, one matcher in each file, and a test file for each module, for rules 9.1, 9.2, 9.4, 9.5 and 9.6. |
 | 📝 **Doc comments** | A doc comment on each module, public function, type, constructor and constant, and an example for each function, for rule 10.1. |
 | 🔣 **Types of the public API** | `Api.NoFunctionResult`, `Api.NoTextError`, `Api.NoNilError`, `Api.SharedError` and `Api.NoHiddenType` read the types of the public API, for rules 3.5, 6.2, 6.3 and 7.4. |
 | 📚 **The shape of the docs** | `Docs.ReadmeMissingSection`, `Docs.ReadmeExtraSection` and `Docs.ReadmeSectionOrder` check the sections of 10.2. `Docs.FenceLanguage`, `Docs.GuideContents` and `Docs.ReleaseNoteMissingSection` check 10.3, 10.4 and 12.5. |
-| 🗂️ **Files, branches and dependencies** | `Files.Necessary` for 12.4, `Git.BranchName` and `Git.PullRequestLabel` for 12.3, `Imports.NoGitDependency` and `Imports.NoPathDependency` for 12.5, `Modules.HiddenOutsideInternal` for 5.4, `Naming.NoGetFromStorage` for 4.1 and `Erlang.NoAnonymousFun` for 11. |
+| 🗂️ **Files, branches and dependencies** | `Files.Necessary`, `Git.ForbiddenFiles` and `Git.ForbiddenFilesIgnored` for 12.4, `Git.BranchName` and `Git.PullRequestLabel` for 12.3, `Imports.NoGitDependency` and `Imports.NoPathDependency` for 12.5, `Modules.HiddenOutsideInternal` for 5.4, `Naming.NoGetFromStorage` for 4.1 and `Erlang.NoAnonymousFun` for 11. |
 | 💡 **A why and a link** | Each rule says why it exists, in the words of the text, and links to its rule in the text. |
 
 ### What a person checks
@@ -75,7 +75,7 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | `Docs.LinkTarget` | Off: no rule of the text asks that a relative link names a file. |
 | `Docs.LinkText` | Off: the text has no list of link texts. |
 | `Files.MaxLines` | Off: 5.3 splits a module by responsibility, never by length. |
-| `Functions.ClientPlace` | Off: it allows the client first or last, and 8.2 asks for the last plain argument. `argument_order()` is the check of a reader. |
+| `Functions.WrittenReturnType` | Off: the text has no sentence that asks for a written return type. `Functions.BoolPrefix` asks it of each `is_` and `has_` function. |
 | `Functions.FewParameters` | Off: 3.4 asks for a second look at three or more parameters, not for a limit. |
 | `Functions.MaxLines` | Off: the text gives no limit for the length of a function. |
 | `Git.BodyLineLength` | Off: 12.1 gives no length for a line of the body. |
@@ -202,7 +202,7 @@ src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it int
 Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
 Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
 Baseline: 2 problems in 1 file
-2 problems. STANDARDS.md was updated. AGENTS.md was updated. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have.
+2 problems. STANDARDS.md was updated. AGENTS.md was updated. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have. Each of them is a warning, which does not fail the run. To accept them, run baseline record with each rule: Functions.FewPaths, Lint.NoNestedCase.
 ```
 
 The nested case and the paths are warnings now, so the command exits with code 0. The `Changed:` and `Off:` lines show how your rules differ from the standards.
@@ -219,7 +219,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "6c9d56c26d2dcf2b7a6ceb69319b94c706196518" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "e8285275d4487f0e11a7d9816bf3c01bc1604107" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 

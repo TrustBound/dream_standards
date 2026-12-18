@@ -1924,6 +1924,9 @@ Never call a change ready while CI is red.
 - `releases/release-<version>.md`
 - `Makefile` with `make check`
 - CI and publish workflows
+- `.gitignore`
+
+**A file that holds a secret is never in Git.** Files with environment settings (`.env` and `.env.*`), private keys and certificates (`*.pem`, `*.key`, `*.p12`) are in `.gitignore`, and no commit has one. An example file with no real value in it, such as `.env.example`, is allowed. So is a key or certificate that only a test uses and that protects nothing: it lives under `test/`.
 
 ### 12.5 Releases
 

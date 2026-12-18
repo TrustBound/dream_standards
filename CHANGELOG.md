@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The text of the Dream Ecosystem Standards, `DREAM_ECOSYSTEM_STANDARDS.md`,
   also as a page of the docs.
-- `create_dream_standards()`: the rule package `dream_standards` with 89
-  rules in the order of the text: 63 that Dream Quality proves and 26 checks
+- `create_dream_standards()`: the rule package `dream_standards` with 93
+  rules in the order of the text: 67 that Dream Quality proves and 26 checks
   that a reader does, each an error, each with a link to its
   rule in the text, and each but `Modules.Order` and
   `Git.BlankLineAfterTitle` with a why from the text.
@@ -29,6 +29,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README lists each other rule of Dream Quality with the reason that
   the package leaves it out, and a test fails when a rule of Dream Quality
   is on neither list.
+- `bool_prefix()`: `Functions.BoolPrefix`, an `is_` or `has_` function
+  gives a `Bool`, for rule 4.1. `client_place()`: `Functions.ClientPlace`, a
+  connection, a client or a server is the last plain argument, for rule 8.2.
+- `forbidden_files()` and `forbidden_files_ignored()`: no file that holds a
+  secret is in Git, and `.gitignore` names those files, for rule 12.4.
+  `Files.Necessary` asks for `.gitignore`.
+- `branch_name()` allows `release/` beside `feature/` and `fix/`, because
+  Dream works on a branch for each release.
 - `look_for_existing()`: `Functions.LookForExisting`, the check of rule 2.3
   that a reader does: a new function does a job that no function does yet.
   Two bodies that are the same can state two facts, so no rule reports

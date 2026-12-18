@@ -11,13 +11,14 @@ import dream_quality.{
   set_guidance, set_include, set_link, set_part_guidance, set_why,
 }
 import dream_quality/rules/api
-import dream_quality/rules/code.{banned_calls}
+import dream_quality/rules/code.{LastOnly, banned_calls, set_client_place}
 import dream_quality/rules/docs
 import dream_quality/rules/erlang
 import dream_quality/rules/errors
 import dream_quality/rules/git.{
-  type Template, NeedsScope, branch_prefixes, create_template, create_title_form,
-  pull_request_labels,
+  type ForbiddenPaths, type Template, NeedsScope, branch_prefixes,
+  create_forbidden_paths, create_template, create_title_form,
+  pull_request_labels, set_allowed_paths,
 }
 import dream_quality/rules/hidden_modules
 import dream_quality/rules/imports
@@ -78,7 +79,7 @@ const release_note_headings = [
 const necessary_paths = [
   "README.md", "LICENSE", "CHANGELOG.md", "CONTRIBUTING.md",
   "CODE_OF_CONDUCT.md", "SECURITY.md", "docs/guides/", "releases/release-*.md",
-  "Makefile", ".github/workflows/",
+  "Makefile", ".github/workflows/", ".gitignore",
 ]
 
 /// The guides of a package.
@@ -97,6 +98,21 @@ const dream_packages = [
   "dream_postgres", "dream_standards", "dream_quality_matchers", "dream",
   "dream_mock_server", "dream_model", "dream_migrate",
 ]
+
+const secret_patterns = [
+  "**/.env",
+  "**/.env.*",
+  "**/*.pem",
+  "**/*.key",
+  "**/*.p12",
+]
+
+const allowed_secret_patterns = [
+  "**/.env.example", "test/**/*.pem", "test/**/*.key", "test/**/*.p12",
+]
+
+const secret_why =
+  "A file that holds a secret is never in Git. An example file with no real value in it, such as `.env.example`, is allowed."
 
 const levels = [
   ["dream_errors"],
@@ -171,6 +187,7 @@ pub fn create_dream_standards() -> RulePackage {
     no_todo(),
     no_echo(),
     no_get_from_storage(),
+    bool_prefix(),
     no_module_prefix(),
     no_property_without_get(),
     no_short_words(),
@@ -187,6 +204,7 @@ pub fn create_dream_standards() -> RulePackage {
     shared_error(),
     no_inspected_error(),
     no_hidden_type(),
+    client_place(),
     no_fixed_option(),
     no_fixed_text(),
     no_hidden_imports_in_tests(),
@@ -218,6 +236,8 @@ pub fn create_dream_standards() -> RulePackage {
     branch_name(),
     pull_request_label(),
     necessary_files(),
+    forbidden_files(),
+    forbidden_files_ignored(),
     release_note_sections(),
     no_git_dependencies(),
     no_path_dependencies(),
@@ -408,6 +428,33 @@ pub fn no_inspected_error() -> Rule {
     "Code can act on a type. It can retry a timeout and not a refused card, and the compiler checks that each case is handled.",
   )
   |> set_link(text_url <> "#64-an-error-becomes-text-only-at-a-system-boundary")
+}
+
+/// Creates the rule of rule 4.1: a function whose name starts with `is_` or `has_` gives a `Bool`.
+///
+/// Returns `Functions.BoolPrefix` with the prefixes `is_` and `has_`, for each function in `src`, `test` and `dev`. The function writes its return type, and the type is `Bool`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/bool_prefix.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{bool_prefix, create_dream_standards}
+///
+/// /// The Dream standards, with `Functions.BoolPrefix` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(bool_prefix() |> set_severity(Off))
+/// }
+/// ```
+pub fn bool_prefix() -> Rule {
+  code.bool_prefix(["is_", "has_"])
+  |> set_why("The verb says what happens.")
+  |> set_link(text_url <> "#41-functions-are-verb_noun")
 }
 
 /// Creates the rule of rule 4.2: a public function in `src` does not start
@@ -1159,6 +1206,36 @@ pub fn order_in_file() -> Rule {
     PrivateFunctions,
   ])
   |> set_link(text_url <> "#55-order-in-a-file")
+}
+
+/// Creates the rule of rule 8.2: a connection, a client or a server is the last plain argument.
+///
+/// Returns `Functions.ClientPlace` with the types `Connection`, `Client` and `Server`, and the place `LastOnly`. `argument_order()` asks a reader for the rest of 8.2: the subject first, and `by:` for a person who acts.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/client_place.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{client_place, create_dream_standards}
+///
+/// /// The Dream standards, with `Functions.ClientPlace` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(client_place() |> set_severity(Off))
+/// }
+/// ```
+pub fn client_place() -> Rule {
+  code.client_place(types: ["Connection", "Client", "Server"])
+  |> set_client_place(LastOnly)
+  |> set_why(
+    "A connection, a client or a server is the last plain argument. Labels come after it.",
+  )
+  |> set_link(text_url <> "#82-then-what-does-the-work-then-labels")
 }
 
 /// Creates the rule of rule 8.3: a private function does not take an `Option`
@@ -2254,9 +2331,9 @@ pub fn no_anonymous_fun() -> Rule {
   |> set_link(text_url <> "#11-processes-and-erlang-code")
 }
 
-/// Creates the rule of rule 12.3: a branch starts with `feature/` or `fix/`.
+/// Creates the rule of rule 12.3: a branch starts with `feature/`, `fix/` or `release/`.
 ///
-/// Returns `Git.BranchName` with the prefixes `feature/` and `fix/`, and `main` as the base branch.
+/// Returns `Git.BranchName` with the prefixes `feature/`, `fix/` and `release/`, and `main` as the base branch. 12.3 names `feature/` and `fix/`. Dream also works on a branch `release/<version>` for each release, so the rule allows it too.
 ///
 /// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/branch_name.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
@@ -2276,7 +2353,7 @@ pub fn no_anonymous_fun() -> Rule {
 /// }
 /// ```
 pub fn branch_name() -> Rule {
-  branch_prefixes(["feature/", "fix/"], base: ["main"])
+  branch_prefixes(["feature/", "fix/", "release/"], base: ["main"])
   |> set_why(
     "`main` is the only long-lived branch. Work on `feature/…` or `fix/…`, and open a pull request.",
   )
@@ -2334,6 +2411,60 @@ pub fn pull_request_label() -> Rule {
 pub fn necessary_files() -> Rule {
   modules.necessary_files(necessary_paths)
   |> set_why("The files that every package has")
+  |> set_link(text_url <> "#124-the-files-that-every-package-has")
+}
+
+/// Creates the rule of rule 12.4: no file that holds a secret is in Git.
+///
+/// Returns `Git.ForbiddenFiles` with the files of environment settings, `.env` and `.env.*`, and the keys and certificates `*.pem`, `*.key` and `*.p12`, in any folder. `.env.example` is allowed, and so is a key or certificate under `test/`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/forbidden_files.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, forbidden_files}
+///
+/// /// The Dream standards, with `Git.ForbiddenFiles` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(forbidden_files() |> set_severity(Off))
+/// }
+/// ```
+pub fn forbidden_files() -> Rule {
+  git.forbidden_files(secret_paths())
+  |> set_why(secret_why)
+  |> set_link(text_url <> "#124-the-files-that-every-package-has")
+}
+
+/// Creates the rule of rule 12.4: `.gitignore` names the files that hold a secret, so that `git add .` never adds one.
+///
+/// Returns `Git.ForbiddenFilesIgnored` with the same files as `forbidden_files()`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/forbidden_files_ignored.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, forbidden_files_ignored}
+///
+/// /// The Dream standards, with `Git.ForbiddenFilesIgnored` off.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(forbidden_files_ignored() |> set_severity(Off))
+/// }
+/// ```
+pub fn forbidden_files_ignored() -> Rule {
+  git.forbidden_files_ignored(secret_paths())
+  |> set_why(secret_why)
   |> set_link(text_url <> "#124-the-files-that-every-package-has")
 }
 
@@ -2735,7 +2866,7 @@ pub fn argument_order() -> Rule {
     check: ByReader(
       steps: [
         "For each public function that the change adds, find its subject, the value that it acts on.",
-        "Check that the subject is first, then a connection, a client or a server as the last plain argument, then the labels.",
+        "Check that the subject is first, and the labels last. `Functions.ClientPlace` checks the place of a connection, a client or a server.",
         "Check that a person who acts is by:.",
       ],
       good: "Each new function has the same order as the other functions of the package.",
@@ -3323,4 +3454,9 @@ pub fn correct_labels() -> Rule {
 /// sections.
 fn create_commit_template() -> Template {
   create_template(headings: commit_headings)
+}
+
+fn secret_paths() -> ForbiddenPaths {
+  create_forbidden_paths(patterns: secret_patterns)
+  |> set_allowed_paths(patterns: allowed_secret_patterns)
 }

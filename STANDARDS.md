@@ -202,6 +202,26 @@ A function has at most `max_paths` paths, unless its whole body is one case with
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#33-one-job-for-each-function>
 
+### Functions.BoolPrefix
+
+A function whose name starts with a listed prefix returns a written Bool.
+
+**Why?** The verb says what happens.
+
+*A problem fails the check · `prefixes` is `is_; has_`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
+
+### Functions.ClientPlace
+
+A client is the first parameter, or the last one without a label.
+
+**Why?** A connection, a client or a server is the last plain argument. Labels come after it.
+
+*A problem fails the check · `types` is `Connection; Client; Server` · `places` is `last`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#82-then-what-does-the-work-then-labels>
+
 ### Functions.NoFixedOption
 
 No Option parameter gets the same kind of value from each call.
@@ -295,7 +315,7 @@ The subject is first, then what does the work, then labels.
 **How to check:**
 
 1. For each public function that the change adds, find its subject, the value that it acts on.
-2. Check that the subject is first, then a connection, a client or a server as the last plain argument, then the labels.
+2. Check that the subject is first, and the labels last. `Functions.ClientPlace` checks the place of a connection, a client or a server.
 3. Check that a person who acts is by:.
 
 **Good:** Each new function has the same order as the other functions of the package.
@@ -1072,7 +1092,7 @@ A branch name starts with a prefix of the list.
 
 **Why?** `main` is the only long-lived branch. Work on `feature/…` or `fix/…`, and open a pull request.
 
-*A problem fails the check · `prefixes` is `feature/; fix/` · `base` is `main`*
+*A problem fails the check · `prefixes` is `feature/; fix/; release/` · `base` is `main`*
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#123-branches-and-pull-requests>
 
@@ -1085,6 +1105,26 @@ A pull request has a label.
 *A problem fails the check*
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#123-branches-and-pull-requests>
+
+### Git.ForbiddenFiles
+
+No secret file is in Git.
+
+**Why?** A file that holds a secret is never in Git. An example file with no real value in it, such as `.env.example`, is allowed.
+
+*A problem fails the check · `patterns` is `**/.env; **/.env.*; **/*.pem; **/*.key; **/*.p12` · `allowed` is `**/.env.example; test/**/*.pem; test/**/*.key; test/**/*.p12` · `path_case` is `any`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#124-the-files-that-every-package-has>
+
+### Git.ForbiddenFilesIgnored
+
+Git ignores secret files.
+
+**Why?** A file that holds a secret is never in Git. An example file with no real value in it, such as `.env.example`, is allowed.
+
+*A problem fails the check · `patterns` is `**/.env; **/.env.*; **/*.pem; **/*.key; **/*.p12` · `allowed` is `**/.env.example; test/**/*.pem; test/**/*.key; test/**/*.p12` · `path_case` is `any`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#124-the-files-that-every-package-has>
 
 ### Git.CorrectLabels
 
@@ -1113,7 +1153,7 @@ The package has each file of the list.
 
 **Why?** The files that every package has
 
-*A problem fails the check · `paths` is `README.md; LICENSE; CHANGELOG.md; CONTRIBUTING.md; CODE_OF_CONDUCT.md; SECURITY.md; docs/guides/; releases/release-*.md; Makefile; .github/workflows/`*
+*A problem fails the check · `paths` is `README.md; LICENSE; CHANGELOG.md; CONTRIBUTING.md; CODE_OF_CONDUCT.md; SECURITY.md; docs/guides/; releases/release-*.md; Makefile; .github/workflows/; .gitignore`*
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#124-the-files-that-every-package-has>
 

@@ -34,18 +34,22 @@
 {"rule":"Exceptions.Repeated","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Exceptions.UnknownRule","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Exceptions.Unused","severity":"error","settings":{},"include":[],"exclude":[]}
-{"rule":"Files.Necessary","severity":"error","settings":{"paths":["README.md","LICENSE","CHANGELOG.md","CONTRIBUTING.md","CODE_OF_CONDUCT.md","SECURITY.md","docs/guides/","releases/release-*.md","Makefile",".github/workflows/"]},"include":[],"exclude":[]}
+{"rule":"Files.Necessary","severity":"error","settings":{"paths":["README.md","LICENSE","CHANGELOG.md","CONTRIBUTING.md","CODE_OF_CONDUCT.md","SECURITY.md","docs/guides/","releases/release-*.md","Makefile",".github/workflows/",".gitignore"]},"include":[],"exclude":[]}
+{"rule":"Functions.BoolPrefix","severity":"error","settings":{"prefixes":["is_","has_"]},"include":[],"exclude":[]}
+{"rule":"Functions.ClientPlace","severity":"error","settings":{"types":["Connection","Client","Server"],"places":["last"]},"include":[],"exclude":[]}
 {"rule":"Functions.FewPaths","severity":"error","settings":{"max_paths":2},"include":[],"exclude":[]}
 {"rule":"Functions.LookForExisting","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Functions.NoFixedOption","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Functions.NoFixedText","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Git.BlankLineAfterTitle","severity":"error","settings":{},"include":[],"exclude":[]}
-{"rule":"Git.BranchName","severity":"error","settings":{"prefixes":["feature/","fix/"],"base":["main"]},"include":[],"exclude":[]}
+{"rule":"Git.BranchName","severity":"error","settings":{"prefixes":["feature/","fix/","release/"],"base":["main"]},"include":[],"exclude":[]}
 {"rule":"Git.CommitSectionOrder","severity":"error","settings":{"headings":["## Why This Change Was Made","## What Was Changed","## Note to Future Engineer"],"free_types":[],"free_type_case":["exact"]},"include":[],"exclude":[]}
 {"rule":"Git.CommitSections","severity":"error","settings":{"headings":["## Why This Change Was Made","## What Was Changed","## Note to Future Engineer"],"free_types":[],"free_type_case":["exact"]},"include":[],"exclude":[]}
 {"rule":"Git.CommitTitle","severity":"error","settings":{"types":["feat","fix","docs","refactor","test","perf","build","ci","chore"],"type_case":["exact"],"scope":["needed"],"scopes":[],"scope_patterns":[],"breaking_mark":["allowed"],"first_letter":["any"]},"include":[],"exclude":[]}
 {"rule":"Git.CorrectLabels","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Git.EmptyCommitSection","severity":"error","settings":{"headings":["## Why This Change Was Made","## What Was Changed","## Note to Future Engineer"],"free_types":[],"free_type_case":["exact"]},"include":[],"exclude":[]}
+{"rule":"Git.ForbiddenFiles","severity":"error","settings":{"patterns":["**/.env","**/.env.*","**/*.pem","**/*.key","**/*.p12"],"allowed":["**/.env.example","test/**/*.pem","test/**/*.key","test/**/*.p12"],"path_case":["any"]},"include":[],"exclude":[]}
+{"rule":"Git.ForbiddenFilesIgnored","severity":"error","settings":{"patterns":["**/.env","**/.env.*","**/*.pem","**/*.key","**/*.p12"],"allowed":["**/.env.example","test/**/*.pem","test/**/*.key","test/**/*.p12"],"path_case":["any"]},"include":[],"exclude":[]}
 {"rule":"Git.HumorInNote","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Git.PullRequestLabel","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Git.ReasonInWhy","severity":"error","settings":{},"include":[],"exclude":[]}

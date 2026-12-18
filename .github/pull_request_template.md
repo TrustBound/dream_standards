@@ -133,7 +133,7 @@ The ticks are true for everything in this pull request until it is merged. If a 
   <details><summary>How to check</summary>
 
   1. For each public function that the change adds, find its subject, the value that it acts on.
-  2. Check that the subject is first, then a connection, a client or a server as the last plain argument, then the labels.
+  2. Check that the subject is first, and the labels last. `Functions.ClientPlace` checks the place of a connection, a client or a server.
   3. Check that a person who acts is by:.
 
   **Good:** Each new function has the same order as the other functions of the package.

@@ -137,6 +137,15 @@ The guide Greet.
 
 Open an issue.
 MD
+cat > "$project/.gitignore" <<'IGNORE'
+/build/
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.p12
+IGNORE
 for file in LICENSE CHANGELOG.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md Makefile .github/workflows/ci.yml; do
   printf 'The %s of the package.\n' "$file" > "$project/$file"
 done

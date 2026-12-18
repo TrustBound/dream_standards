@@ -8,7 +8,7 @@
 
 packages = [
   { name = "dream_errors", version = "2.0.0", build_tools = ["gleam"], requirements = ["gleam_stdlib"], source = "git", repo = "https://github.com/TrustBound/dream_errors.git", commit = "266ccad6bd91d1bf12e14d8d2bf86d569c70db75" },
-  { name = "dream_quality", version = "0.1.0", build_tools = ["gleam"], requirements = ["dream_errors", "glance", "gleam_json", "gleam_stdlib", "glexer", "simplifile", "tom"], source = "git", repo = "https://github.com/TrustBound/dream_quality.git", commit = "6c9d56c26d2dcf2b7a6ceb69319b94c706196518" },
+  { name = "dream_quality", version = "0.1.0", build_tools = ["gleam"], requirements = ["dream_errors", "glance", "gleam_json", "gleam_stdlib", "glexer", "simplifile", "tom"], source = "git", repo = "https://github.com/TrustBound/dream_quality.git", commit = "e8285275d4487f0e11a7d9816bf3c01bc1604107" },
   { name = "dream_snippets", version = "1.0.0", build_tools = ["gleam"], requirements = ["gleam_stdlib", "simplifile", "tom"], otp_app = "dream_snippets", source = "hex", outer_checksum = "77912484128E2B5791115E920FA651B78D0D7139A0BD9C222EECD1CC8372EDFC" },
   { name = "dream_test", version = "3.0.0", build_tools = ["gleam"], requirements = ["gleam_erlang", "gleam_json", "gleam_otp", "gleam_regexp", "gleam_stdlib"], otp_app = "dream_test", source = "hex", outer_checksum = "879355A0F8180EE7160F672C1F9E6672ED38E5001D6C0125BEA8E4B95C3AFF4B" },
   { name = "filepath", version = "1.1.2", build_tools = ["gleam"], requirements = ["gleam_stdlib"], otp_app = "filepath", source = "hex", outer_checksum = "B06A9AF0BF10E51401D64B98E4B627F1D2E48C154967DA7AF4D0914780A6D40A" },
@@ -26,7 +26,7 @@ packages = [
 ]
 
 [requirements]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "6c9d56c26d2dcf2b7a6ceb69319b94c706196518" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "e8285275d4487f0e11a7d9816bf3c01bc1604107" }
 dream_snippets = { version = ">= 1.0.0 and < 2.0.0" }
 dream_test = { version = ">= 3.0.0 and < 4.0.0" }
 gleam_stdlib = { version = ">= 1.0.0 and < 2.0.0" }

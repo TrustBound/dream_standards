@@ -22,6 +22,7 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
 - `Lint.NoTodo`: The code has no todo. Only in `src/**`.
 - `Lint.NoEcho`: The code has no echo. Only in `src/**`.
 - `Naming.NoGetFromStorage`: A get_ function reads no storage. `storage` is `simplifile`.
+- `Functions.BoolPrefix`: A function whose name starts with a listed prefix returns a written Bool. `prefixes` is `is_; has_`.
 - `Naming.NoModulePrefix`: A public function name does not start with the module name.
 - `Naming.NoPropertyWithoutGet`: A function that reads a field starts with get_.
 - `Naming.BannedWords`: No name has a banned word. `words` is `ctx; req; res; cfg; msg; val; db; conn; args; err; idx; acc`.
@@ -58,6 +59,7 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
     - `dream_migrate`
 - `Lint.NoInspectedError`: No error of a known type that a call to a public function of the package gives becomes text through string.inspect.
 - `Api.NoHiddenType`: A public signature names only types that a user can import.
+- `Functions.ClientPlace`: A client is the first parameter, or the last one without a label. `types` is `Connection; Client; Server`. `places` is `last`.
 - `Functions.NoFixedOption`: No Option parameter gets the same kind of value from each call.
 - `Functions.NoFixedText`: No parameter that only picks a branch of a case gets a fixed text from each call.
 - `Imports.Forbidden`: The files import no forbidden module. `modules` is `*/internal; */internal/**`. Only in `test/**`.
@@ -88,7 +90,7 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
 - `Git.EmptyCommitSection`: Each section of a commit holds text. `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer`. `free_types` is empty. `free_type_case` is `exact`.
 - `Git.TextBeforeSections`: The body of a commit starts with a heading of the template. `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer`. `free_types` is empty. `free_type_case` is `exact`.
 - `Git.BlankLineAfterTitle`: An empty line stands between the title and the body.
-- `Git.BranchName`: A branch name starts with a prefix of the list. `prefixes` is `feature/; fix/`. `base` is `main`.
+- `Git.BranchName`: A branch name starts with a prefix of the list. `prefixes` is `feature/; fix/; release/`. `base` is `main`.
 - `Git.PullRequestLabel`: A pull request has a label.
 - `Files.Necessary`: The package has each file of the list.
   - `paths`:
@@ -102,6 +104,9 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
     - `releases/release-*.md`
     - `Makefile`
     - `.github/workflows/`
+    - `.gitignore`
+- `Git.ForbiddenFiles`: No secret file is in Git. `patterns` is `**/.env; **/.env.*; **/*.pem; **/*.key; **/*.p12`. `allowed` is `**/.env.example; test/**/*.pem; test/**/*.key; test/**/*.p12`. `path_case` is `any`.
+- `Git.ForbiddenFilesIgnored`: Git ignores secret files. `patterns` is `**/.env; **/.env.*; **/*.pem; **/*.key; **/*.p12`. `allowed` is `**/.env.example; test/**/*.pem; test/**/*.key; test/**/*.p12`. `path_case` is `any`.
 - `Docs.ReleaseNoteMissingSection`: Each release note has each section of the list. `sections` is `Key Highlights; What's New; Testing; Upgrading; Documentation; Community`.
 - `Imports.NoGitDependency`: A package on Hex has no dependency with a Git address.
 - `Imports.NoPathDependency`: A package on Hex has no dependency with a path.
@@ -179,7 +184,7 @@ No tool checks these rules. Do each check before you commit.
   - If not: Run gleam format.
 - `Api.ArgumentOrder`: The subject is first, then what does the work, then labels.
   1. For each public function that the change adds, find its subject, the value that it acts on.
-  2. Check that the subject is first, then a connection, a client or a server as the last plain argument, then the labels.
+  2. Check that the subject is first, and the labels last. `Functions.ClientPlace` checks the place of a connection, a client or a server.
   3. Check that a person who acts is by:.
   - Good: Each new function has the same order as the other functions of the package.
   - If not: Put the parameters in the order of 8.1 and 8.2.
