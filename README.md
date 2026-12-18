@@ -196,6 +196,7 @@ The first command writes `dev/our_standards.gleam` with every rule of the packag
 - [Check a package](docs/guides/checking-a-package.md): add the rules to a package, run them, read a report, and change a rule.
 - [A project of its own](docs/guides/own-project.md): check Dream Errors, Dream Test, Dream Snippets, Dream Quality and Dream Quality Matchers from a small project next to their code, as rule 12.6 asks.
 - [The Dream Ecosystem Standards](DREAM_ECOSYSTEM_STANDARDS.md): the full text, with the checklist in section 14.
+- [STANDARDS.md](STANDARDS.md): the page that Dream Quality writes from the rules of the package.
 
 ## Requirements
 

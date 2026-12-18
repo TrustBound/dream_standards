@@ -19,7 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The rules that read types: `no_dropped_error()`, `Lint.NoDroppedError`
   for rule 6.1, and `no_inspected_error()`, `Lint.NoInspectedError` for
   rule 6.4.
-- The package's own standards keep its section for agents in `AGENTS.md`.
+- The package's own standards keep the page of its rules in `STANDARDS.md`,
+  and its section for agents in `AGENTS.md`.
 - The rules of commit messages, for rule 12.1: `commit_title()`,
   `Git.CommitTitle` with the nine types and a scope in each title, and
   the guidance that the title names the main subject of the commit;
