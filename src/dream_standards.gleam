@@ -148,7 +148,7 @@ const own_projects = [
 /// Creates the rule package with all rules of the Dream Ecosystem Standards
 /// that Dream Quality can prove today. Each rule is an error.
 ///
-/// Returns the package `dream_standards` with 97 rules, in the order of the
+/// Returns the package `dream_standards` with 99 rules, in the order of the
 /// text: from `Lint.BannedCalls` for rule 2.2 to
 /// `Imports.ForbiddenDevelopmentDependencies` for rule 12.6. The guide
 /// "Check a package" lists each one.
@@ -257,6 +257,8 @@ pub fn create_dream_standards() -> RulePackage {
     error_text_at_boundary(),
     full_words(),
     correct_verb(),
+    plural_find_noun(),
+    value_name_only_makes(),
     prefix_proposal(),
     no_warnings(),
     formatted(),
@@ -2877,12 +2879,99 @@ pub fn correct_verb() -> Rule {
       steps: [
         "For each function that the change adds, say in one sentence what it does.",
         "Find its first word in the table of 4.1, and compare the job of that verb with your sentence.",
+        "For each function whose name starts with no verb of the table, check the four conditions of \"A function named as the value that it gives\" in 4.1.",
       ],
-      good: "The job of each first word is what the function does.",
+      good: "The job of each first word is what the function does, and each function with no verb meets the four conditions.",
       fix: "Rename the function to the verb whose job it does, everywhere in one change.",
     ),
   )
   |> set_why("The verb says what happens. The noun says what it happens to.")
+  |> set_link(text_url <> "#41-functions-are-verb_noun")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 4.1: the noun of a `find_` function is plural when it gives more than one
+/// item.
+///
+/// Returns `Naming.PluralFindNoun`, an item of the checklist with its steps.
+/// The verb `find_` does not say how many items the function gives, and no
+/// test of English plurals is certain ("sheep", "code"), so a person checks
+/// it.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/plural_find_noun.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, plural_find_noun}
+///
+/// /// The Dream standards, with `Naming.PluralFindNoun` off.
+/// pub fn create_shop_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(plural_find_noun() |> set_severity(Off))
+/// }
+/// ```
+pub fn plural_find_noun() -> Rule {
+  create_rule(
+    name: "Naming.PluralFindNoun",
+    description: "The noun of a `find_` function is plural when the function gives more than one item.",
+    check: ByReader(
+      steps: [
+        "For each `find_` function that the change adds, read its return type, and say if it gives more than one item.",
+        "For each one that gives more than one item, read the last word of its name, and say if that word has a plural.",
+      ],
+      good: "Each `find_` function that gives more than one item ends with a plural noun, where the word has a plural: `find_long_files` gives a list, `find_long_file` gives one file.",
+      fix: "Rename the function to the plural noun, everywhere in one change.",
+    ),
+  )
+  |> set_why("The verb says what happens. The noun says what it happens to.")
+  |> set_link(text_url <> "#41-functions-are-verb_noun")
+}
+
+/// Creates the check of the review checklist that a reader does, for rule
+/// 4.1: a function named as the value that it gives only makes the value.
+///
+/// Returns `Naming.ValueNameOnlyMakes`, an item of the checklist with its
+/// steps. This is condition 3 of the four. A tool cannot prove that a body
+/// reads no storage and changes nothing, so a person checks it.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/value_name_only_makes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, value_name_only_makes}
+///
+/// /// The Dream standards, with `Naming.ValueNameOnlyMakes` off.
+/// pub fn create_shop_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(value_name_only_makes() |> set_severity(Off))
+/// }
+/// ```
+pub fn value_name_only_makes() -> Rule {
+  create_rule(
+    name: "Naming.ValueNameOnlyMakes",
+    description: "A function named as the value that it gives only makes the value.",
+    check: ByReader(
+      steps: [
+        "List each function that the change adds whose name starts with no verb of the table of 4.1.",
+        "Read the body of each one, and list each thing that it does besides make the value: a read of storage, a process that it starts, a change to a state.",
+      ],
+      good: "Each function named as its value only makes the value. Its parameters set the value up. It reads nothing from storage, starts nothing and changes nothing.",
+      fix: "Give the function the verb of the table of 4.1 whose job it does, everywhere in one change.",
+    ),
+  )
+  |> set_why(
+    "Such a function is a named value. A function that does work, can fail, or gives a different kind of thing keeps its verb.",
+  )
   |> set_link(text_url <> "#41-functions-are-verb_noun")
 }
 

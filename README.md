@@ -60,7 +60,7 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | Feature | What you get |
 | --- | --- |
 | 📖 **The full text** | Each rule with why it exists, a counterexample and a correct example, also as a page of the docs. |
-| ✅ **A checklist** | 27 checks of a reader: the items of section 14 that no rule proves in full, and the parts of 2.3, 3.2, 12.1 and 12.3 that no rule proves. Each has its steps, what is good and the fix. Each run keeps a box for each one in `.github/pull_request_template.md`, and `Checklist.OpenBox` asks for a tick. |
+| ✅ **A checklist** | 29 checks of a reader: the items of section 14 that no rule proves in full, and the parts of 2.3, 3.2, 4.1, 12.1 and 12.3 that no rule proves. Each has its steps, what is good and the fix. Each run keeps a box for each one in `.github/pull_request_template.md`, and `Checklist.OpenBox` asks for a tick. |
 | 🧪 **Rules that agree with the text** | The tests run each rule on each correct example of the text, and the rule finds nothing. The rules of `todo`, doc comments and test files are not run there, because the examples leave those out on purpose. The tests also run a rule on each counterexample that it claims, and the rule finds it. |
 
 ### The other rules of Dream Quality
@@ -224,7 +224,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "9cb49721b2eb8e5157b6fca9e28571c650e0bfcd" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "526a59bdfbf37d96b7e7e36521d3298381441fca" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 

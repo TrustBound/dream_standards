@@ -32,7 +32,7 @@ pub fn tests() {
   describe("the rules on the examples of the standards", [
     it("reads each Gleam block of the text", fn() {
       // Arrange
-      let text_blocks = 75
+      let text_blocks = 77
 
       // Act
       let block_count = length(get_blocks())
@@ -41,11 +41,11 @@ pub fn tests() {
       block_count
       |> should
       |> be_equal(text_blocks)
-      |> or_fail_with("Expected the 75 Gleam blocks of the text")
+      |> or_fail_with("Expected the 77 Gleam blocks of the text")
     }),
     it("reads the counterexamples of the text as counterexamples", fn() {
       // Arrange
-      let text_counterexamples = 33
+      let text_counterexamples = 34
 
       // Act
       let counterexample_count = count(get_blocks(), is_counterexample)
@@ -54,7 +54,7 @@ pub fn tests() {
       counterexample_count
       |> should
       |> be_equal(text_counterexamples)
-      |> or_fail_with("Expected the 33 blocks after a line with ❌")
+      |> or_fail_with("Expected the 34 blocks after a line with ❌")
     }),
     it("finds no nested case in a correct example", fn() {
       // Arrange
