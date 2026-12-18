@@ -8,8 +8,9 @@ import dream_quality.{
 import dream_quality/severity
 import dream_standards.{
   commit_sections, create_dream_standards, dependency_levels,
-  forbidden_development_dependencies, humor_in_note, no_error_discard,
-  no_module_prefix, no_nested_case, reason_in_why, title_names_subject,
+  forbidden_development_dependencies, humor_in_note, look_for_existing,
+  no_error_discard, no_module_prefix, no_nested_case, reason_in_why,
+  title_names_subject,
 }
 import dream_test/matchers.{be_equal, contain, or_fail_with, should}
 import dream_test/unit.{describe, it}
@@ -35,8 +36,9 @@ pub fn tests() {
         names
         |> should
         |> be_equal([
-          "Lint.BannedCalls", "Types.NoPairedOptions", "Lint.NoNestedCase",
-          "Lint.NoAnonymousLogic", "Lint.NoKeptCapture", "Functions.FewPaths",
+          "Lint.BannedCalls", "Functions.LookForExisting",
+          "Types.NoPairedOptions", "Lint.NoNestedCase", "Lint.NoAnonymousLogic",
+          "Lint.NoKeptCapture", "Functions.FewPaths",
           "Lint.NoHiddenUnusedParameter", "Lint.NoPanic", "Lint.NoLetAssert",
           "Lint.NoAssert", "Lint.NoTodo", "Lint.NoEcho", "Naming.NoModulePrefix",
           "Naming.NoPropertyWithoutGet", "Naming.BannedWords",
@@ -54,7 +56,7 @@ pub fn tests() {
           "Git.TitleNamesSubject", "Git.HumorInNote", "Imports.DependencyLevels",
           "Imports.ForbiddenDevelopmentDependencies",
         ])
-        |> or_fail_with("Expected the 47 rules of the package")
+        |> or_fail_with("Expected the 48 rules of the package")
       },
     ),
     it("makes each rule an error", fn() {
@@ -67,7 +69,7 @@ pub fn tests() {
       // Assert
       severities
       |> should
-      |> be_equal(repeat(severity.Error, 47))
+      |> be_equal(repeat(severity.Error, 48))
       |> or_fail_with("Expected each rule to be an error")
     }),
     it("links each rule to the text at the version of the package", fn() {
@@ -85,6 +87,7 @@ pub fn tests() {
       |> should
       |> be_equal([
         Some(page <> "#22-explicit-is-better-than-implicit"),
+        Some(page <> "#23-simple-is-better-than-clever"),
         Some(page <> "#24-make-the-wrong-state-impossible"),
         Some(page <> "#31-never-nest-case"),
         Some(page <> "#32-no-closures-or-anonymous-functions-in-src"),
@@ -300,9 +303,14 @@ pub fn tests() {
       ])
       |> or_fail_with("Expected a guidance for each of the three headings")
     }),
-    it("leaves the parts of 12.1 that no tool proves to a reader", fn() {
+    it("leaves the parts of 2.3 and 12.1 that no tool proves to a reader", fn() {
       // Arrange
-      let rules = [reason_in_why(), title_names_subject(), humor_in_note()]
+      let rules = [
+        look_for_existing(),
+        reason_in_why(),
+        title_names_subject(),
+        humor_in_note(),
+      ]
 
       // Act
       let checks = map(rules, is_reader_check)
@@ -310,12 +318,17 @@ pub fn tests() {
       // Assert
       checks
       |> should
-      |> be_equal([True, True, True])
-      |> or_fail_with("Expected three checks of a reader")
+      |> be_equal([True, True, True, True])
+      |> or_fail_with("Expected four checks of a reader")
     }),
     it("gives each check of a reader the steps to do it", fn() {
       // Arrange
-      let rules = [reason_in_why(), title_names_subject(), humor_in_note()]
+      let rules = [
+        look_for_existing(),
+        reason_in_why(),
+        title_names_subject(),
+        humor_in_note(),
+      ]
 
       // Act
       let counts = map(map(rules, get_reader_steps), length)
@@ -323,7 +336,7 @@ pub fn tests() {
       // Assert
       counts
       |> should
-      |> be_equal([2, 3, 3])
+      |> be_equal([3, 2, 3, 3])
       |> or_fail_with("Expected the steps of each check")
     }),
     it("makes no rule that a tool proves a check of a reader", fn() {
@@ -337,11 +350,12 @@ pub fn tests() {
       names
       |> should
       |> be_equal([
+        "Functions.LookForExisting",
         "Git.ReasonInWhy",
         "Git.TitleNamesSubject",
         "Git.HumorInNote",
       ])
-      |> or_fail_with("Expected only the three checks of 12.1 for a reader")
+      |> or_fail_with("Expected only the checks of 2.3 and 12.1 for a reader")
     }),
     it("keeps each why to two sentences at most", fn() {
       // Arrange
@@ -354,6 +368,7 @@ pub fn tests() {
       counts
       |> should
       |> be_equal([
+        2,
         2,
         2,
         2,

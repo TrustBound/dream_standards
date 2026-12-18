@@ -70,6 +70,12 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
     - `dream_quality_matchers: dream_standards`
 
 No tool checks these rules. Do each check before you commit.
+- `Functions.LookForExisting`: A new function does a job that no function of the package does yet.
+  1. For each function that the change adds, say in one sentence what it does.
+  2. Search the package for a function that already does that job, also under another name.
+  3. Where two functions have the same body, ask whether they state one fact or two, such as two defaults that are both 10.
+  - Good: Each new function does a job that no other function does, and two bodies that are the same state two different facts.
+  - If not: Call the function that exists, and delete the new one.
 - `Git.ReasonInWhy`: The section Why This Change Was Made gives the reason, not the diff again.
   1. Read the section ## Why This Change Was Made of each commit.
   2. For each line, ask whether it says why the change was needed, or only says again what the diff shows.

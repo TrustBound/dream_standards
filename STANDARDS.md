@@ -170,19 +170,27 @@ No error of a known type that a call to a public function of the package gives b
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#64-an-error-becomes-text-only-at-a-system-boundary>
 
-## Types
-
-### Types.NoPairedOptions
-
-No two Option fields of a private or opaque type are both set or both empty at each place that builds it.
-
-**Why?** Choose types that cannot hold a wrong value. That is better than a check that finds the wrong value later.
-
-*A problem fails the check*
-
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#24-make-the-wrong-state-impossible>
-
 ## Functions
+
+### Functions.LookForExisting
+
+A new function does a job that no function of the package does yet.
+
+**Why?** Write the plainest code that does the job. Before you add a function or a concept, look for an existing one that does the job.
+
+**How to check:**
+
+1. For each function that the change adds, say in one sentence what it does.
+2. Search the package for a function that already does that job, also under another name.
+3. Where two functions have the same body, ask whether they state one fact or two, such as two defaults that are both 10.
+
+**Good:** Each new function does a job that no other function does, and two bodies that are the same state two different facts.
+
+**If not:** Call the function that exists, and delete the new one.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#23-simple-is-better-than-clever>
 
 ### Functions.FewPaths
 
@@ -213,6 +221,18 @@ No parameter that only picks a branch of a case gets a fixed text from each call
 *A problem fails the check*
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#88-pass-values-not-names-in-text>
+
+## Types
+
+### Types.NoPairedOptions
+
+No two Option fields of a private or opaque type are both set or both empty at each place that builds it.
+
+**Why?** Choose types that cannot hold a wrong value. That is better than a check that finds the wrong value later.
+
+*A problem fails the check*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#24-make-the-wrong-state-impossible>
 
 ## Naming
 
@@ -567,7 +587,7 @@ The pull request has a box for each item of the checklist.
 
 **Why?** The steps of the checklist reach the author only in the text of the pull request.
 
-*A problem fails the check · `items` is `The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.`*
+*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.`*
 
 ### Checklist.OpenBox
 
@@ -575,6 +595,6 @@ Each box of the checklist in the pull request has a tick.
 
 **Why?** A tick says that the author did the check. An open box is a check that nobody did.
 
-*A problem fails the check · `items` is `The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.`*
+*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.`*
 
 <!-- dream_quality:end -->

@@ -43,7 +43,7 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | 🧰 **The tools in a project of their own** | `Imports.ForbiddenDevelopmentDependencies` reports the five packages of rule 12.6 that use the tools that must check them from outside. |
 | 💥 **No crash in `src`** | `Lint.NoPanic`, `Lint.NoLetAssert`, `Lint.NoAssert`, `Lint.NoTodo` and `Lint.NoEcho`, one rule each, for rule 3.7. |
 | 🧩 **One job for each function** | `Functions.FewPaths` reports a function that does work and has more than two paths, for rule 3.3. No closure in `src` and no hidden unused parameter, for rules 3.2 and 3.6. |
-| 🧱 **Simple, explicit types and calls** | No global state, no options that go together, no fixed option and no fixed text, for rules 2.2, 2.4, 8.3 and 8.8. |
+| 🧱 **Simple, explicit types and calls** | No global state, no options that go together, no fixed option and no fixed text, for rules 2.2, 2.4, 8.3 and 8.8. `Functions.LookForExisting` puts rule 2.3 on the checklist: a new function does a job that no function does yet. |
 | 🔤 **Names** | `get_` for a property, no short form of the table of 4.3, and no verb that says nothing, for rules 4.2, 4.3 and 4.8. |
 | 📦 **Imports and modules** | No needless module name, no module that is also a folder, hidden modules in folders, and the order of a file, for rules 5.1, 5.3, 5.4 and 5.5. |
 | 🧪 **Tests** | No test of hidden code, no lost assertion, no compared `Bool`, one matcher in each file, and a test file for each module, for rules 9.1, 9.2, 9.4, 9.5 and 9.6. |

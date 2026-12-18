@@ -60,7 +60,7 @@ pub fn main() -> Nil {
 }
 ```
 
-`add_package` adds the 47 rules of the package: 44 that the tool proves, and 3 checks that a reader does, with their steps. Because of those 3, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 48 rules of the package: 44 that the tool proves, and 4 checks that a reader does, with their steps. Because of those 4, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
 
 ### The rules of the package
 
@@ -69,6 +69,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | Rule of the text | Rule | Function | Setting |
 | --- | --- | --- | --- |
 | 2.2 | `Lint.BannedCalls` | `no_global_state()` | `calls`: `persistent_term:put`, `erlang:put`, `application:set_env`; only `src` |
+| 2.3 | `Functions.LookForExisting` | `look_for_existing()` | A check of a reader, with 3 steps |
 | 2.4 | `Types.NoPairedOptions` | `no_paired_options()` | None |
 | 3.1 | `Lint.NoNestedCase` | `no_nested_case()` | `max_depth` 1 |
 | 3.2 | `Lint.NoAnonymousLogic` | `no_anonymous_logic()` | Only `src` |
@@ -270,7 +271,7 @@ The 44 rules that the tool proves cover only a part of the standards. The text s
 The rules also prove only a part of some rules:
 
 - **2.2:** the rule knows three calls that keep global state. A person checks other global state and hidden registration.
-- **2.3:** no rule. Two functions with the same body can state two different facts, such as two defaults that are both `10`. A person checks that a new function does not do the job of one that exists.
+- **2.3:** no rule of the tool. Two functions with the same body can state two different facts, such as two defaults that are both `10`, so `Lint.NoCopiedFunction` of Dream Quality is not in the package. `Functions.LookForExisting` puts it on the checklist: a person checks that a new function does not do the job of one that exists.
 - **3.3:** the rule counts the paths of a function. The text gives no limit for the length of a function, so a person checks a function of more than 40 lines.
 - **4.2:** the rules report a public function that starts with the module name, and a public function named `{type}_{field}` that only reads that field. A person checks each other property reader.
 - **4.3:** the rule knows the twelve short forms of the table. A person checks other short forms.

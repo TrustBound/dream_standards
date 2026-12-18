@@ -113,6 +113,7 @@ const own_projects = [
 pub fn create_dream_standards() -> RulePackage {
   create_package(name: "dream_standards", rules: [
     no_global_state(),
+    look_for_existing(),
     no_paired_options(),
     no_nested_case(),
     no_anonymous_logic(),
@@ -509,6 +510,51 @@ pub fn no_global_state() -> Rule {
     "If something happens, a reader can see it in the code. There is no global state, no hidden registration, no configuration that acts by itself.",
   )
   |> set_link(text_url <> "#22-explicit-is-better-than-implicit")
+}
+
+/// Creates the check of rule 2.3 that a reader does: a new function does a
+/// job that no function of the package does yet.
+///
+/// Returns `Functions.LookForExisting`. No tool can prove it: two functions
+/// with the same body can state two different facts, such as two defaults
+/// that are both `10`, so it is an item of the checklist, with its steps.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/look_for_existing.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Off}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, look_for_existing}
+///
+/// /// The Dream standards, for a team that reviews new functions in another
+/// /// way.
+/// pub fn get_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(look_for_existing() |> set_severity(Off))
+/// }
+/// ```
+pub fn look_for_existing() -> Rule {
+  create_rule(
+    name: "Functions.LookForExisting",
+    description: "A new function does a job that no function of the package does yet.",
+    check: ByReader(
+      steps: [
+        "For each function that the change adds, say in one sentence what it does.",
+        "Search the package for a function that already does that job, also under another name.",
+        "Where two functions have the same body, ask whether they state one fact or two, such as two defaults that are both 10.",
+      ],
+      good: "Each new function does a job that no other function does, and two bodies that are the same state two different facts.",
+      fix: "Call the function that exists, and delete the new one.",
+    ),
+  )
+  |> set_why(
+    "Write the plainest code that does the job. Before you add a function or a concept, look for an existing one that does the job.",
+  )
+  |> set_link(text_url <> "#23-simple-is-better-than-clever")
 }
 
 /// Creates the rule of rule 2.4: no two `Option` fields of an opaque or

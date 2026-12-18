@@ -10,10 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The text of the Dream Ecosystem Standards, `DREAM_ECOSYSTEM_STANDARDS.md`,
   also as a page of the docs.
-- `create_dream_standards()`: the rule package `dream_standards` with 47
+- `create_dream_standards()`: the rule package `dream_standards` with 48
   rules in the order of the text, each an error, each with a link to its
   rule in the text, and each but `Modules.Order` and
   `Git.BlankLineAfterTitle` with a why from the text.
+- `look_for_existing()`: `Functions.LookForExisting`, the check of rule 2.3
+  that a reader does: a new function does a job that no function does yet.
+  Two bodies that are the same can state two facts, so no rule reports
+  them.
 - `reason_in_why()`, `title_names_subject()` and `humor_in_note()`: the
   three checks of rule 12.1 that a reader does, `Git.ReasonInWhy`,
   `Git.TitleNamesSubject` and `Git.HumorInNote`, with their steps.
