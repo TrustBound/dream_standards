@@ -1,1 +1,1 @@
-{"in":"file","rule":"Imports.NoGitDependency","code":"dream_quality = { git = \"https://github.com/TrustBound/dream_quality.git\", ref = \"e8285275d4487f0e11a7d9816bf3c01bc1604107\" }"}
+{"in":"file","rule":"Imports.NoGitDependency","code":"dream_quality = { git = \"https://github.com/TrustBound/dream_quality.git\", ref = \"ec24c0c5988f2c5cf7d901cd435a324b2651623b\" }"}

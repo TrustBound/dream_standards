@@ -84,19 +84,16 @@ jobs:
       - name: Run the rules of the package on its own code
         # Git checked out a commit and no branch, so the run gets the name
         # of the branch from --branch. The rules of commits read the commits
-        # from where the branch began on the branch "main" of the standards.
-        # The run takes that branch from the standards, not from the command
-        # line, so the step points a local "main" at the base of the pull
-        # request, such as release/0.1.0. On a push, the base is the pushed
-        # branch: its commits were checked in their pull request. The names
-        # come from the person who opened the pull request, so they go in
-        # variables and never into the script.
+        # from where the branch began on the base branch, which --base gives:
+        # the base of the pull request, such as release/0.1.0. On a push, the
+        # base is the pushed branch, so the run reads no commit: they were
+        # checked in their pull request. The names come from the person who
+        # opened the pull request, so they go in variables and never into
+        # the script.
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
           BASE: ${{ github.base_ref || github.ref_name }}
-        run: |
-          git branch --force main "origin/$BASE"
-          gleam run -m our_standards -- --branch="$BRANCH"
+        run: gleam run -m our_standards -- --branch="$BRANCH" --base="$BASE"
 
       - name: Start a package and compare the output with the docs
         # A new package runs init --package=dream_standards and then its
