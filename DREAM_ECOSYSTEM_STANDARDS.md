@@ -38,7 +38,7 @@ These ten catch most problems.
 6. The subject is the first argument, so every call works in a pipe. (8.1)
 7. Hidden code goes under `src/<package>/internal/`. (5.4)
 8. Tests try to make the code fail. One friendly test is not enough. (9.7)
-9. Each test is its own `it`, with Arrange, Act, Assert and one matcher assertion. (9.2, 9.4)
+9. Each test is its own `it`, with Arrange when it sets something up, then Act and Assert, and one matcher assertion. (9.2, 9.4)
 10. Every code block in the docs is a copy of a tested file. (10.3)
 
 Fix the cause of a problem, never the symptom. If the correct fix is not possible, stop and ask. Do not ship a workaround.
@@ -1271,7 +1271,61 @@ A unit test uses no network and gives the same result each time. An integration 
 
 ### 9.2 Each test is written out
 
-Each `it` has Arrange, Act and Assert. It makes one assertion and compares exact values.
+Each `it` is written in up to three parts, each under a comment line of its own, in this order:
+
+- `// Arrange`, only when the test sets something up. A test with nothing to set up leaves it out.
+- `// Act` runs the code that the test checks, one time, and gives its result a name with `let`.
+- `// Assert` makes one assertion on that name and compares exact values.
+
+Act and Assert are never in one pipe.
+
+**Why:** the assertion checks one named value. A reader sees where the value came from and what is tested, without the two mixed together.
+
+❌ **Counterexample:** Act and Assert in one pipe, so the value under test has no name.
+
+```gleam
+import dream_test/matchers.{be_equal, or_fail_with, should}
+import dream_test/unit.{it}
+import gleam/string.{trim}
+
+pub fn trims_a_name() {
+  it("removes spaces around the name", fn() {
+    // Arrange
+    let name = "  Ada  "
+
+    // Act
+    // Assert
+    trim(name)
+    |> should
+    |> be_equal("Ada")
+    |> or_fail_with("Expected the name with no spaces around it")
+  })
+}
+```
+
+✅ **Correct:**
+
+```gleam
+import dream_test/matchers.{be_equal, or_fail_with, should}
+import dream_test/unit.{it}
+import gleam/string.{trim}
+
+pub fn trims_a_name() {
+  it("removes spaces around the name", fn() {
+    // Arrange
+    let name = "  Ada  "
+
+    // Act
+    let cleaned = trim(name)
+
+    // Assert
+    cleaned
+    |> should
+    |> be_equal("Ada")
+    |> or_fail_with("Expected the name with no spaces around it")
+  })
+}
+```
 
 ❌ **Counterexample:** three checks in one test, with only a `Bool` to show when it fails.
 
@@ -2043,7 +2097,7 @@ pub fn show_user(
 
 **Tests**
 
-- [ ] Each case is its own `it`, with Arrange, Act and Assert
+- [ ] Each case is its own `it`, with Arrange when it sets something up, then Act and Assert, never in one pipe
 - [ ] Each name states the behavior, and it stays true if the code or the test is rewritten
 - [ ] Each assertion is a matcher
 - [ ] The tests attack the code: nothing, the edges, the wrong thing, too much, the wrong order, a broken world, a hostile user

@@ -18,6 +18,17 @@ The ticks are true for everything in this pull request until it is merged. If a 
   **If not:** Call the function that exists, and delete the new one.
 
   </details>
+- [ ] **A closure in src is one of the three exceptions of 3.2.**
+  <details><summary>How to check</summary>
+
+  1. Find each anonymous function in src that the change adds and whose body uses a name from outside it, such as fn() { send_count(result, limit) }.
+  2. Name the exception of 3.2 that it is: the start of a process, a callback that a framework stores, or a library outside Dream that takes only one shape of function, with a comment that says why.
+
+  **Good:** Each closure in src is one of the three exceptions, and its body is one call to a named function.
+
+  **If not:** Give the value to a named function as a parameter, and pass that function.
+
+  </details>
 - [ ] **The section Why This Change Was Made gives the reason, not the diff again.**
   <details><summary>How to check</summary>
 
@@ -185,15 +196,15 @@ The ticks are true for everything in this pull request until it is merged. If a 
   **If not:** Make the name private, and test it through the public API.
 
   </details>
-- [ ] **Each case is its own it, with Arrange, Act and Assert.**
+- [ ] **Each case is its own it, with one assertion on the value that Act named.**
   <details><summary>How to check</summary>
 
   1. Read each test that the change adds.
-  2. Check that it has the three parts, one assertion, and exact values.
+  2. Check that Act runs the code one time, that Assert makes one assertion on the value that Act named, and that it compares exact values. Tests.ArrangeActAssert checks the comment lines of the parts.
 
-  **Good:** Each it tests one case, with Arrange, Act and Assert.
+  **Good:** Each it tests one case, with one assertion on the named value.
 
-  **If not:** Split the test into one it for each case.
+  **If not:** Split the test into one it for each case, and name the value that Act gives.
 
   </details>
 - [ ] **Each test name states the behavior, and stays true if the code or the test is rewritten.**

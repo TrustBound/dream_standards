@@ -46,6 +46,7 @@ pub fn tests() {
           "Lint.NoNestedCase",
           "Lint.NoAnonymousLogic",
           "Lint.NoKeptCapture",
+          "Functions.ClosureException",
           "Functions.FewPaths",
           "Api.NoFunctionResult",
           "Lint.NoHiddenUnusedParameter",
@@ -80,6 +81,7 @@ pub fn tests() {
           "Tests.NoComparedBool",
           "Tests.OneMatcherPerFile",
           "Tests.TestFileForModule",
+          "Tests.ArrangeActAssert",
           "Docs.ModuleDoc",
           "Docs.FunctionDoc",
           "Docs.TypeDoc",
@@ -134,7 +136,7 @@ pub fn tests() {
           "Docs.SpeakWellOfOthers",
           "Git.CorrectLabels",
         ])
-        |> or_fail_with("Expected the 93 rules of the package")
+        |> or_fail_with("Expected the 95 rules of the package")
       },
     ),
     it("makes each rule an error", fn() {
@@ -147,7 +149,7 @@ pub fn tests() {
       // Assert
       severities
       |> should
-      |> be_equal(repeat(severity.Error, 93))
+      |> be_equal(repeat(severity.Error, 95))
       |> or_fail_with("Expected each rule to be an error")
     }),
     it("links each rule to the text at the version of the package", fn() {
@@ -168,6 +170,7 @@ pub fn tests() {
         Some(page <> "#23-simple-is-better-than-clever"),
         Some(page <> "#24-make-the-wrong-state-impossible"),
         Some(page <> "#31-never-nest-case"),
+        Some(page <> "#32-no-closures-or-anonymous-functions-in-src"),
         Some(page <> "#32-no-closures-or-anonymous-functions-in-src"),
         Some(page <> "#32-no-closures-or-anonymous-functions-in-src"),
         Some(page <> "#33-one-job-for-each-function"),
@@ -204,6 +207,7 @@ pub fn tests() {
         Some(page <> "#94-every-assertion-is-a-matcher"),
         Some(page <> "#95-a-custom-matcher-has-its-own-file"),
         Some(page <> "#96-where-test-code-goes"),
+        Some(page <> "#92-each-test-is-written-out"),
         Some(page <> "#101-document-every-public-item"),
         Some(page <> "#101-document-every-public-item"),
         Some(page <> "#101-document-every-public-item"),
@@ -476,6 +480,7 @@ pub fn tests() {
       |> should
       |> be_equal([
         "Functions.LookForExisting",
+        "Functions.ClosureException",
         "Git.ReasonInWhy",
         "Git.TitleNamesSubject",
         "Git.HumorInNote",
@@ -577,6 +582,7 @@ pub fn tests() {
         2,
         2,
         2,
+        2,
         1,
         1,
         2,
@@ -602,6 +608,7 @@ pub fn tests() {
         1,
         1,
         1,
+        2,
         1,
         2,
         2,
@@ -645,7 +652,7 @@ pub fn tests() {
         2,
         2,
         2,
-        2,
+        1,
         2,
         1,
         2,

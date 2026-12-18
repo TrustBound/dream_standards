@@ -46,7 +46,7 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | 🧱 **Simple, explicit types and calls** | No global state, no options that go together, a connection, a client or a server as the last plain argument, no fixed option and no fixed text, for rules 2.2, 2.4, 8.2, 8.3 and 8.8. `Functions.LookForExisting` puts rule 2.3 on the checklist: a new function does a job that no function does yet. |
 | 🔤 **Names** | `is_` and `has_` give a `Bool`, `get_` for a property, no short form of the table of 4.3, and no verb that says nothing, for rules 4.1, 4.2, 4.3 and 4.8. |
 | 📦 **Imports and modules** | No needless module name, no module that is also a folder, hidden modules in folders, and the order of a file, for rules 5.1, 5.3, 5.4 and 5.5. |
-| 🧪 **Tests** | No test of hidden code, no lost assertion, no compared `Bool`, one matcher in each file, and a test file for each module, for rules 9.1, 9.2, 9.4, 9.5 and 9.6. |
+| 🧪 **Tests** | No test of hidden code, no lost assertion, the lines `// Arrange`, `// Act` and `// Assert` in order, no compared `Bool`, one matcher in each file, and a test file for each module, for rules 9.1, 9.2, 9.4, 9.5 and 9.6. |
 | 📝 **Doc comments** | A doc comment on each module, public function, type, constructor and constant, and an example for each function, for rule 10.1. |
 | 🔣 **Types of the public API** | `Api.NoFunctionResult`, `Api.NoTextError`, `Api.NoNilError`, `Api.SharedError` and `Api.NoHiddenType` read the types of the public API, for rules 3.5, 6.2, 6.3 and 7.4. |
 | 📚 **The shape of the docs** | `Docs.ReadmeMissingSection`, `Docs.ReadmeExtraSection` and `Docs.ReadmeSectionOrder` check the sections of 10.2. `Docs.FenceLanguage`, `Docs.GuideContents` and `Docs.ReleaseNoteMissingSection` check 10.3, 10.4 and 12.5. |
@@ -60,7 +60,7 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | Feature | What you get |
 | --- | --- |
 | 📖 **The full text** | Each rule with why it exists, a counterexample and a correct example, also as a page of the docs. |
-| ✅ **A checklist** | 26 checks of a reader: the items of section 14 that no rule proves in full, and the parts of 2.3, 12.1 and 12.3 that no rule proves. Each has its steps, what is good and the fix. Each run keeps a box for each one in `.github/pull_request_template.md`, and `Checklist.OpenBox` asks for a tick. |
+| ✅ **A checklist** | 27 checks of a reader: the items of section 14 that no rule proves in full, and the parts of 2.3, 3.2, 12.1 and 12.3 that no rule proves. Each has its steps, what is good and the fix. Each run keeps a box for each one in `.github/pull_request_template.md`, and `Checklist.OpenBox` asks for a tick. |
 | 🧪 **Rules that agree with the text** | The tests run each rule on each correct example of the text, and the rule finds nothing. The rules of `todo`, doc comments and test files are not run there, because the examples leave those out on purpose. The tests also run a rule on each counterexample that it claims, and the rule finds it. |
 
 ### The other rules of Dream Quality
@@ -219,7 +219,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "ec24c0c5988f2c5cf7d901cd435a324b2651623b" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "a76cb9efd40afbddecd871ba4ed437cbb50632d0" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 

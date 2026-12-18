@@ -192,6 +192,25 @@ A new function does a job that no function of the package does yet.
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#23-simple-is-better-than-clever>
 
+### Functions.ClosureException
+
+A closure in src is one of the three exceptions of 3.2.
+
+**Why?** A closure hides what the code depends on. In each case, the body is exactly one call to a named function.
+
+**How to check:**
+
+1. Find each anonymous function in src that the change adds and whose body uses a name from outside it, such as fn() { send_count(result, limit) }.
+2. Name the exception of 3.2 that it is: the start of a process, a callback that a framework stores, or a library outside Dream that takes only one shape of function, with a comment that says why.
+
+**Good:** Each closure in src is one of the three exceptions, and its body is one call to a named function.
+
+**If not:** Give the value to a named function as a parameter, and pass that function.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#32-no-closures-or-anonymous-functions-in-src>
+
 ### Functions.FewPaths
 
 A function has at most `max_paths` paths, unless its whole body is one case with no branch in its subject, and each branch is one expression with no case and no block.
@@ -619,7 +638,7 @@ More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_
 
 No test throws the result of an assertion away.
 
-**Why?** It makes one assertion and compares exact values.
+**Why?** `// Assert` makes one assertion on that name and compares exact values.
 
 *A problem fails the check · `assertions` is `dream_test/matchers.or_fail_with`*
 
@@ -655,20 +674,30 @@ Each public module with a public function has a test file.
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#96-where-test-code-goes>
 
+### Tests.ArrangeActAssert
+
+Each test has a comment line for each of its sections, in order.
+
+**Why?** Act and Assert are never in one pipe. A reader sees where the value came from and what is tested, without the two mixed together.
+
+*A problem fails the check · `functions` is `dream_test/unit.it; dream_test/unit.skip; dream_test/unit_context.it; dream_test/unit_context.skip` · `sections` is `Arrange; Act; Assert` · `optional_sections` is `Arrange`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#92-each-test-is-written-out>
+
 ### Tests.WrittenOut
 
-Each case is its own it, with Arrange, Act and Assert.
+Each case is its own it, with one assertion on the value that Act named.
 
-**Why?** Each `it` has Arrange, Act and Assert. It makes one assertion and compares exact values.
+**Why?** `// Assert` makes one assertion on that name and compares exact values.
 
 **How to check:**
 
 1. Read each test that the change adds.
-2. Check that it has the three parts, one assertion, and exact values.
+2. Check that Act runs the code one time, that Assert makes one assertion on the value that Act named, and that it compares exact values. Tests.ArrangeActAssert checks the comment lines of the parts.
 
-**Good:** Each it tests one case, with Arrange, Act and Assert.
+**Good:** Each it tests one case, with one assertion on the named value.
 
-**If not:** Split the test into one it for each case.
+**If not:** Split the test into one it for each case, and name the value that Act gives.
 
 *A reader checks it, with the checklist*
 
@@ -1244,7 +1273,7 @@ The pull request has a box for each item of the checklist.
 
 **Why?** The steps of the checklist reach the author only in the text of the pull request.
 
-*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.; No Error(_) in src drops a reason.; Errors stay typed, and become text only at a boundary.; Names are full words.; Each function starts with the correct verb.; Each new prefix has a pull request to Dream.; Zero warnings.; The code is formatted.; The subject is first, then what does the work, then labels.; Optional facts are pipe steps.; No two arguments of one call can disagree.; The compiler stops each mistake that it can.; Each public name has a user who needs it, and none is public for a test.; Each case is its own it, with Arrange, Act and Assert.; Each test name states the behavior, and stays true if the code or the test is rewritten.; Each assertion is a matcher.; The tests attack the code.; For a bug fix, the test fails on the old code.; Coverage is 100%.; Each code block has a tested file and a badge.; The changelog has an entry.; Nothing speaks badly of another project.; Each pull request has the correct labels.`*
+*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; A closure in src is one of the three exceptions of 3.2.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.; No Error(_) in src drops a reason.; Errors stay typed, and become text only at a boundary.; Names are full words.; Each function starts with the correct verb.; Each new prefix has a pull request to Dream.; Zero warnings.; The code is formatted.; The subject is first, then what does the work, then labels.; Optional facts are pipe steps.; No two arguments of one call can disagree.; The compiler stops each mistake that it can.; Each public name has a user who needs it, and none is public for a test.; Each case is its own it, with one assertion on the value that Act named.; Each test name states the behavior, and stays true if the code or the test is rewritten.; Each assertion is a matcher.; The tests attack the code.; For a bug fix, the test fails on the old code.; Coverage is 100%.; Each code block has a tested file and a badge.; The changelog has an entry.; Nothing speaks badly of another project.; Each pull request has the correct labels.`*
 
 ### Checklist.OpenBox
 
@@ -1252,6 +1281,6 @@ Each box of the checklist in the pull request has a tick.
 
 **Why?** A tick says that the author did the check. An open box is a check that nobody did.
 
-*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.; No Error(_) in src drops a reason.; Errors stay typed, and become text only at a boundary.; Names are full words.; Each function starts with the correct verb.; Each new prefix has a pull request to Dream.; Zero warnings.; The code is formatted.; The subject is first, then what does the work, then labels.; Optional facts are pipe steps.; No two arguments of one call can disagree.; The compiler stops each mistake that it can.; Each public name has a user who needs it, and none is public for a test.; Each case is its own it, with Arrange, Act and Assert.; Each test name states the behavior, and stays true if the code or the test is rewritten.; Each assertion is a matcher.; The tests attack the code.; For a bug fix, the test fails on the old code.; Coverage is 100%.; Each code block has a tested file and a badge.; The changelog has an entry.; Nothing speaks badly of another project.; Each pull request has the correct labels.`*
+*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; A closure in src is one of the three exceptions of 3.2.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.; No Error(_) in src drops a reason.; Errors stay typed, and become text only at a boundary.; Names are full words.; Each function starts with the correct verb.; Each new prefix has a pull request to Dream.; Zero warnings.; The code is formatted.; The subject is first, then what does the work, then labels.; Optional facts are pipe steps.; No two arguments of one call can disagree.; The compiler stops each mistake that it can.; Each public name has a user who needs it, and none is public for a test.; Each case is its own it, with one assertion on the value that Act named.; Each test name states the behavior, and stays true if the code or the test is rewritten.; Each assertion is a matcher.; The tests attack the code.; For a bug fix, the test fails on the old code.; Coverage is 100%.; Each code block has a tested file and a badge.; The changelog has an entry.; Nothing speaks badly of another project.; Each pull request has the correct labels.`*
 
 <!-- dream_quality:end -->

@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The text of the Dream Ecosystem Standards, `DREAM_ECOSYSTEM_STANDARDS.md`,
   also as a page of the docs.
-- `create_dream_standards()`: the rule package `dream_standards` with 93
-  rules in the order of the text: 67 that Dream Quality proves and 26 checks
+- `create_dream_standards()`: the rule package `dream_standards` with 95
+  rules in the order of the text: 68 that Dream Quality proves and 27 checks
   that a reader does, each an error, each with a link to its
   rule in the text, and each but `Modules.Order` and
   `Git.BlankLineAfterTitle` with a why from the text.
@@ -32,6 +32,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `bool_prefix()`: `Functions.BoolPrefix`, an `is_` or `has_` function
   gives a `Bool`, for rule 4.1. `client_place()`: `Functions.ClientPlace`, a
   connection, a client or a server is the last plain argument, for rule 8.2.
+- `arrange_act_assert()`: `Tests.ArrangeActAssert`, each test has the lines
+  `// Arrange`, `// Act` and `// Assert` in order, each with a statement
+  under it, for rule 9.2. `// Arrange` is optional, and no line joins two
+  sections, so Act and Assert are never in one pipe.
+- `closure_exception()`: `Functions.ClosureException`, the check of a
+  reader for rule 3.2: a closure in `src` is one of the three exceptions.
+  `Lint.NoAnonymousLogic` does not report a body of one call that uses a
+  name from outside the function.
+- The text of 9.2: Arrange is optional, Act names its result with `let`,
+  and Assert makes one assertion on that name. `written_out()` and
+  `no_lost_assertion()` take their why from the new text.
 - `forbidden_files()` and `forbidden_files_ignored()`: no file that holds a
   secret is in Git, and `.gitignore` names those files, for rule 12.4.
   `Files.Necessary` asks for `.gitignore`.

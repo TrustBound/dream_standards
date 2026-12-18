@@ -67,6 +67,7 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
 - `Tests.NoComparedBool`: No matcher of Bool gets a comparison. `matchers` is `dream_test/matchers.be_true; dream_test/matchers.be_false`. `steps` is `dream_test/matchers.should`.
 - `Tests.OneMatcherPerFile`: A file has one matcher. `type_name` is `dream_test/types.MatchResult`. Only in `test/**`.
 - `Tests.TestFileForModule`: Each public module with a public function has a test file.
+- `Tests.ArrangeActAssert`: Each test has a comment line for each of its sections, in order. `functions` is `dream_test/unit.it; dream_test/unit.skip; dream_test/unit_context.it; dream_test/unit_context.skip`. `sections` is `Arrange; Act; Assert`. `optional_sections` is `Arrange`.
 - `Docs.ModuleDoc`: Each module in src has a //// comment.
 - `Docs.FunctionDoc`: Each public function in src has a doc comment.
 - `Docs.TypeDoc`: Each public type in src has a doc comment.
@@ -131,6 +132,11 @@ No tool checks these rules. Do each check before you commit.
   3. Where two functions have the same body, ask whether they state one fact or two, such as two defaults that are both 10.
   - Good: Each new function does a job that no other function does, and two bodies that are the same state two different facts.
   - If not: Call the function that exists, and delete the new one.
+- `Functions.ClosureException`: A closure in src is one of the three exceptions of 3.2.
+  1. Find each anonymous function in src that the change adds and whose body uses a name from outside it, such as fn() { send_count(result, limit) }.
+  2. Name the exception of 3.2 that it is: the start of a process, a callback that a framework stores, or a library outside Dream that takes only one shape of function, with a comment that says why.
+  - Good: Each closure in src is one of the three exceptions, and its body is one call to a named function.
+  - If not: Give the value to a named function as a parameter, and pass that function.
 - `Git.ReasonInWhy`: The section Why This Change Was Made gives the reason, not the diff again.
   1. Read the section ## Why This Change Was Made of each commit.
   2. For each line, ask whether it says why the change was needed, or only says again what the diff shows.
@@ -208,11 +214,11 @@ No tool checks these rules. Do each check before you commit.
   2. Check that no test is its only caller.
   - Good: Each public name has a user outside the tests.
   - If not: Make the name private, and test it through the public API.
-- `Tests.WrittenOut`: Each case is its own it, with Arrange, Act and Assert.
+- `Tests.WrittenOut`: Each case is its own it, with one assertion on the value that Act named.
   1. Read each test that the change adds.
-  2. Check that it has the three parts, one assertion, and exact values.
-  - Good: Each it tests one case, with Arrange, Act and Assert.
-  - If not: Split the test into one it for each case.
+  2. Check that Act runs the code one time, that Assert makes one assertion on the value that Act named, and that it compares exact values. Tests.ArrangeActAssert checks the comment lines of the parts.
+  - Good: Each it tests one case, with one assertion on the named value.
+  - If not: Split the test into one it for each case, and name the value that Act gives.
 - `Tests.NameStatesBehavior`: Each test name states the behavior, and stays true if the code or the test is rewritten.
   1. Read the name of each test that the change adds.
   2. Ask whether the name stays true if the code is written another way, or the test checks the same behavior another way.
