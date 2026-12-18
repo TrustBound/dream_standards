@@ -28,8 +28,9 @@ check-git-lines:
 	@sh .github/scripts/check-git-lines.sh
 
 # Start a new package from this rule package, run its standards, and
-# compare each output with the file that the docs show. It downloads the
-# packages of the new package.
+# compare each output with the file that the docs show. It needs the
+# network at each run: the new package has no manifest, so Gleam fetches
+# the Git dependency of Dream Quality again, also when it is in the cache.
 check-init:
 	@sh .github/scripts/check-init.sh
 
