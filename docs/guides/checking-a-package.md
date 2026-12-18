@@ -27,7 +27,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "9cb49721b2eb8e5157b6fca9e28571c650e0bfcd" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "526a59bdfbf37d96b7e7e36521d3298381441fca" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 
@@ -67,7 +67,7 @@ pub fn create_shop_standards() -> Standards {
 }
 ```
 
-`add_package` adds the 97 rules of the package: 70 that the tool proves, and 27 checks that a reader does, with their steps. The rules that read types ask the compiler for the public API, about half a second for each run. Because of the checks of a reader, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 99 rules of the package: 70 that the tool proves, and 29 checks that a reader does, with their steps. The rules that read types ask the compiler for the public API, about half a second for each run. Because of the checks of a reader, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
 
 ### The rules of the package
 
@@ -153,7 +153,9 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 14, 6.1 | `Errors.NoDroppedReason` | `no_dropped_reason()` | A check of a reader, with 2 steps |
 | 14, 6.4 | `Errors.TextAtBoundary` | `error_text_at_boundary()` | A check of a reader, with 3 steps |
 | 14, 4.3 | `Naming.FullWords` | `full_words()` | A check of a reader, with 2 steps |
-| 14, 4.1 | `Naming.CorrectVerb` | `correct_verb()` | A check of a reader, with 2 steps |
+| 14, 4.1 | `Naming.CorrectVerb` | `correct_verb()` | A check of a reader, with 3 steps |
+| 4.1 | `Naming.PluralNoun` | `plural_noun()` | A check of a reader, with 2 steps |
+| 4.1 | `Naming.ValueNameOnlyMakes` | `value_name_only_makes()` | A check of a reader, with 2 steps |
 | 14, 4.8 | `Naming.PrefixProposal` | `prefix_proposal()` | A check of a reader, with 2 steps |
 | 14, 3.6 | `Code.NoWarnings` | `no_warnings()` | A check of a reader, with 1 step |
 | 14, 3.8 | `Code.Formatted` | `formatted()` | A check of a reader, with 1 step |

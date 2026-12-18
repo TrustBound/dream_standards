@@ -146,6 +146,17 @@ pub fn get_missing_why_sentences(rules: List(Rule)) -> List(String) {
   flat_map(rules, get_missing_rule_sentences)
 }
 
+/// The first name in each row of the table under a heading of the text,
+/// such as `find_` for the row of `find_` in 4.1. The heading is the text
+/// after `### `, such as "4.1".
+pub fn get_table_prefixes(heading: String) -> List(String) {
+  let assert Ok(#(_, rest)) = split_once(read_text(), "\n### " <> heading)
+  let assert Ok(#(section, _)) = split_once(rest, "\n### ")
+  section
+  |> split("\n")
+  |> filter_map(get_row_prefix)
+}
+
 /// The version in `gleam.toml`.
 pub fn read_package_version() -> String {
   let assert Ok(toml) = read("gleam.toml")
@@ -336,5 +347,19 @@ fn get_missing_rule_sentences(rule: Rule) -> List(String) {
   case get_why(rule) {
     Some(why) -> get_missing_sentences(why)
     None -> []
+  }
+}
+
+fn get_row_prefix(line: String) -> Result(String, Nil) {
+  case starts_with(line, "| `") {
+    True -> get_first_name(drop_start(line, 3))
+    False -> Error(Nil)
+  }
+}
+
+fn get_first_name(row: String) -> Result(String, Nil) {
+  case split_once(row, "`") {
+    Ok(#(name, _)) -> Ok(name)
+    Error(Nil) -> Error(Nil)
   }
 }

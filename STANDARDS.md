@@ -512,10 +512,49 @@ Each function starts with the correct verb.
 
 1. For each function that the change adds, say in one sentence what it does.
 2. Find its first word in the table of 4.1, and compare the job of that verb with your sentence.
+3. For each function whose name starts with no verb of the table, check the four conditions of "A function named as the value that it gives" in 4.1.
 
-**Good:** The job of each first word is what the function does.
+**Good:** The job of each first word is what the function does, and each function with no verb meets the four conditions.
 
 **If not:** Rename the function to the verb whose job it does, everywhere in one change.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
+
+### Naming.PluralNoun
+
+The noun of a function is plural when it gives more than one item.
+
+**Why?** A verb says nothing about how many items come back. The plural is for the reader of the call.
+
+**How to check:**
+
+1. For each function that the change adds, read its return type, and say if it gives more than one item.
+2. For each one that gives more than one item, read the last word of its name, and say if that word has a plural.
+
+**Good:** Each function that gives more than one item ends with a plural noun, where the word has a plural: `find_imports` and `load_orders` give a list, `find_import` and `load_order` give one.
+
+**If not:** Rename the function to the plural noun, everywhere in one change.
+
+*A reader checks it, with the checklist*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
+
+### Naming.ValueNameOnlyMakes
+
+A function named as the value that it gives only makes the value.
+
+**Why?** Such a function is a named value. A function that does work, can fail, or gives a different kind of thing keeps its verb.
+
+**How to check:**
+
+1. List each function that the change adds whose name starts with no verb of the table of 4.1.
+2. Read the body of each one, and list each thing that it does besides make the value: a read of storage, a process that it starts, a change to a state.
+
+**Good:** Each function named as its value only makes the value. Its parameters set the value up. It reads nothing from storage, starts nothing and changes nothing.
+
+**If not:** Give the function the verb of the table of 4.1 whose job it does, everywhere in one change.
 
 *A reader checks it, with the checklist*
 
@@ -1293,7 +1332,7 @@ The pull request has a box for each item of the checklist.
 
 **Why?** The steps of the checklist reach the author only in the text of the pull request.
 
-*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; A closure in src is one of the three exceptions of 3.2.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.; No Error(_) in src drops a reason.; Errors stay typed, and become text only at a boundary.; Names are full words.; Each function starts with the correct verb.; Each new prefix has a pull request to Dream.; Zero warnings.; The code is formatted.; The subject is first, then what does the work, then labels.; Optional facts are pipe steps.; No two arguments of one call can disagree.; The compiler stops each mistake that it can.; Each public name has a user who needs it, and none is public for a test.; Each case is its own it, with one assertion on the value that Act named.; Each test name states the behavior, and stays true if the code or the test is rewritten.; Each assertion is a matcher.; The tests attack the code.; For a bug fix, the test fails on the old code.; Coverage is 100%.; Each code block has a tested file and a badge.; The changelog has an entry.; Nothing speaks badly of another project.; Each pull request has the correct labels.`*
+*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; A closure in src is one of the three exceptions of 3.2.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.; No Error(_) in src drops a reason.; Errors stay typed, and become text only at a boundary.; Names are full words.; Each function starts with the correct verb.; The noun of a function is plural when it gives more than one item.; A function named as the value that it gives only makes the value.; Each new prefix has a pull request to Dream.; Zero warnings.; The code is formatted.; The subject is first, then what does the work, then labels.; Optional facts are pipe steps.; No two arguments of one call can disagree.; The compiler stops each mistake that it can.; Each public name has a user who needs it, and none is public for a test.; Each case is its own it, with one assertion on the value that Act named.; Each test name states the behavior, and stays true if the code or the test is rewritten.; Each assertion is a matcher.; The tests attack the code.; For a bug fix, the test fails on the old code.; Coverage is 100%.; Each code block has a tested file and a badge.; The changelog has an entry.; Nothing speaks badly of another project.; Each pull request has the correct labels.`*
 
 ### Checklist.OpenBox
 
@@ -1301,6 +1340,6 @@ Each box of the checklist in the pull request has a tick.
 
 **Why?** A tick says that the author did the check. An open box is a check that nobody did.
 
-*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; A closure in src is one of the three exceptions of 3.2.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.; No Error(_) in src drops a reason.; Errors stay typed, and become text only at a boundary.; Names are full words.; Each function starts with the correct verb.; Each new prefix has a pull request to Dream.; Zero warnings.; The code is formatted.; The subject is first, then what does the work, then labels.; Optional facts are pipe steps.; No two arguments of one call can disagree.; The compiler stops each mistake that it can.; Each public name has a user who needs it, and none is public for a test.; Each case is its own it, with one assertion on the value that Act named.; Each test name states the behavior, and stays true if the code or the test is rewritten.; Each assertion is a matcher.; The tests attack the code.; For a bug fix, the test fails on the old code.; Coverage is 100%.; Each code block has a tested file and a badge.; The changelog has an entry.; Nothing speaks badly of another project.; Each pull request has the correct labels.`*
+*A problem fails the check · `items` is `A new function does a job that no function of the package does yet.; A closure in src is one of the three exceptions of 3.2.; The section Why This Change Was Made gives the reason, not the diff again.; The title of a commit names its main subject.; Humor is only in the note, and never about a person, a project or a tool.; No Error(_) in src drops a reason.; Errors stay typed, and become text only at a boundary.; Names are full words.; Each function starts with the correct verb.; The noun of a function is plural when it gives more than one item.; A function named as the value that it gives only makes the value.; Each new prefix has a pull request to Dream.; Zero warnings.; The code is formatted.; The subject is first, then what does the work, then labels.; Optional facts are pipe steps.; No two arguments of one call can disagree.; The compiler stops each mistake that it can.; Each public name has a user who needs it, and none is public for a test.; Each case is its own it, with one assertion on the value that Act named.; Each test name states the behavior, and stays true if the code or the test is rewritten.; Each assertion is a matcher.; The tests attack the code.; For a bug fix, the test fails on the old code.; Coverage is 100%.; Each code block has a tested file and a badge.; The changelog has an entry.; Nothing speaks badly of another project.; Each pull request has the correct labels.`*
 
 <!-- dream_quality:end -->

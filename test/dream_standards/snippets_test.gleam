@@ -107,6 +107,8 @@ pub fn tests() {
         "Errors.TextAtBoundary: error",
         "Naming.FullWords: error",
         "Naming.CorrectVerb: error",
+        "Naming.PluralNoun: error",
+        "Naming.ValueNameOnlyMakes: error",
         "Naming.PrefixProposal: error",
         "Code.NoWarnings: error",
         "Code.Formatted: error",

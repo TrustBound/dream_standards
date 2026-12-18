@@ -10,8 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - The text of the Dream Ecosystem Standards, `DREAM_ECOSYSTEM_STANDARDS.md`,
   also as a page of the docs.
-- `create_dream_standards()`: the rule package `dream_standards` with 97
-  rules in the order of the text: 70 that Dream Quality proves and 27 checks
+- `create_dream_standards()`: the rule package `dream_standards` with 99
+  rules in the order of the text: 70 that Dream Quality proves and 29 checks
   that a reader does, each an error, each with a link to its
   rule in the text, and each but `Modules.Order` and
   `Git.BlankLineAfterTitle` with a why from the text.
@@ -99,6 +99,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `no_hidden_code()`: `Tests.NoHiddenCode`, a test uses no `@internal`
   item and calls no hidden module or Erlang file with `@external`, for
   rule 9.1.
+- The table of rule 4.1 has eleven more verbs: `find_`, `compare_`, `trim_`,
+  `count_`, `delete_`, `omit_`, `split_`, `join_`, `copy_`, `apply_` and
+  `require_`, and the row `{rule}`. Rule 4.1 also says when a function can
+  have the name of the value that it gives. Two checks of a reader go with
+  it: `plural_noun()`, `Naming.PluralNoun`, the noun of a function is
+  plural when it gives more than one item, and
+  `value_name_only_makes()`, `Naming.ValueNameOnlyMakes`, a function named
+  as its value only makes the value.
 - The rules of tests: `no_hidden_imports_in_tests()` (9.1),
   `no_lost_assertion()` (9.2), `no_compared_bool()` (9.4),
   `one_matcher_per_file()` (9.5) and `test_file_for_module()` (9.6).

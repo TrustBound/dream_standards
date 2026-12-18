@@ -16,13 +16,14 @@ import dream_test/matchers.{be_equal, contain, or_fail_with, should}
 import dream_test/unit.{describe, it}
 import fixtures/standard_text.{
   count_why_sentences, get_heading_anchors, get_missing_anchors,
-  get_missing_sentences, get_missing_why_sentences, read_package_version,
+  get_missing_sentences, get_missing_why_sentences, get_table_prefixes,
+  read_package_version,
 }
 import fixtures/tool_rules.{
   get_names_inside, get_names_outside, join_names, read_listed_rule_names,
   read_tool_rule_names,
 }
-import gleam/list.{filter, length, map, repeat}
+import gleam/list.{contains, filter, length, map, repeat, unique}
 import gleam/option.{Some}
 
 pub fn tests() {
@@ -119,6 +120,8 @@ pub fn tests() {
           "Errors.TextAtBoundary",
           "Naming.FullWords",
           "Naming.CorrectVerb",
+          "Naming.PluralNoun",
+          "Naming.ValueNameOnlyMakes",
           "Naming.PrefixProposal",
           "Code.NoWarnings",
           "Code.Formatted",
@@ -138,7 +141,7 @@ pub fn tests() {
           "Docs.SpeakWellOfOthers",
           "Git.CorrectLabels",
         ])
-        |> or_fail_with("Expected the 97 rules of the package")
+        |> or_fail_with("Expected the 99 rules of the package")
       },
     ),
     it("makes each rule an error", fn() {
@@ -151,7 +154,7 @@ pub fn tests() {
       // Assert
       severities
       |> should
-      |> be_equal(repeat(severity.Error, 97))
+      |> be_equal(repeat(severity.Error, 99))
       |> or_fail_with("Expected each rule to be an error")
     }),
     it("links each rule to the text at the version of the package", fn() {
@@ -247,6 +250,8 @@ pub fn tests() {
         Some(page <> "#64-an-error-becomes-text-only-at-a-system-boundary"),
         Some(page <> "#43-full-words"),
         Some(page <> "#41-functions-are-verb_noun"),
+        Some(page <> "#41-functions-are-verb_noun"),
+        Some(page <> "#41-functions-are-verb_noun"),
         Some(page <> "#48-when-no-prefix-fits"),
         Some(page <> "#36-no-warnings"),
         Some(page <> "#38-format"),
@@ -295,6 +300,55 @@ pub fn tests() {
       |> should
       |> be_equal([])
       |> or_fail_with("Expected each sentence of each why in the text")
+    }),
+    it("lists each verb adopted for Dream 3 in the table of 4.1", fn() {
+      // Arrange
+      let adopted = [
+        "find_", "compare_", "trim_", "count_", "delete_", "omit_", "split_",
+        "join_", "copy_", "apply_", "require_",
+      ]
+
+      // Act
+      let prefixes = get_table_prefixes("4.1")
+
+      // Assert
+      filter(adopted, fn(verb) { !contains(prefixes, verb) })
+      |> should
+      |> be_equal([])
+      |> or_fail_with("Expected each adopted verb in the table of 4.1")
+    }),
+    it("keeps each refused verb out of the table of 4.1", fn() {
+      // Arrange
+      let refused = ["drop_", "keep_", "choose_", "find_all_", "find_one_"]
+
+      // Act
+      let prefixes = get_table_prefixes("4.1")
+
+      // Assert
+      filter(refused, contains(prefixes, _))
+      |> should
+      |> be_equal([])
+      |> or_fail_with("Expected no refused verb in the table of 4.1")
+    }),
+    it("gives each verb of the table of 4.1 one row", fn() {
+      // Act
+      let prefixes = get_table_prefixes("4.1")
+
+      // Assert
+      unique(prefixes)
+      |> should
+      |> be_equal(prefixes)
+      |> or_fail_with("Expected no verb twice in the table of 4.1")
+    }),
+    it("names the rows of the values that a function gives in 4.1", fn() {
+      // Act
+      let prefixes = get_table_prefixes("4.1")
+
+      // Assert
+      filter(["{type}_response", "{rule}"], contains(prefixes, _))
+      |> should
+      |> be_equal(["{type}_response", "{rule}"])
+      |> or_fail_with("Expected the rows {type}_response and {rule} in 4.1")
     }),
     it("links to a heading of 3.1 that the text has", fn() {
       // Arrange
@@ -492,6 +546,8 @@ pub fn tests() {
         "Errors.TextAtBoundary",
         "Naming.FullWords",
         "Naming.CorrectVerb",
+        "Naming.PluralNoun",
+        "Naming.ValueNameOnlyMakes",
         "Naming.PrefixProposal",
         "Code.NoWarnings",
         "Code.Formatted",
@@ -639,6 +695,8 @@ pub fn tests() {
         2,
         1,
         1,
+        2,
+        2,
         2,
         2,
         2,

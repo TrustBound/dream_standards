@@ -387,9 +387,17 @@ The verb says what happens. The noun says what it happens to. Each verb has one 
 | `build_` | Finish a builder | There is no builder: `create_` |
 | `get_` | Get a part out of a value: an item from a collection, or a property of one item | It reads storage: `load_` |
 | `walk_` | Visit every part of a nested value or a folder, at every level | It is one known part: `get_` |
+| `find_` | Search a value and give what matches | You know which part it is: `get_`. It reads storage: `load_`. It needs exactly one match and refuses with a reason: `validate_` |
+| `count_` | Count the parts of a value that match | The value already holds the number: `get_` |
+| `compare_` | Give the order of two values, or how they differ | The answer is yes or no: `is_`. One side is a pattern: `match_` |
 | `set_` | Replace a value | Duplicates are allowed: `add_` |
 | `add_` | Add, and keep what is there | It replaces: `set_` |
 | `remove_` | Remove by key | |
+| `omit_` | Give the value without the parts that match a test | The caller names the one part by its key: `remove_`. The parts are at the start or the end: `trim_` |
+| `trim_` | Cut a known piece off the start or the end of a text or a list | The parts can be anywhere: `omit_` |
+| `apply_` | Change a value by a second value that describes the changes: edits, a move, exceptions, a migration | You give the new value itself: `set_`. It only starts work: `run_` |
+| `split_` | Cut one value into its parts, in order | The parts become a type: `parse_` |
+| `join_` | Put path parts into one path | It is text for people: `format_` |
 | `parse_` | Text or bytes to a type | Both sides are types: `convert_` |
 | `format_` | A type to text for people | It is for storage: `serialize_` |
 | `serialize_`, `deserialize_` | To and from a storage or wire format | It is for display: `format_` |
@@ -398,6 +406,7 @@ The verb says what happens. The noun says what it happens to. Each verb has one 
 | `is_` | A state of one item, gives `Bool` | It asks what something contains: `has_` |
 | `has_` | Something is present, gives `Bool` | It asks about a state: `is_` |
 | `validate_` | A full check, gives a `Result` with reasons | `Bool` is enough: `is_` |
+| `require_` | Go on with the next step only when a condition holds, and end with the error when it does not. Takes the next step, for `use` | It gives the result and runs no next step: `validate_` |
 | `match_` | Test a value against a pattern | It sends a request on: `route_` |
 | `route_` | Send a request to its handler | It does the work: `handle_` |
 | `handle_` | Process a request | |
@@ -413,9 +422,14 @@ The verb says what happens. The noun says what it happens to. Each verb has one 
 | `load_`, `save_` | Read and write storage | It is memory: `get_`, `store_` |
 | `store_` | Keep in memory or a cache | It is storage: `save_` |
 | `restore_` | Bring back from a backup | It is current data: `load_` |
+| `delete_` | Remove from storage | It is memory: `remove_` |
+| `copy_` | Copy from storage to storage | The caller holds the value: `save_` |
 | `{type}_response` | A response of one content type | |
+| `{rule}` | A rule of Dream Quality, named as the rule in snake case: `no_nested_case` for `NoNestedCase` | It makes any other value: `create_` |
 
 Use a listed prefix when it has the job. When none does, follow 4.8. Do not bend a listed prefix to a job that it does not have.
+
+**The noun shows how many.** A verb says nothing about how many items come back. When a function gives more than one item, its noun is plural, where the word has a plural: `find_imports` and `load_orders` give a list, `find_import` and `load_order` give one. This is true for each verb of the table. The return type is the proof for the compiler. The plural is for the reader of the call.
 
 ❌ **Counterexample:** `list_` and `check_` take jobs that `load_` and `authorize_` have.
 
@@ -437,6 +451,39 @@ pub fn authorize_refund(user: User, order: Order) -> Result(Nil, ShopError)
 
 - A builder step can be one word, because the builder gives the context: `method(Get)`, `path("/")`, `host("api.example.com")`.
 - A factory can be the noun alone when only one thing can be meant: `router()`, `not_found()`. `user()` is wrong, because it can mean create or load.
+
+**A function named as the value that it gives.** A function can have the name of its value, with no verb, when all four are true:
+
+1. **It gives the thing itself.** The return type is one type. It is not a `Result`, an `Option` or a list, so the function cannot fail and cannot give nothing.
+2. **The name says which thing.** One of these two:
+   - The name ends with the last word of the return type: `json_response` gives a `Response`, `problem_decoder` gives a `Decoder(Problem)`, `max_depth_setting` gives an `IntSetting`.
+   - The value holds its own name, and the function has that name in snake case: `no_nested_case` gives the rule `NoNestedCase`.
+3. **It only makes the value.** Its parameters set the value up. It reads nothing from storage, starts nothing and changes nothing.
+4. **Every function of the package that gives this type has the same form.** A package does not have `json_response` and `create_html_response`.
+
+**Why:** such a function is a named value. A caller lists it next to others of its kind, as the rules of a rule file or the responses of a controller, and reads the list. `create_` on each line tells the reader nothing that the name does not already say. The four conditions keep the form for values. A function that does work, can fail, or gives a different kind of thing keeps its verb.
+
+The rows `{type}_response` and `{rule}` of the table are two uses of this rule.
+
+A tool can prove conditions 1, 2 and 4 from the code. Condition 3 is a check for a reader.
+
+❌ **Counterexample:** the first can fail, so it does work. The second does not say which thing it gives.
+
+```gleam
+pub fn user_decoder(json: String) -> Result(User, DecodeError)
+
+pub fn strict() -> Rule
+```
+
+✅ **Correct:**
+
+```gleam
+pub fn parse_user(json: String) -> Result(User, DecodeError)
+
+pub fn user_decoder() -> Decoder(User)
+
+pub fn no_nested_case(max_depth max_depth: Int) -> Rule
+```
 
 ### 4.2 Do not repeat the module name
 
@@ -2086,6 +2133,8 @@ pub fn show_user(
 - [ ] Errors stay typed, and become text only at a boundary
 - [ ] No `Error(_)`, `panic`, `let assert`, `assert`, `todo` or `echo` in `src`
 - [ ] Names are full words, and each function starts with the correct verb
+- [ ] The noun of a function is plural when it gives more than one item
+- [ ] A function named as the value that it gives only makes the value
 - [ ] Each new prefix has a pull request to Dream
 - [ ] Imports are unqualified where nothing clashes
 - [ ] Zero warnings, and formatted
