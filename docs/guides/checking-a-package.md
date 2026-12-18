@@ -27,7 +27,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "a76cb9efd40afbddecd871ba4ed437cbb50632d0" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "9cb49721b2eb8e5157b6fca9e28571c650e0bfcd" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 
@@ -46,23 +46,28 @@ gleam run -m our_standards
 ### The file that init writes <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
-import dream_quality/command.{run_command}
+import dream_quality/command.{run_command_line}
 import dream_quality/standards.{
-  add_package, create_standards, set_agent_document, set_baseline, set_document,
+  type Standards, add_package, create_standards, set_agent_document,
+  set_baseline, set_document,
 }
 import dream_standards.{create_dream_standards}
 
 pub fn main() -> Nil {
+  run_command_line(create_shop_standards())
+}
+
+/// The standards of the package, for `main`.
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_document("STANDARDS.md")
   |> set_baseline("standards_baseline")
   |> set_agent_document("AGENTS.md")
-  |> run_command
 }
 ```
 
-`add_package` adds the 95 rules of the package: 68 that the tool proves, and 27 checks that a reader does, with their steps. The rules that read types ask the compiler for the public API, about half a second for each run. Because of the checks of a reader, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 97 rules of the package: 70 that the tool proves, and 27 checks that a reader does, with their steps. The rules that read types ask the compiler for the public API, about half a second for each run. Because of the checks of a reader, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
 
 ### The rules of the package
 
@@ -95,6 +100,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 5.3 | `Modules.NoModuleAndFolder` | `no_module_and_folder()` | None |
 | 5.4 | `Modules.InternalFolders` | `internal_folders()` | None |
 | 5.4 | `Modules.HiddenOutsideInternal` | `no_hidden_outside_internal()` | None |
+| 5.4, 7.5 | `Api.NoInternalAttribute` | `no_internal_attribute()` | `allow`: opaque; `callers`: own |
 | 5.5 | `Modules.Order` | `order_in_file()` | `order`: imports, types, public functions, private functions |
 | 6.1 | `Lint.NoErrorDiscard` | `no_error_discard()` | None |
 | 6.1 | `Lint.NoDroppedError` | `no_dropped_error()` | None |
@@ -107,6 +113,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 8.3 | `Functions.NoFixedOption` | `no_fixed_option()` | None |
 | 8.8 | `Functions.NoFixedText` | `no_fixed_text()` | None |
 | 9.1 | `Imports.Forbidden` | `no_hidden_imports_in_tests()` | `modules`: `*/internal`, `*/internal/**`; only `test` |
+| 9.1 | `Tests.NoHiddenCode` | `no_hidden_code()` | Only `test` |
 | 9.2 | `Tests.NoLostAssertion` | `no_lost_assertion()` | `assertions`: `or_fail_with` of Dream Test |
 | 9.4 | `Tests.NoComparedBool` | `no_compared_bool()` | `matchers`: `be_true`, `be_false`; `steps`: `should` |
 | 9.5 | `Tests.OneMatcherPerFile` | `one_matcher_per_file()` | `type_name`: `MatchResult` of Dream Test; only `test` |
@@ -259,7 +266,7 @@ Nothing in the package is locked. Give `set_rule` your form of a rule.
 
 ```gleam
 import dream_quality.{set_exclude, set_severity}
-import dream_quality/command.{run_command}
+import dream_quality/command.{run_command_line}
 import dream_quality/severity.{Off, Warn}
 import dream_quality/standards.{
   type Standards, add_package, create_standards, set_agent_document,
@@ -272,13 +279,13 @@ import dream_standards.{
 }
 
 pub fn main() -> Nil {
-  run_command(get_standards())
+  run_command_line(create_shop_standards())
 }
 
 /// The standards of a team outside Dream: a nested case and a function with
 /// many paths are warnings, the tests can drop a reason, and the rules about
 /// names and Dream packages are off.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(no_nested_case() |> set_severity(Warn))
@@ -318,7 +325,7 @@ Each run shows what you changed, on the `Changed:` line, and the rules that are 
 
 ## Check the rest with the checklist
 
-The 68 rules that the tool proves cover only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). The package puts each item of it that no rule proves in full on the checklist of the pull request, as a check of a reader with its steps. Five items are not there, because rules prove them in full: no nested `case` and no closure, unqualified imports, no hidden type in the docs, the doc comments with their examples, and the shape of the README. A person, or a coding agent, goes through the checks for each change.
+The 70 rules that the tool proves cover only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). The package puts each item of it that no rule proves in full on the checklist of the pull request, as a check of a reader with its steps. Five items are not there, because rules prove them in full: no nested `case` and no closure, unqualified imports, no hidden type in the docs, the doc comments with their examples, and the shape of the README. A person, or a coding agent, goes through the checks for each change.
 
 The rules also prove only a part of some rules:
 

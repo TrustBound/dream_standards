@@ -31,6 +31,7 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
 - `Modules.NoModuleAndFolder`: No name is both a public module and a public folder.
 - `Modules.InternalFolders`: A hidden module is in the folder of its job.
 - `Modules.HiddenOutsideInternal`: Only the modules under <package>/internal/ are hidden.
+- `Api.NoInternalAttribute`: @internal is only for an item that must stay in the module of an opaque type. `allow` is `opaque`. `callers` is `own`.
 - `Modules.Order`: The parts of a file are in the order of `order`. `order` is `imports; types; public_functions; private_functions`.
 - `Lint.NoErrorDiscard`: A case directly on a call names the reason of each Error.
 - `Lint.NoDroppedError`: No function of gleam/result or gleam/option drops an error of a known type that a call to a public function of the package gives.
@@ -63,6 +64,7 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
 - `Functions.NoFixedOption`: No Option parameter gets the same kind of value from each call.
 - `Functions.NoFixedText`: No parameter that only picks a branch of a case gets a fixed text from each call.
 - `Imports.Forbidden`: The files import no forbidden module. `modules` is `*/internal; */internal/**`. Only in `test/**`.
+- `Tests.NoHiddenCode`: A test uses only the public API. Only in `test/**`.
 - `Tests.NoLostAssertion`: No test throws the result of an assertion away. `assertions` is `dream_test/matchers.or_fail_with`.
 - `Tests.NoComparedBool`: No matcher of Bool gets a comparison. `matchers` is `dream_test/matchers.be_true; dream_test/matchers.be_false`. `steps` is `dream_test/matchers.should`.
 - `Tests.OneMatcherPerFile`: A file has one matcher. `type_name` is `dream_test/types.MatchResult`. Only in `test/**`.

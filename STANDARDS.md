@@ -285,6 +285,16 @@ A public function returns a value, not a function.
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#35-return-values-not-functions>
 
+### Api.NoInternalAttribute
+
+@internal is only for an item that must stay in the module of an opaque type.
+
+**Why?** `@internal` is only for a function or a constant that must stay in the module of an opaque type: only that module can build or read the type, and another module of the package needs it. No package calls the `@internal` code of another package.
+
+*A problem fails the check · `allow` is `opaque` · `callers` is `own`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#54-hidden-code-goes-under-internal>
+
 ### Api.NoTextError
 
 A public Result has an error type, not String.
@@ -633,6 +643,16 @@ The parts of a file are in the order of `order`.
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#55-order-in-a-file>
 
 ## Tests
+
+### Tests.NoHiddenCode
+
+A test uses only the public API.
+
+**Why?** A test does not use an `@internal` item, and does not call a hidden module or an Erlang file under `internal/` with `@external`.
+
+*A problem fails the check · only in `test/**`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#91-test-as-a-user>
 
 ### Tests.NoLostAssertion
 

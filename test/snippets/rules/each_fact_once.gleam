@@ -6,7 +6,7 @@ import dream_quality/standards.{
 import dream_standards.{create_dream_standards, each_fact_once}
 
 /// The Dream standards, with `Api.EachFactOnce` off.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(each_fact_once() |> set_severity(Off))

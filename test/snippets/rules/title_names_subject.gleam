@@ -6,7 +6,7 @@ import dream_quality/standards.{
 import dream_standards.{create_dream_standards, title_names_subject}
 
 /// The Dream standards, for a team that reviews its titles in another way.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(title_names_subject() |> set_severity(Off))

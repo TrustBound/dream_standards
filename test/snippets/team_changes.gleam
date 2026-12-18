@@ -1,5 +1,5 @@
 import dream_quality.{set_exclude, set_severity}
-import dream_quality/command.{run_command}
+import dream_quality/command.{run_command_line}
 import dream_quality/severity.{Off, Warn}
 import dream_quality/standards.{
   type Standards, add_package, create_standards, set_agent_document,
@@ -12,13 +12,13 @@ import dream_standards.{
 }
 
 pub fn main() -> Nil {
-  run_command(get_standards())
+  run_command_line(create_shop_standards())
 }
 
 /// The standards of a team outside Dream: a nested case and a function with
 /// many paths are warnings, the tests can drop a reason, and the rules about
 /// names and Dream packages are off.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(no_nested_case() |> set_severity(Warn))

@@ -10,7 +10,7 @@
 ////
 //// Run it with `gleam run -m our_standards`.
 
-import dream_quality/command.{run_command}
+import dream_quality/command.{run_command_line}
 import dream_quality/standards.{
   add_package, create_standards, set_agent_document, set_baseline, set_document,
   set_exclude,
@@ -24,5 +24,5 @@ pub fn main() -> Nil {
   |> set_document("STANDARDS.md")
   |> set_baseline("standards_baseline")
   |> set_agent_document("AGENTS.md")
-  |> run_command
+  |> run_command_line
 }

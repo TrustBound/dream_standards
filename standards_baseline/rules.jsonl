@@ -3,6 +3,7 @@
 {"rule":"Api.MistakeDoesNotCompile","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Api.NoFunctionResult","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Api.NoHiddenType","severity":"error","settings":{},"include":[],"exclude":[]}
+{"rule":"Api.NoInternalAttribute","severity":"error","settings":{"allow":["opaque"],"callers":["own"]},"include":[],"exclude":[]}
 {"rule":"Api.NoNilError","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Api.NoTextError","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Api.OptionalFactsInPipe","severity":"error","settings":{},"include":[],"exclude":[]}
@@ -94,6 +95,7 @@
 {"rule":"Tests.FullCoverage","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Tests.NameStatesBehavior","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Tests.NoComparedBool","severity":"error","settings":{"matchers":["dream_test/matchers.be_true","dream_test/matchers.be_false"],"steps":["dream_test/matchers.should"]},"include":[],"exclude":[]}
+{"rule":"Tests.NoHiddenCode","severity":"error","settings":{},"include":["test/**"],"exclude":[]}
 {"rule":"Tests.NoLostAssertion","severity":"error","settings":{"assertions":["dream_test/matchers.or_fail_with"]},"include":[],"exclude":[]}
 {"rule":"Tests.OneMatcherPerFile","severity":"error","settings":{"type_name":["dream_test/types.MatchResult"]},"include":["test/**"],"exclude":[]}
 {"rule":"Tests.TestFileForModule","severity":"error","settings":{},"include":[],"exclude":[]}

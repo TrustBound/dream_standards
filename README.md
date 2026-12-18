@@ -45,8 +45,8 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | 🧩 **One job for each function** | `Functions.FewPaths` reports a function that does work and has more than two paths, for rule 3.3. No closure in `src` and no hidden unused parameter, for rules 3.2 and 3.6. |
 | 🧱 **Simple, explicit types and calls** | No global state, no options that go together, a connection, a client or a server as the last plain argument, no fixed option and no fixed text, for rules 2.2, 2.4, 8.2, 8.3 and 8.8. `Functions.LookForExisting` puts rule 2.3 on the checklist: a new function does a job that no function does yet. |
 | 🔤 **Names** | `is_` and `has_` give a `Bool`, `get_` for a property, no short form of the table of 4.3, and no verb that says nothing, for rules 4.1, 4.2, 4.3 and 4.8. |
-| 📦 **Imports and modules** | No needless module name, no module that is also a folder, hidden modules in folders, and the order of a file, for rules 5.1, 5.3, 5.4 and 5.5. |
-| 🧪 **Tests** | No test of hidden code, no lost assertion, the lines `// Arrange`, `// Act` and `// Assert` in order, no compared `Bool`, one matcher in each file, and a test file for each module, for rules 9.1, 9.2, 9.4, 9.5 and 9.6. |
+| 📦 **Imports and modules** | No needless module name, no module that is also a folder, hidden modules in folders, `@internal` only for opaque types, and the order of a file, for rules 5.1, 5.3, 5.4, 5.5 and 7.5. |
+| 🧪 **Tests** | No test of hidden code or `@internal` items, no lost assertion, the lines `// Arrange`, `// Act` and `// Assert` in order, no compared `Bool`, one matcher in each file, and a test file for each module, for rules 9.1, 9.2, 9.4, 9.5 and 9.6. |
 | 📝 **Doc comments** | A doc comment on each module, public function, type, constructor and constant, and an example for each function, for rule 10.1. |
 | 🔣 **Types of the public API** | `Api.NoFunctionResult`, `Api.NoTextError`, `Api.NoNilError`, `Api.SharedError` and `Api.NoHiddenType` read the types of the public API, for rules 3.5, 6.2, 6.3 and 7.4. |
 | 📚 **The shape of the docs** | `Docs.ReadmeMissingSection`, `Docs.ReadmeExtraSection` and `Docs.ReadmeSectionOrder` check the sections of 10.2. `Docs.FenceLanguage`, `Docs.GuideContents` and `Docs.ReleaseNoteMissingSection` check 10.3, 10.4 and 12.5. |
@@ -104,19 +104,24 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 ### The standards of a package <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#write-the-standards-with-init-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
 ```gleam
-import dream_quality/command.{run_command}
+import dream_quality/command.{run_command_line}
 import dream_quality/standards.{
-  add_package, create_standards, set_agent_document, set_baseline, set_document,
+  type Standards, add_package, create_standards, set_agent_document,
+  set_baseline, set_document,
 }
 import dream_standards.{create_dream_standards}
 
 pub fn main() -> Nil {
+  run_command_line(create_shop_standards())
+}
+
+/// The standards of the package, for `main`.
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_document("STANDARDS.md")
   |> set_baseline("standards_baseline")
   |> set_agent_document("AGENTS.md")
-  |> run_command
 }
 ```
 
@@ -154,7 +159,7 @@ No problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_r
 
 ```gleam
 import dream_quality.{set_exclude, set_severity}
-import dream_quality/command.{run_command}
+import dream_quality/command.{run_command_line}
 import dream_quality/severity.{Off, Warn}
 import dream_quality/standards.{
   type Standards, add_package, create_standards, set_agent_document,
@@ -167,13 +172,13 @@ import dream_standards.{
 }
 
 pub fn main() -> Nil {
-  run_command(get_standards())
+  run_command_line(create_shop_standards())
 }
 
 /// The standards of a team outside Dream: a nested case and a function with
 /// many paths are warnings, the tests can drop a reason, and the rules about
 /// names and Dream packages are off.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(no_nested_case() |> set_severity(Warn))
@@ -219,7 +224,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "a76cb9efd40afbddecd871ba4ed437cbb50632d0" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "9cb49721b2eb8e5157b6fca9e28571c650e0bfcd" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 

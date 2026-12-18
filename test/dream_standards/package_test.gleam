@@ -65,6 +65,7 @@ pub fn tests() {
           "Modules.NoModuleAndFolder",
           "Modules.InternalFolders",
           "Modules.HiddenOutsideInternal",
+          "Api.NoInternalAttribute",
           "Modules.Order",
           "Lint.NoErrorDiscard",
           "Lint.NoDroppedError",
@@ -77,6 +78,7 @@ pub fn tests() {
           "Functions.NoFixedOption",
           "Functions.NoFixedText",
           "Imports.Forbidden",
+          "Tests.NoHiddenCode",
           "Tests.NoLostAssertion",
           "Tests.NoComparedBool",
           "Tests.OneMatcherPerFile",
@@ -136,7 +138,7 @@ pub fn tests() {
           "Docs.SpeakWellOfOthers",
           "Git.CorrectLabels",
         ])
-        |> or_fail_with("Expected the 95 rules of the package")
+        |> or_fail_with("Expected the 97 rules of the package")
       },
     ),
     it("makes each rule an error", fn() {
@@ -149,7 +151,7 @@ pub fn tests() {
       // Assert
       severities
       |> should
-      |> be_equal(repeat(severity.Error, 95))
+      |> be_equal(repeat(severity.Error, 97))
       |> or_fail_with("Expected each rule to be an error")
     }),
     it("links each rule to the text at the version of the package", fn() {
@@ -191,6 +193,7 @@ pub fn tests() {
         Some(page <> "#53-split-by-responsibility-never-by-length"),
         Some(page <> "#54-hidden-code-goes-under-internal"),
         Some(page <> "#54-hidden-code-goes-under-internal"),
+        Some(page <> "#54-hidden-code-goes-under-internal"),
         Some(page <> "#55-order-in-a-file"),
         Some(page <> "#61-never-drop-a-reason"),
         Some(page <> "#61-never-drop-a-reason"),
@@ -202,6 +205,7 @@ pub fn tests() {
         Some(page <> "#82-then-what-does-the-work-then-labels"),
         Some(page <> "#83-build-with-a-pipe-end-with-one-call"),
         Some(page <> "#88-pass-values-not-names-in-text"),
+        Some(page <> "#91-test-as-a-user"),
         Some(page <> "#91-test-as-a-user"),
         Some(page <> "#92-each-test-is-written-out"),
         Some(page <> "#94-every-assertion-is-a-matcher"),
@@ -592,6 +596,7 @@ pub fn tests() {
         1,
         1,
         2,
+        2,
         0,
         2,
         2,
@@ -604,6 +609,7 @@ pub fn tests() {
         2,
         2,
         2,
+        1,
         1,
         1,
         1,

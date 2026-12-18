@@ -6,7 +6,7 @@ import dream_quality/standards.{
 import dream_standards.{create_dream_standards, no_hidden_imports_in_tests}
 
 /// The Dream standards, with `Imports.Forbidden` as a warning.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(no_hidden_imports_in_tests() |> set_severity(Warn))

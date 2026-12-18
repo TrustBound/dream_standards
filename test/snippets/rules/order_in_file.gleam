@@ -6,7 +6,7 @@ import dream_quality/standards.{
 import dream_standards.{create_dream_standards, order_in_file}
 
 /// The Dream standards, with `Modules.Order` as a warning.
-pub fn get_standards() -> Standards {
+pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
   |> set_rule(order_in_file() |> set_severity(Warn))

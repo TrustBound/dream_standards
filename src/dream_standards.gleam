@@ -23,7 +23,8 @@ import dream_quality/rules/git.{
 import dream_quality/rules/hidden_modules
 import dream_quality/rules/imports
 import dream_quality/rules/modules.{
-  Imports, PrivateFunctions, PublicFunctions, Types, forbidden_imports,
+  Imports, OpaqueTypeAccess, OwnPackageOnly, PrivateFunctions, PublicFunctions,
+  Types, forbidden_imports, set_internal_callers,
 }
 import dream_quality/rules/names.{banned_first_words, banned_words}
 import dream_quality/rules/tests.{set_optional_sections}
@@ -147,7 +148,7 @@ const own_projects = [
 /// Creates the rule package with all rules of the Dream Ecosystem Standards
 /// that Dream Quality can prove today. Each rule is an error.
 ///
-/// Returns the package `dream_standards` with 38 rules, in the order of the
+/// Returns the package `dream_standards` with 97 rules, in the order of the
 /// text: from `Lint.BannedCalls` for rule 2.2 to
 /// `Imports.ForbiddenDevelopmentDependencies` for rule 12.6. The guide
 /// "Check a package" lists each one.
@@ -155,19 +156,24 @@ const own_projects = [
 /// ### The standards of a package <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
-/// import dream_quality/command.{run_command}
+/// import dream_quality/command.{run_command_line}
 /// import dream_quality/standards.{
-///   add_package, create_standards, set_agent_document, set_baseline, set_document,
+///   type Standards, add_package, create_standards, set_agent_document,
+///   set_baseline, set_document,
 /// }
 /// import dream_standards.{create_dream_standards}
 ///
 /// pub fn main() -> Nil {
+///   run_command_line(create_shop_standards())
+/// }
+///
+/// /// The standards of the package, for `main`.
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_document("STANDARDS.md")
 ///   |> set_baseline("standards_baseline")
 ///   |> set_agent_document("AGENTS.md")
-///   |> run_command
 /// }
 /// ```
 pub fn create_dream_standards() -> RulePackage {
@@ -197,6 +203,7 @@ pub fn create_dream_standards() -> RulePackage {
     no_module_and_folder(),
     internal_folders(),
     no_hidden_outside_internal(),
+    no_internal_attribute(),
     order_in_file(),
     no_error_discard(),
     no_dropped_error(),
@@ -209,6 +216,7 @@ pub fn create_dream_standards() -> RulePackage {
     no_fixed_option(),
     no_fixed_text(),
     no_hidden_imports_in_tests(),
+    no_hidden_code(),
     no_lost_assertion(),
     no_compared_bool(),
     one_matcher_per_file(),
@@ -279,7 +287,7 @@ pub fn create_dream_standards() -> RulePackage {
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude, set_severity}
-/// import dream_quality/command.{run_command}
+/// import dream_quality/command.{run_command_line}
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_agent_document,
@@ -292,13 +300,13 @@ pub fn create_dream_standards() -> RulePackage {
 /// }
 ///
 /// pub fn main() -> Nil {
-///   run_command(get_standards())
+///   run_command_line(create_shop_standards())
 /// }
 ///
 /// /// The standards of a team outside Dream: a nested case and a function with
 /// /// many paths are warnings, the tests can drop a reason, and the rules about
 /// /// names and Dream packages are off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_nested_case() |> set_severity(Warn))
@@ -329,7 +337,7 @@ pub fn no_nested_case() -> Rule {
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude, set_severity}
-/// import dream_quality/command.{run_command}
+/// import dream_quality/command.{run_command_line}
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_agent_document,
@@ -342,13 +350,13 @@ pub fn no_nested_case() -> Rule {
 /// }
 ///
 /// pub fn main() -> Nil {
-///   run_command(get_standards())
+///   run_command_line(create_shop_standards())
 /// }
 ///
 /// /// The standards of a team outside Dream: a nested case and a function with
 /// /// many paths are warnings, the tests can drop a reason, and the rules about
 /// /// names and Dream packages are off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_nested_case() |> set_severity(Warn))
@@ -387,7 +395,7 @@ pub fn no_error_discard() -> Rule {
 /// import dream_standards.{create_dream_standards, no_dropped_error}
 ///
 /// /// The Dream standards, where the tests can drop a reason.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_dropped_error() |> set_exclude(["test/**"]))
@@ -418,7 +426,7 @@ pub fn no_dropped_error() -> Rule {
 /// import dream_standards.{create_dream_standards, no_inspected_error}
 ///
 /// /// The Dream standards, where the command line is a system boundary.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_inspected_error() |> set_exclude(["src/cli/**"]))
@@ -447,7 +455,7 @@ pub fn no_inspected_error() -> Rule {
 /// import dream_standards.{bool_prefix, create_dream_standards}
 ///
 /// /// The Dream standards, with `Functions.BoolPrefix` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(bool_prefix() |> set_severity(Off))
@@ -469,7 +477,7 @@ pub fn bool_prefix() -> Rule {
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude, set_severity}
-/// import dream_quality/command.{run_command}
+/// import dream_quality/command.{run_command_line}
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_agent_document,
@@ -482,13 +490,13 @@ pub fn bool_prefix() -> Rule {
 /// }
 ///
 /// pub fn main() -> Nil {
-///   run_command(get_standards())
+///   run_command_line(create_shop_standards())
 /// }
 ///
 /// /// The standards of a team outside Dream: a nested case and a function with
 /// /// many paths are warnings, the tests can drop a reason, and the rules about
 /// /// names and Dream packages are off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_nested_case() |> set_severity(Warn))
@@ -520,7 +528,7 @@ pub fn no_module_prefix() -> Rule {
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude, set_severity}
-/// import dream_quality/command.{run_command}
+/// import dream_quality/command.{run_command_line}
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_agent_document,
@@ -533,13 +541,13 @@ pub fn no_module_prefix() -> Rule {
 /// }
 ///
 /// pub fn main() -> Nil {
-///   run_command(get_standards())
+///   run_command_line(create_shop_standards())
 /// }
 ///
 /// /// The standards of a team outside Dream: a nested case and a function with
 /// /// many paths are warnings, the tests can drop a reason, and the rules about
 /// /// names and Dream packages are off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_nested_case() |> set_severity(Warn))
@@ -573,7 +581,7 @@ pub fn dependency_levels() -> Rule {
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude, set_severity}
-/// import dream_quality/command.{run_command}
+/// import dream_quality/command.{run_command_line}
 /// import dream_quality/severity.{Off, Warn}
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_agent_document,
@@ -586,13 +594,13 @@ pub fn dependency_levels() -> Rule {
 /// }
 ///
 /// pub fn main() -> Nil {
-///   run_command(get_standards())
+///   run_command_line(create_shop_standards())
 /// }
 ///
 /// /// The standards of a team outside Dream: a nested case and a function with
 /// /// many paths are warnings, the tests can drop a reason, and the rules about
 /// /// names and Dream packages are off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_nested_case() |> set_severity(Warn))
@@ -631,7 +639,7 @@ pub fn forbidden_development_dependencies() -> Rule {
 /// import dream_standards.{create_dream_standards, no_global_state}
 ///
 /// /// The Dream standards, with `Lint.BannedCalls` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_global_state() |> set_severity(Warn))
@@ -665,7 +673,7 @@ pub fn no_global_state() -> Rule {
 ///
 /// /// The Dream standards, for a team that reviews new functions in another
 /// /// way.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(look_for_existing() |> set_severity(Off))
@@ -707,7 +715,7 @@ pub fn look_for_existing() -> Rule {
 /// import dream_standards.{create_dream_standards, no_paired_options}
 ///
 /// /// The Dream standards, with `Types.NoPairedOptions` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_paired_options() |> set_severity(Warn))
@@ -738,7 +746,7 @@ pub fn no_paired_options() -> Rule {
 /// import dream_standards.{create_dream_standards, no_anonymous_logic}
 ///
 /// /// The Dream standards, with `Lint.NoAnonymousLogic` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_anonymous_logic() |> set_severity(Warn))
@@ -770,7 +778,7 @@ pub fn no_anonymous_logic() -> Rule {
 /// import dream_standards.{create_dream_standards, no_kept_capture}
 ///
 /// /// The Dream standards, with `Lint.NoKeptCapture` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_kept_capture() |> set_severity(Warn))
@@ -805,7 +813,7 @@ pub fn no_kept_capture() -> Rule {
 ///
 /// /// The Dream standards, for a team that reviews its closures in another
 /// /// way.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(closure_exception() |> set_severity(Off))
@@ -846,7 +854,7 @@ pub fn closure_exception() -> Rule {
 /// import dream_standards.{create_dream_standards, few_paths}
 ///
 /// /// The Dream standards, with `Functions.FewPaths` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(few_paths() |> set_severity(Warn))
@@ -876,7 +884,7 @@ pub fn few_paths() -> Rule {
 /// import dream_standards.{create_dream_standards, no_hidden_unused_parameter}
 ///
 /// /// The Dream standards, with `Lint.NoHiddenUnusedParameter` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_hidden_unused_parameter() |> set_severity(Warn))
@@ -905,7 +913,7 @@ pub fn no_hidden_unused_parameter() -> Rule {
 /// import dream_standards.{create_dream_standards, no_panic}
 ///
 /// /// The Dream standards, with `Lint.NoPanic` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_panic() |> set_severity(Warn))
@@ -935,7 +943,7 @@ pub fn no_panic() -> Rule {
 /// import dream_standards.{create_dream_standards, no_let_assert}
 ///
 /// /// The Dream standards, with `Lint.NoLetAssert` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_let_assert() |> set_severity(Warn))
@@ -965,7 +973,7 @@ pub fn no_let_assert() -> Rule {
 /// import dream_standards.{create_dream_standards, no_assert}
 ///
 /// /// The Dream standards, with `Lint.NoAssert` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_assert() |> set_severity(Warn))
@@ -995,7 +1003,7 @@ pub fn no_assert() -> Rule {
 /// import dream_standards.{create_dream_standards, no_todo}
 ///
 /// /// The Dream standards, with `Lint.NoTodo` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_todo() |> set_severity(Warn))
@@ -1025,7 +1033,7 @@ pub fn no_todo() -> Rule {
 /// import dream_standards.{create_dream_standards, no_echo}
 ///
 /// /// The Dream standards, with `Lint.NoEcho` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_echo() |> set_severity(Warn))
@@ -1057,7 +1065,7 @@ pub fn no_echo() -> Rule {
 /// import dream_standards.{create_dream_standards, no_property_without_get}
 ///
 /// /// The Dream standards, with `Naming.NoPropertyWithoutGet` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_property_without_get() |> set_severity(Warn))
@@ -1089,7 +1097,7 @@ pub fn no_property_without_get() -> Rule {
 /// import dream_standards.{create_dream_standards, no_short_words}
 ///
 /// /// The Dream standards, with `Naming.BannedWords` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_short_words() |> set_severity(Warn))
@@ -1120,7 +1128,7 @@ pub fn no_short_words() -> Rule {
 /// import dream_standards.{create_dream_standards, no_empty_verbs}
 ///
 /// /// The Dream standards, with `Naming.BannedFirstWords` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_empty_verbs() |> set_severity(Warn))
@@ -1150,7 +1158,7 @@ pub fn no_empty_verbs() -> Rule {
 /// import dream_standards.{create_dream_standards, no_needless_qualification}
 ///
 /// /// The Dream standards, with `Imports.NoNeedlessQualification` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_needless_qualification() |> set_severity(Warn))
@@ -1181,7 +1189,7 @@ pub fn no_needless_qualification() -> Rule {
 /// import dream_standards.{create_dream_standards, no_module_and_folder}
 ///
 /// /// The Dream standards, with `Modules.NoModuleAndFolder` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_module_and_folder() |> set_severity(Warn))
@@ -1210,7 +1218,7 @@ pub fn no_module_and_folder() -> Rule {
 /// import dream_standards.{create_dream_standards, internal_folders}
 ///
 /// /// The Dream standards, with `Modules.InternalFolders` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(internal_folders() |> set_severity(Warn))
@@ -1239,7 +1247,7 @@ pub fn internal_folders() -> Rule {
 /// import dream_standards.{create_dream_standards, order_in_file}
 ///
 /// /// The Dream standards, with `Modules.Order` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(order_in_file() |> set_severity(Warn))
@@ -1270,7 +1278,7 @@ pub fn order_in_file() -> Rule {
 /// import dream_standards.{client_place, create_dream_standards}
 ///
 /// /// The Dream standards, with `Functions.ClientPlace` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(client_place() |> set_severity(Off))
@@ -1301,7 +1309,7 @@ pub fn client_place() -> Rule {
 /// import dream_standards.{create_dream_standards, no_fixed_option}
 ///
 /// /// The Dream standards, with `Functions.NoFixedOption` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_fixed_option() |> set_severity(Warn))
@@ -1331,7 +1339,7 @@ pub fn no_fixed_option() -> Rule {
 /// import dream_standards.{create_dream_standards, no_fixed_text}
 ///
 /// /// The Dream standards, with `Functions.NoFixedText` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_fixed_text() |> set_severity(Warn))
@@ -1361,7 +1369,7 @@ pub fn no_fixed_text() -> Rule {
 /// import dream_standards.{create_dream_standards, no_hidden_imports_in_tests}
 ///
 /// /// The Dream standards, with `Imports.Forbidden` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_hidden_imports_in_tests() |> set_severity(Warn))
@@ -1372,6 +1380,38 @@ pub fn no_hidden_imports_in_tests() -> Rule {
   |> set_include(["test/**"])
   |> set_why(
     "Tests call the public API, the way that a user does. They do not test private functions, and they do not call modules under `internal/`.",
+  )
+  |> set_link(text_url <> "#91-test-as-a-user")
+}
+
+/// Creates the rule of rule 9.1 for the rest of the hidden code: a test
+/// uses no item with `@internal`, and calls no hidden module or Erlang
+/// file of `internal/` with `@external`.
+///
+/// Returns `Tests.NoHiddenCode`, with its include `test/**`. The hidden
+/// modules come from `internal_modules` in `gleam.toml`, or `internal/`
+/// when the line is not there.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_hidden_code.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_exclude}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_hidden_code}
+///
+/// /// The Dream standards, for a team whose fixtures call hidden code.
+/// pub fn create_shop_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_hidden_code() |> set_exclude(["test/fixtures/**"]))
+/// }
+/// ```
+pub fn no_hidden_code() -> Rule {
+  tests.no_hidden_code()
+  |> set_why(
+    "A test does not use an `@internal` item, and does not call a hidden module or an Erlang file under `internal/` with `@external`.",
   )
   |> set_link(text_url <> "#91-test-as-a-user")
 }
@@ -1393,7 +1433,7 @@ pub fn no_hidden_imports_in_tests() -> Rule {
 /// import dream_standards.{create_dream_standards, no_lost_assertion}
 ///
 /// /// The Dream standards, with `Tests.NoLostAssertion` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_lost_assertion() |> set_severity(Warn))
@@ -1424,7 +1464,7 @@ pub fn no_lost_assertion() -> Rule {
 /// import dream_standards.{create_dream_standards, no_compared_bool}
 ///
 /// /// The Dream standards, with `Tests.NoComparedBool` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_compared_bool() |> set_severity(Warn))
@@ -1457,7 +1497,7 @@ pub fn no_compared_bool() -> Rule {
 /// import dream_standards.{create_dream_standards, one_matcher_per_file}
 ///
 /// /// The Dream standards, with `Tests.OneMatcherPerFile` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(one_matcher_per_file() |> set_severity(Warn))
@@ -1489,7 +1529,7 @@ pub fn one_matcher_per_file() -> Rule {
 /// import dream_standards.{create_dream_standards, test_file_for_module}
 ///
 /// /// The Dream standards, with `Tests.TestFileForModule` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(test_file_for_module() |> set_severity(Warn))
@@ -1522,7 +1562,7 @@ pub fn test_file_for_module() -> Rule {
 /// import dream_standards.{arrange_act_assert, create_dream_standards}
 ///
 /// /// The Dream standards, with `Tests.ArrangeActAssert` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(arrange_act_assert() |> set_severity(Warn))
@@ -1561,7 +1601,7 @@ pub fn arrange_act_assert() -> Rule {
 /// import dream_standards.{create_dream_standards, module_doc}
 ///
 /// /// The Dream standards, with `Docs.ModuleDoc` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(module_doc() |> set_severity(Warn))
@@ -1589,7 +1629,7 @@ pub fn module_doc() -> Rule {
 /// import dream_standards.{create_dream_standards, function_doc}
 ///
 /// /// The Dream standards, with `Docs.FunctionDoc` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(function_doc() |> set_severity(Warn))
@@ -1618,7 +1658,7 @@ pub fn function_doc() -> Rule {
 /// import dream_standards.{create_dream_standards, type_doc}
 ///
 /// /// The Dream standards, with `Docs.TypeDoc` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(type_doc() |> set_severity(Warn))
@@ -1649,7 +1689,7 @@ pub fn type_doc() -> Rule {
 /// import dream_standards.{constructor_doc, create_dream_standards}
 ///
 /// /// The Dream standards, with `Docs.ConstructorDoc` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(constructor_doc() |> set_severity(Warn))
@@ -1679,7 +1719,7 @@ pub fn constructor_doc() -> Rule {
 /// import dream_standards.{constant_doc, create_dream_standards}
 ///
 /// /// The Dream standards, with `Docs.ConstantDoc` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(constant_doc() |> set_severity(Warn))
@@ -1710,7 +1750,7 @@ pub fn constant_doc() -> Rule {
 /// import dream_standards.{create_dream_standards, function_example}
 ///
 /// /// The Dream standards, with `Docs.FunctionExample` as a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(function_example() |> set_severity(Warn))
@@ -1741,7 +1781,7 @@ pub fn function_example() -> Rule {
 /// import dream_standards.{commit_title, create_dream_standards}
 ///
 /// /// The Dream standards, where a title in another form is a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(commit_title() |> set_severity(Warn))
@@ -1776,7 +1816,7 @@ pub fn commit_title() -> Rule {
 ///
 /// /// The Dream standards, with the guidance of a team that writes its
 /// /// messages in the terminal.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(
@@ -1824,7 +1864,7 @@ pub fn commit_sections() -> Rule {
 /// import dream_standards.{blank_line_after_title, create_dream_standards}
 ///
 /// /// The Dream standards, for a team whose tool writes the body itself.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(blank_line_after_title() |> set_severity(Off))
@@ -1851,7 +1891,7 @@ pub fn blank_line_after_title() -> Rule {
 /// import dream_standards.{create_dream_standards, reason_in_why}
 ///
 /// /// The Dream standards, for a team that reviews its messages in another way.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(reason_in_why() |> set_severity(Off))
@@ -1892,7 +1932,7 @@ pub fn reason_in_why() -> Rule {
 /// import dream_standards.{create_dream_standards, title_names_subject}
 ///
 /// /// The Dream standards, for a team that reviews its titles in another way.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(title_names_subject() |> set_severity(Off))
@@ -1934,7 +1974,7 @@ pub fn title_names_subject() -> Rule {
 /// import dream_standards.{create_dream_standards, humor_in_note}
 ///
 /// /// The Dream standards, for a team that reviews its messages in another way.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(humor_in_note() |> set_severity(Off))
@@ -1977,7 +2017,7 @@ pub fn humor_in_note() -> Rule {
 /// import dream_standards.{commit_section_order, create_dream_standards}
 ///
 /// /// The Dream standards, where a heading out of order is a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(commit_section_order() |> set_severity(Warn))
@@ -2008,7 +2048,7 @@ pub fn commit_section_order() -> Rule {
 /// import dream_standards.{create_dream_standards, empty_commit_sections}
 ///
 /// /// The Dream standards, where an empty section is a warning.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(empty_commit_sections() |> set_severity(Warn))
@@ -2039,7 +2079,7 @@ pub fn empty_commit_sections() -> Rule {
 /// import dream_standards.{create_dream_standards, text_before_sections}
 ///
 /// /// The Dream standards, where text before the first heading is allowed.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(text_before_sections() |> set_severity(Off))
@@ -2068,7 +2108,7 @@ pub fn text_before_sections() -> Rule {
 /// import dream_standards.{create_dream_standards, no_function_result}
 ///
 /// /// The Dream standards, with `Api.NoFunctionResult` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_function_result() |> set_severity(Off))
@@ -2097,7 +2137,7 @@ pub fn no_function_result() -> Rule {
 /// import dream_standards.{create_dream_standards, no_get_from_storage}
 ///
 /// /// The Dream standards, with `Naming.NoGetFromStorage` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_get_from_storage() |> set_severity(Off))
@@ -2124,7 +2164,7 @@ pub fn no_get_from_storage() -> Rule {
 /// import dream_standards.{create_dream_standards, no_hidden_outside_internal}
 ///
 /// /// The Dream standards, with `Modules.HiddenOutsideInternal` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_hidden_outside_internal() |> set_severity(Off))
@@ -2134,6 +2174,41 @@ pub fn no_hidden_outside_internal() -> Rule {
   hidden_modules.no_hidden_outside_internal()
   |> set_why(
     "Gleam has only `pub`. By default, Gleam treats `src/<package>/internal/` as hidden, so `gleam.toml` needs no `internal_modules` line.",
+  )
+  |> set_link(text_url <> "#54-hidden-code-goes-under-internal")
+}
+
+/// Creates the rule of rule 5.4 and 7.5 for `@internal`: it is only for a
+/// function or a constant that must stay in the module of an opaque type.
+///
+/// Returns `Api.NoInternalAttribute` with `OpaqueTypeAccess` and
+/// `OwnPackageOnly`, because no Dream package calls the `@internal` code of
+/// another package. It reports `@internal` in a hidden module, an item
+/// that can move to a hidden module, and a function or a constant that only
+/// tests use.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_internal_attribute.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality/rules/modules.{AnyPackage, set_internal_callers}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, no_internal_attribute}
+///
+/// /// The Dream standards, for a package whose @internal code another
+/// /// package calls.
+/// pub fn create_shop_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(no_internal_attribute() |> set_internal_callers(AnyPackage))
+/// }
+/// ```
+pub fn no_internal_attribute() -> Rule {
+  modules.no_internal_attribute(allow: OpaqueTypeAccess)
+  |> set_internal_callers(OwnPackageOnly)
+  |> set_why(
+    "`@internal` is only for a function or a constant that must stay in the module of an opaque type: only that module can build or read the type, and another module of the package needs it. No package calls the `@internal` code of another package.",
   )
   |> set_link(text_url <> "#54-hidden-code-goes-under-internal")
 }
@@ -2153,7 +2228,7 @@ pub fn no_hidden_outside_internal() -> Rule {
 /// import dream_standards.{create_dream_standards, no_text_error}
 ///
 /// /// The Dream standards, with `Api.NoTextError` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_text_error() |> set_severity(Off))
@@ -2182,7 +2257,7 @@ pub fn no_text_error() -> Rule {
 /// import dream_standards.{create_dream_standards, no_nil_error}
 ///
 /// /// The Dream standards, with `Api.NoNilError` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_nil_error() |> set_severity(Off))
@@ -2211,7 +2286,7 @@ pub fn no_nil_error() -> Rule {
 /// import dream_standards.{create_dream_standards, shared_error}
 ///
 /// /// The Dream standards, with `Api.SharedError` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(shared_error() |> set_severity(Off))
@@ -2244,7 +2319,7 @@ pub fn shared_error() -> Rule {
 /// import dream_standards.{create_dream_standards, no_hidden_type}
 ///
 /// /// The Dream standards, with `Api.NoHiddenType` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_hidden_type() |> set_severity(Off))
@@ -2273,7 +2348,7 @@ pub fn no_hidden_type() -> Rule {
 /// import dream_standards.{create_dream_standards, readme_sections}
 ///
 /// /// The Dream standards, with `Docs.ReadmeMissingSection` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(readme_sections() |> set_severity(Off))
@@ -2300,7 +2375,7 @@ pub fn readme_sections() -> Rule {
 /// import dream_standards.{create_dream_standards, readme_extra_sections}
 ///
 /// /// The Dream standards, with `Docs.ReadmeExtraSection` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(readme_extra_sections() |> set_severity(Off))
@@ -2327,7 +2402,7 @@ pub fn readme_extra_sections() -> Rule {
 /// import dream_standards.{create_dream_standards, readme_section_order}
 ///
 /// /// The Dream standards, with `Docs.ReadmeSectionOrder` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(readme_section_order() |> set_severity(Off))
@@ -2354,7 +2429,7 @@ pub fn readme_section_order() -> Rule {
 /// import dream_standards.{create_dream_standards, fence_language}
 ///
 /// /// The Dream standards, with `Docs.FenceLanguage` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(fence_language() |> set_severity(Off))
@@ -2381,7 +2456,7 @@ pub fn fence_language() -> Rule {
 /// import dream_standards.{create_dream_standards, guide_contents}
 ///
 /// /// The Dream standards, with `Docs.GuideContents` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(guide_contents() |> set_severity(Off))
@@ -2410,7 +2485,7 @@ pub fn guide_contents() -> Rule {
 /// import dream_standards.{create_dream_standards, no_anonymous_fun}
 ///
 /// /// The Dream standards, with `Erlang.NoAnonymousFun` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_anonymous_fun() |> set_severity(Off))
@@ -2439,7 +2514,7 @@ pub fn no_anonymous_fun() -> Rule {
 /// import dream_standards.{branch_name, create_dream_standards}
 ///
 /// /// The Dream standards, with `Git.BranchName` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(branch_name() |> set_severity(Off))
@@ -2468,7 +2543,7 @@ pub fn branch_name() -> Rule {
 /// import dream_standards.{create_dream_standards, pull_request_label}
 ///
 /// /// The Dream standards, with `Git.PullRequestLabel` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(pull_request_label() |> set_severity(Off))
@@ -2495,7 +2570,7 @@ pub fn pull_request_label() -> Rule {
 /// import dream_standards.{create_dream_standards, necessary_files}
 ///
 /// /// The Dream standards, with `Files.Necessary` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(necessary_files() |> set_severity(Off))
@@ -2522,7 +2597,7 @@ pub fn necessary_files() -> Rule {
 /// import dream_standards.{create_dream_standards, forbidden_files}
 ///
 /// /// The Dream standards, with `Git.ForbiddenFiles` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(forbidden_files() |> set_severity(Off))
@@ -2549,7 +2624,7 @@ pub fn forbidden_files() -> Rule {
 /// import dream_standards.{create_dream_standards, forbidden_files_ignored}
 ///
 /// /// The Dream standards, with `Git.ForbiddenFilesIgnored` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(forbidden_files_ignored() |> set_severity(Off))
@@ -2576,7 +2651,7 @@ pub fn forbidden_files_ignored() -> Rule {
 /// import dream_standards.{create_dream_standards, release_note_sections}
 ///
 /// /// The Dream standards, with `Docs.ReleaseNoteMissingSection` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(release_note_sections() |> set_severity(Off))
@@ -2605,7 +2680,7 @@ pub fn release_note_sections() -> Rule {
 /// import dream_standards.{create_dream_standards, no_git_dependencies}
 ///
 /// /// The Dream standards, with `Imports.NoGitDependency` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_git_dependencies() |> set_severity(Off))
@@ -2634,7 +2709,7 @@ pub fn no_git_dependencies() -> Rule {
 /// import dream_standards.{create_dream_standards, no_path_dependencies}
 ///
 /// /// The Dream standards, with `Imports.NoPathDependency` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_path_dependencies() |> set_severity(Off))
@@ -2664,7 +2739,7 @@ pub fn no_path_dependencies() -> Rule {
 /// import dream_standards.{create_dream_standards, no_dropped_reason}
 ///
 /// /// The Dream standards, with `Errors.NoDroppedReason` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_dropped_reason() |> set_severity(Off))
@@ -2705,7 +2780,7 @@ pub fn no_dropped_reason() -> Rule {
 /// import dream_standards.{create_dream_standards, error_text_at_boundary}
 ///
 /// /// The Dream standards, with `Errors.TextAtBoundary` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(error_text_at_boundary() |> set_severity(Off))
@@ -2747,7 +2822,7 @@ pub fn error_text_at_boundary() -> Rule {
 /// import dream_standards.{create_dream_standards, full_words}
 ///
 /// /// The Dream standards, with `Naming.FullWords` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(full_words() |> set_severity(Off))
@@ -2788,7 +2863,7 @@ pub fn full_words() -> Rule {
 /// import dream_standards.{correct_verb, create_dream_standards}
 ///
 /// /// The Dream standards, with `Naming.CorrectVerb` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(correct_verb() |> set_severity(Off))
@@ -2827,7 +2902,7 @@ pub fn correct_verb() -> Rule {
 /// import dream_standards.{create_dream_standards, prefix_proposal}
 ///
 /// /// The Dream standards, with `Naming.PrefixProposal` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(prefix_proposal() |> set_severity(Off))
@@ -2868,7 +2943,7 @@ pub fn prefix_proposal() -> Rule {
 /// import dream_standards.{create_dream_standards, no_warnings}
 ///
 /// /// The Dream standards, with `Code.NoWarnings` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(no_warnings() |> set_severity(Off))
@@ -2908,7 +2983,7 @@ pub fn no_warnings() -> Rule {
 /// import dream_standards.{create_dream_standards, formatted}
 ///
 /// /// The Dream standards, with `Code.Formatted` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(formatted() |> set_severity(Off))
@@ -2946,7 +3021,7 @@ pub fn formatted() -> Rule {
 /// import dream_standards.{argument_order, create_dream_standards}
 ///
 /// /// The Dream standards, with `Api.ArgumentOrder` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(argument_order() |> set_severity(Off))
@@ -2988,7 +3063,7 @@ pub fn argument_order() -> Rule {
 /// import dream_standards.{create_dream_standards, optional_facts_in_pipe}
 ///
 /// /// The Dream standards, with `Api.OptionalFactsInPipe` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(optional_facts_in_pipe() |> set_severity(Off))
@@ -3029,7 +3104,7 @@ pub fn optional_facts_in_pipe() -> Rule {
 /// import dream_standards.{create_dream_standards, each_fact_once}
 ///
 /// /// The Dream standards, with `Api.EachFactOnce` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(each_fact_once() |> set_severity(Off))
@@ -3070,7 +3145,7 @@ pub fn each_fact_once() -> Rule {
 /// import dream_standards.{create_dream_standards, mistake_does_not_compile}
 ///
 /// /// The Dream standards, with `Api.MistakeDoesNotCompile` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(mistake_does_not_compile() |> set_severity(Off))
@@ -3111,7 +3186,7 @@ pub fn mistake_does_not_compile() -> Rule {
 /// import dream_standards.{create_dream_standards, public_has_use}
 ///
 /// /// The Dream standards, with `Api.PublicHasUse` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(public_has_use() |> set_severity(Off))
@@ -3154,7 +3229,7 @@ pub fn public_has_use() -> Rule {
 /// import dream_standards.{create_dream_standards, written_out}
 ///
 /// /// The Dream standards, with `Tests.WrittenOut` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(written_out() |> set_severity(Off))
@@ -3195,7 +3270,7 @@ pub fn written_out() -> Rule {
 /// import dream_standards.{create_dream_standards, name_states_behavior}
 ///
 /// /// The Dream standards, with `Tests.NameStatesBehavior` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(name_states_behavior() |> set_severity(Off))
@@ -3238,7 +3313,7 @@ pub fn name_states_behavior() -> Rule {
 /// import dream_standards.{assertion_is_matcher, create_dream_standards}
 ///
 /// /// The Dream standards, with `Tests.AssertionIsMatcher` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(assertion_is_matcher() |> set_severity(Off))
@@ -3277,7 +3352,7 @@ pub fn assertion_is_matcher() -> Rule {
 /// import dream_standards.{attack_the_code, create_dream_standards}
 ///
 /// /// The Dream standards, with `Tests.AttackTheCode` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(attack_the_code() |> set_severity(Off))
@@ -3318,7 +3393,7 @@ pub fn attack_the_code() -> Rule {
 /// import dream_standards.{create_dream_standards, fails_on_old_code}
 ///
 /// /// The Dream standards, with `Tests.FailsOnOldCode` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(fails_on_old_code() |> set_severity(Off))
@@ -3357,7 +3432,7 @@ pub fn fails_on_old_code() -> Rule {
 /// import dream_standards.{create_dream_standards, full_coverage}
 ///
 /// /// The Dream standards, with `Tests.FullCoverage` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(full_coverage() |> set_severity(Off))
@@ -3397,7 +3472,7 @@ pub fn full_coverage() -> Rule {
 /// import dream_standards.{create_dream_standards, tested_block}
 ///
 /// /// The Dream standards, with `Docs.TestedBlock` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(tested_block() |> set_severity(Off))
@@ -3438,7 +3513,7 @@ pub fn tested_block() -> Rule {
 /// import dream_standards.{changelog_entry, create_dream_standards}
 ///
 /// /// The Dream standards, with `Docs.ChangelogEntry` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(changelog_entry() |> set_severity(Off))
@@ -3479,7 +3554,7 @@ pub fn changelog_entry() -> Rule {
 /// import dream_standards.{create_dream_standards, speak_well_of_others}
 ///
 /// /// The Dream standards, with `Docs.SpeakWellOfOthers` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(speak_well_of_others() |> set_severity(Off))
@@ -3520,7 +3595,7 @@ pub fn speak_well_of_others() -> Rule {
 /// import dream_standards.{correct_labels, create_dream_standards}
 ///
 /// /// The Dream standards, with `Git.CorrectLabels` off.
-/// pub fn get_standards() -> Standards {
+/// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
 ///   |> set_rule(correct_labels() |> set_severity(Off))
