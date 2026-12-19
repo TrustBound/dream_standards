@@ -35,7 +35,7 @@
 {"rule":"Exceptions.Repeated","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Exceptions.UnknownRule","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Exceptions.Unused","severity":"error","settings":{},"include":[],"exclude":[]}
-{"rule":"Files.Necessary","severity":"error","settings":{"paths":["README.md","LICENSE","CHANGELOG.md","CONTRIBUTING.md","CODE_OF_CONDUCT.md","SECURITY.md","docs/guides/","releases/release-*.md","Makefile",".github/workflows/",".gitignore"]},"include":[],"exclude":[]}
+{"rule":"Files.NecessaryFiles","severity":"error","settings":{"paths":["README.md","LICENSE","CHANGELOG.md","CONTRIBUTING.md","CODE_OF_CONDUCT.md","SECURITY.md","docs/guides/","releases/release-*.md","Makefile",".github/workflows/",".gitignore"]},"include":[],"exclude":[]}
 {"rule":"Functions.BoolPrefix","severity":"error","settings":{"prefixes":["is_","has_"]},"include":[],"exclude":[]}
 {"rule":"Functions.ClientPlace","severity":"error","settings":{"types":["Connection","Client","Server"],"place":["last"]},"include":[],"exclude":[]}
 {"rule":"Functions.ClosureException","severity":"error","settings":{},"include":[],"exclude":[]}
@@ -44,7 +44,7 @@
 {"rule":"Functions.NoFixedOption","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Functions.NoFixedText","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Git.BlankLineAfterTitle","severity":"error","settings":{},"include":[],"exclude":[]}
-{"rule":"Git.BranchName","severity":"error","settings":{"prefixes":["feature/","fix/","release/"],"base":["main"]},"include":[],"exclude":[]}
+{"rule":"Git.BranchPrefix","severity":"error","settings":{"prefixes":["feature/","fix/","release/"],"base":["main"]},"include":[],"exclude":[]}
 {"rule":"Git.CommitSectionOrder","severity":"error","settings":{"headings":["## Why This Change Was Made","## What Was Changed","## Note to Future Engineer"],"free_types":[],"free_type_case":["exact"]},"include":[],"exclude":[]}
 {"rule":"Git.CommitSections","severity":"error","settings":{"headings":["## Why This Change Was Made","## What Was Changed","## Note to Future Engineer"],"free_types":[],"free_type_case":["exact"]},"include":[],"exclude":[]}
 {"rule":"Git.CommitTitle","severity":"error","settings":{"types":["feat","fix","docs","refactor","test","perf","build","ci","chore"],"type_case":["exact"],"scope":["needed"],"scopes":[],"scope_patterns":[],"breaking_mark":["allowed"],"first_letter":["any"]},"include":[],"exclude":[]}
@@ -58,8 +58,8 @@
 {"rule":"Git.TextBeforeSections","severity":"error","settings":{"headings":["## Why This Change Was Made","## What Was Changed","## Note to Future Engineer"],"free_types":[],"free_type_case":["exact"]},"include":[],"exclude":[]}
 {"rule":"Git.TitleNamesSubject","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Imports.DependencyLevels","severity":"error","settings":{"levels":["dream_errors","dream_quality, dream_test, dream_snippets, dream_http_client, dream_socket_server, dream_ets, dream_json, dream_uuid, dream_config","dream_http_server, dream_opensearch, dream_postgres, dream_standards, dream_quality_matchers","dream, dream_mock_server, dream_model, dream_migrate"]},"include":[],"exclude":[]}
-{"rule":"Imports.Forbidden","severity":"error","settings":{"modules":["*/internal","*/internal/**"]},"include":["test/**"],"exclude":[]}
 {"rule":"Imports.ForbiddenDevelopmentDependencies","severity":"error","settings":{"forbidden":["dream_errors: dream_test, dream_quality, dream_standards, dream_snippets","dream_test: dream_quality, dream_standards, dream_snippets","dream_snippets: dream_quality, dream_standards","dream_quality: dream_standards","dream_quality_matchers: dream_standards"]},"include":[],"exclude":[]}
+{"rule":"Imports.ForbiddenImports","severity":"error","settings":{"modules":["*/internal","*/internal/**"]},"include":["test/**"],"exclude":[]}
 {"rule":"Imports.NoGitDependency","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Imports.NoNeedlessQualification","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Imports.NoPathDependency","severity":"error","settings":{},"include":[],"exclude":[]}
@@ -79,7 +79,7 @@
 {"rule":"Modules.HiddenOutsideInternal","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Modules.InternalFolders","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Modules.NoModuleAndFolder","severity":"error","settings":{},"include":[],"exclude":[]}
-{"rule":"Modules.Order","severity":"error","settings":{"order":["imports","types","public_functions","private_functions"]},"include":[],"exclude":[]}
+{"rule":"Modules.PartOrder","severity":"error","settings":{"order":["imports","types","public_functions","private_functions"]},"include":[],"exclude":[]}
 {"rule":"Naming.BannedFirstWords","severity":"error","settings":{"words":["do","manage"]},"include":[],"exclude":[]}
 {"rule":"Naming.BannedWords","severity":"error","settings":{"words":["ctx","req","res","cfg","msg","val","db","conn","args","err","idx","acc"]},"include":[],"exclude":[]}
 {"rule":"Naming.CorrectVerb","severity":"error","settings":{},"include":[],"exclude":[]}

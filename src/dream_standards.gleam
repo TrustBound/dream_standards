@@ -11,22 +11,21 @@ import dream_quality.{
   set_guidance, set_include, set_link, set_part_guidance, set_why,
 }
 import dream_quality/rules/api
-import dream_quality/rules/code.{LastOnly, banned_calls, set_client_place}
+import dream_quality/rules/code.{LastOnly, set_client_place}
 import dream_quality/rules/docs
 import dream_quality/rules/erlang
 import dream_quality/rules/errors
 import dream_quality/rules/git.{
-  type ForbiddenPaths, type Template, NeedsScope, branch_prefixes,
-  create_forbidden_paths, create_template, create_title_form,
-  pull_request_labels, set_allowed_paths,
+  type ForbiddenPaths, type Template, NeedsScope, create_forbidden_paths,
+  create_template, create_title_form, pull_request_labels, set_allowed_paths,
 }
-import dream_quality/rules/hidden_modules
-import dream_quality/rules/imports
+import dream_quality/rules/hidden_modules.{no_hidden_outside_internal}
+import dream_quality/rules/imports.{no_git_dependencies, no_path_dependencies}
 import dream_quality/rules/modules.{
   Imports, OpaqueTypeAccess, OwnPackageOnly, PrivateFunctions, PublicFunctions,
-  Types, forbidden_imports, set_internal_callers,
+  Types, set_internal_callers,
 }
-import dream_quality/rules/names.{banned_first_words, banned_words}
+import dream_quality/rules/names
 import dream_quality/rules/tests.{set_optional_sections}
 
 /// The text of the standards at the version of this package. Each link adds
@@ -231,7 +230,7 @@ const own_projects = [
 /// ```
 pub fn create_dream_standards() -> RulePackage {
   create_package(name: "dream_standards", rules: [
-    no_global_state(),
+    banned_calls(),
     look_for_existing(),
     no_paired_options(),
     no_nested_case(),
@@ -251,14 +250,14 @@ pub fn create_dream_standards() -> RulePackage {
     listed_verb(),
     no_module_prefix(),
     no_property_without_get(),
-    no_short_words(),
-    no_empty_verbs(),
+    banned_words(),
+    banned_first_words(),
     no_needless_qualification(),
     no_module_and_folder(),
     internal_folders(),
-    no_hidden_outside_internal(),
+    hidden_outside_internal(),
     no_internal_attribute(),
-    order_in_file(),
+    part_order(),
     no_error_discard(),
     no_dropped_error(),
     no_text_error(),
@@ -269,7 +268,7 @@ pub fn create_dream_standards() -> RulePackage {
     client_place(),
     no_fixed_option(),
     no_fixed_text(),
-    no_hidden_imports_in_tests(),
+    forbidden_imports(),
     no_hidden_code(),
     no_lost_assertion(),
     no_compared_bool(),
@@ -282,8 +281,8 @@ pub fn create_dream_standards() -> RulePackage {
     constructor_doc(),
     constant_doc(),
     function_example(),
-    readme_sections(),
-    readme_extra_sections(),
+    readme_missing_section(),
+    readme_extra_section(),
     readme_section_order(),
     fence_language(),
     guide_contents(),
@@ -291,24 +290,24 @@ pub fn create_dream_standards() -> RulePackage {
     commit_title(),
     commit_sections(),
     commit_section_order(),
-    empty_commit_sections(),
+    empty_commit_section(),
     text_before_sections(),
     blank_line_after_title(),
     reason_in_why(),
     title_names_subject(),
     humor_in_note(),
-    branch_name(),
+    branch_prefix(),
     pull_request_label(),
     necessary_files(),
     forbidden_files(),
     forbidden_files_ignored(),
-    release_note_sections(),
-    no_git_dependencies(),
-    no_path_dependencies(),
+    release_note_missing_section(),
+    no_git_dependency(),
+    no_path_dependency(),
     dependency_levels(),
     forbidden_development_dependencies(),
     no_dropped_reason(),
-    error_text_at_boundary(),
+    text_at_boundary(),
     full_words(),
     correct_verb(),
     plural_noun(),
@@ -715,7 +714,7 @@ pub fn forbidden_development_dependencies() -> Rule {
 /// Returns `Lint.BannedCalls` with the three calls of the design for 2.2:
 /// `persistent_term:put`, `erlang:put` and `application:set_env`, for `src`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_global_state.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/banned_calls.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -723,17 +722,17 @@ pub fn forbidden_development_dependencies() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, no_global_state}
+/// import dream_standards.{banned_calls, create_dream_standards}
 ///
 /// /// The Dream standards, with `Lint.BannedCalls` as a warning.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(no_global_state() |> set_severity(Warn))
+///   |> set_rule(banned_calls() |> set_severity(Warn))
 /// }
 /// ```
-pub fn no_global_state() -> Rule {
-  banned_calls(calls: global_state_calls)
+pub fn banned_calls() -> Rule {
+  code.banned_calls(calls: global_state_calls)
   |> set_include(["src/**"])
   |> set_why(
     "If something happens, a reader can see it in the code. There is no global state, no hidden registration, no configuration that acts by itself.",
@@ -1173,7 +1172,7 @@ pub fn no_property_without_get() -> Rule {
 /// 4.3: `ctx`, `req`, `res`, `cfg`, `msg`, `val`, `db`, `conn`, `args`, `err`,
 /// `idx` and `acc`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_short_words.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/banned_words.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1181,17 +1180,17 @@ pub fn no_property_without_get() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, no_short_words}
+/// import dream_standards.{banned_words, create_dream_standards}
 ///
 /// /// The Dream standards, with `Naming.BannedWords` as a warning.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(no_short_words() |> set_severity(Warn))
+///   |> set_rule(banned_words() |> set_severity(Warn))
 /// }
 /// ```
-pub fn no_short_words() -> Rule {
-  banned_words(words: short_words)
+pub fn banned_words() -> Rule {
+  names.banned_words(words: short_words)
   |> set_why("Do not shorten a name.")
   |> set_link(text_url <> "#43-full-words")
 }
@@ -1204,7 +1203,7 @@ pub fn no_short_words() -> Rule {
 /// or a function that gives the tests about processes, so a person checks
 /// it from the checklist.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_empty_verbs.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/banned_first_words.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1212,17 +1211,17 @@ pub fn no_short_words() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, no_empty_verbs}
+/// import dream_standards.{banned_first_words, create_dream_standards}
 ///
 /// /// The Dream standards, with `Naming.BannedFirstWords` as a warning.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(no_empty_verbs() |> set_severity(Warn))
+///   |> set_rule(banned_first_words() |> set_severity(Warn))
 /// }
 /// ```
-pub fn no_empty_verbs() -> Rule {
-  banned_first_words(words: empty_verbs)
+pub fn banned_first_words() -> Rule {
+  names.banned_first_words(words: empty_verbs)
   |> set_why(
     "Words such as `process_`, `do_` and `manage_` say nothing, so they are not allowed.",
   )
@@ -1319,11 +1318,11 @@ pub fn internal_folders() -> Rule {
 
 /// Creates the rule of rule 5.5: the parts of a file come in the order of 5.5.
 ///
-/// Returns `Modules.Order` with the order imports, types, public functions,
+/// Returns `Modules.PartOrder` with the order imports, types, public functions,
 /// private functions. 5.5 does not place constants, so the rule does not check
 /// them. The text gives no why for 5.5, so the rule has none.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/order_in_file.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/part_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1331,17 +1330,17 @@ pub fn internal_folders() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, order_in_file}
+/// import dream_standards.{create_dream_standards, part_order}
 ///
-/// /// The Dream standards, with `Modules.Order` as a warning.
+/// /// The Dream standards, with `Modules.PartOrder` as a warning.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(order_in_file() |> set_severity(Warn))
+///   |> set_rule(part_order() |> set_severity(Warn))
 /// }
 /// ```
-pub fn order_in_file() -> Rule {
-  modules.order_in_file(order: [
+pub fn part_order() -> Rule {
+  modules.part_order(order: [
     Imports,
     Types,
     PublicFunctions,
@@ -1442,10 +1441,10 @@ pub fn no_fixed_text() -> Rule {
 
 /// Creates the rule of rule 9.1: no test imports a module under `internal/`.
 ///
-/// Returns `Imports.Forbidden` with the patterns `*/internal` and
+/// Returns `Imports.ForbiddenImports` with the patterns `*/internal` and
 /// `*/internal/**`, for `test`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_hidden_imports_in_tests.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/forbidden_imports.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1453,17 +1452,17 @@ pub fn no_fixed_text() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, no_hidden_imports_in_tests}
+/// import dream_standards.{create_dream_standards, forbidden_imports}
 ///
-/// /// The Dream standards, with `Imports.Forbidden` as a warning.
+/// /// The Dream standards, with `Imports.ForbiddenImports` as a warning.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(no_hidden_imports_in_tests() |> set_severity(Warn))
+///   |> set_rule(forbidden_imports() |> set_severity(Warn))
 /// }
 /// ```
-pub fn no_hidden_imports_in_tests() -> Rule {
-  forbidden_imports(modules: ["*/internal", "*/internal/**"])
+pub fn forbidden_imports() -> Rule {
+  modules.forbidden_imports(modules: ["*/internal", "*/internal/**"])
   |> set_include(["test/**"])
   |> set_why(
     "Tests call the public API, the way that a user does. They do not test private functions, and they do not call modules under `internal/`.",
@@ -2124,7 +2123,7 @@ pub fn commit_section_order() -> Rule {
 /// Returns `Git.EmptyCommitSection` with the same headings as
 /// `commit_sections()`. Blank lines and the trailers of Git are no text.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/empty_commit_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/empty_commit_section.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2132,17 +2131,17 @@ pub fn commit_section_order() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, empty_commit_sections}
+/// import dream_standards.{create_dream_standards, empty_commit_section}
 ///
 /// /// The Dream standards, where an empty section is a warning.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(empty_commit_sections() |> set_severity(Warn))
+///   |> set_rule(empty_commit_section() |> set_severity(Warn))
 /// }
 /// ```
-pub fn empty_commit_sections() -> Rule {
-  git.empty_commit_sections(create_commit_template())
+pub fn empty_commit_section() -> Rule {
+  git.empty_commit_section(create_commit_template())
   |> set_why(
     "The diff already shows what changed. The message is the only place where the reason stays.",
   )
@@ -2240,7 +2239,7 @@ pub fn no_get_from_storage() -> Rule {
 ///
 /// Returns `Modules.HiddenOutsideInternal`. It reads the line `internal_modules` of `gleam.toml`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_hidden_outside_internal.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/hidden_outside_internal.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2248,17 +2247,17 @@ pub fn no_get_from_storage() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, no_hidden_outside_internal}
+/// import dream_standards.{create_dream_standards, hidden_outside_internal}
 ///
 /// /// The Dream standards, with `Modules.HiddenOutsideInternal` off.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(no_hidden_outside_internal() |> set_severity(Off))
+///   |> set_rule(hidden_outside_internal() |> set_severity(Off))
 /// }
 /// ```
-pub fn no_hidden_outside_internal() -> Rule {
-  hidden_modules.no_hidden_outside_internal()
+pub fn hidden_outside_internal() -> Rule {
+  no_hidden_outside_internal()
   |> set_why(
     "Gleam has only `pub`. By default, Gleam treats `src/<package>/internal/` as hidden, so `gleam.toml` needs no `internal_modules` line.",
   )
@@ -2424,7 +2423,7 @@ pub fn no_hidden_type() -> Rule {
 ///
 /// Returns `Docs.ReadmeMissingSection` with the sections of 10.2. `What is *?` stands for the name of each package.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/readme_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/readme_missing_section.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2432,17 +2431,17 @@ pub fn no_hidden_type() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, readme_sections}
+/// import dream_standards.{create_dream_standards, readme_missing_section}
 ///
 /// /// The Dream standards, with `Docs.ReadmeMissingSection` off.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(readme_sections() |> set_severity(Off))
+///   |> set_rule(readme_missing_section() |> set_severity(Off))
 /// }
 /// ```
-pub fn readme_sections() -> Rule {
-  docs.readme_sections(readme_sections_list)
+pub fn readme_missing_section() -> Rule {
+  docs.readme_missing_section(readme_sections_list)
   |> set_why("These sections, in this order, with no others:")
   |> set_link(text_url <> "#102-every-readme-has-the-same-shape")
 }
@@ -2451,7 +2450,7 @@ pub fn readme_sections() -> Rule {
 ///
 /// Returns `Docs.ReadmeExtraSection` with the sections of 10.2.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/readme_extra_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/readme_extra_section.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2459,17 +2458,17 @@ pub fn readme_sections() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, readme_extra_sections}
+/// import dream_standards.{create_dream_standards, readme_extra_section}
 ///
 /// /// The Dream standards, with `Docs.ReadmeExtraSection` off.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(readme_extra_sections() |> set_severity(Off))
+///   |> set_rule(readme_extra_section() |> set_severity(Off))
 /// }
 /// ```
-pub fn readme_extra_sections() -> Rule {
-  docs.readme_extra_sections(readme_sections_list)
+pub fn readme_extra_section() -> Rule {
+  docs.readme_extra_section(readme_sections_list)
   |> set_why("These sections, in this order, with no others:")
   |> set_link(text_url <> "#102-every-readme-has-the-same-shape")
 }
@@ -2588,9 +2587,9 @@ pub fn no_anonymous_fun() -> Rule {
 
 /// Creates the rule of rule 12.3: a branch starts with `feature/`, `fix/` or `release/`.
 ///
-/// Returns `Git.BranchName` with the prefixes `feature/`, `fix/` and `release/`, and `main` as the base branch. 12.3 names `feature/` and `fix/`. Dream also works on a branch `release/<version>` for each release, so the rule allows it too.
+/// Returns `Git.BranchPrefix` with the prefixes `feature/`, `fix/` and `release/`, and `main` as the base branch. 12.3 names `feature/` and `fix/`. Dream also works on a branch `release/<version>` for each release, so the rule allows it too.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/branch_name.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/branch_prefix.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2598,17 +2597,17 @@ pub fn no_anonymous_fun() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{branch_name, create_dream_standards}
+/// import dream_standards.{branch_prefix, create_dream_standards}
 ///
-/// /// The Dream standards, with `Git.BranchName` off.
+/// /// The Dream standards, with `Git.BranchPrefix` off.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(branch_name() |> set_severity(Off))
+///   |> set_rule(branch_prefix() |> set_severity(Off))
 /// }
 /// ```
-pub fn branch_name() -> Rule {
-  branch_prefixes(["feature/", "fix/", "release/"], base: ["main"])
+pub fn branch_prefix() -> Rule {
+  git.branch_prefix(["feature/", "fix/", "release/"], base: ["main"])
   |> set_why(
     "`main` is the only long-lived branch. Work on `feature/…` or `fix/…`, and open a pull request.",
   )
@@ -2644,7 +2643,7 @@ pub fn pull_request_label() -> Rule {
 
 /// Creates the rule of rule 12.4: the package has each file of 12.4.
 ///
-/// Returns `Files.Necessary` with the files of 12.4. A folder must hold a file, and `releases/release-*.md` must match one.
+/// Returns `Files.NecessaryFiles` with the files of 12.4. A folder must hold a file, and `releases/release-*.md` must match one.
 ///
 /// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/necessary_files.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
@@ -2656,7 +2655,7 @@ pub fn pull_request_label() -> Rule {
 /// }
 /// import dream_standards.{create_dream_standards, necessary_files}
 ///
-/// /// The Dream standards, with `Files.Necessary` off.
+/// /// The Dream standards, with `Files.NecessaryFiles` off.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
@@ -2727,7 +2726,7 @@ pub fn forbidden_files_ignored() -> Rule {
 ///
 /// Returns `Docs.ReleaseNoteMissingSection` with Key Highlights, What's New, Testing, Upgrading, Documentation and Community. Removed, Bug Fixes and Known Limits can be left out.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/release_note_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/release_note_missing_section.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2735,17 +2734,17 @@ pub fn forbidden_files_ignored() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, release_note_sections}
+/// import dream_standards.{create_dream_standards, release_note_missing_section}
 ///
 /// /// The Dream standards, with `Docs.ReleaseNoteMissingSection` off.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(release_note_sections() |> set_severity(Off))
+///   |> set_rule(release_note_missing_section() |> set_severity(Off))
 /// }
 /// ```
-pub fn release_note_sections() -> Rule {
-  docs.release_note_sections(release_note_headings)
+pub fn release_note_missing_section() -> Rule {
+  docs.release_note_missing_section(release_note_headings)
   |> set_why(
     "Release notes have these sections: Key Highlights, What's New, Removed, Bug Fixes, Known Limits, Testing, Upgrading, Documentation, Community. Leave out Removed, Bug Fixes or Known Limits when there is nothing to say.",
   )
@@ -2756,7 +2755,7 @@ pub fn release_note_sections() -> Rule {
 ///
 /// Returns `Imports.NoGitDependency`. It reads `dependencies` and `dev-dependencies`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_git_dependencies.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_git_dependency.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2764,17 +2763,17 @@ pub fn release_note_sections() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, no_git_dependencies}
+/// import dream_standards.{create_dream_standards, no_git_dependency}
 ///
 /// /// The Dream standards, with `Imports.NoGitDependency` off.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(no_git_dependencies() |> set_severity(Off))
+///   |> set_rule(no_git_dependency() |> set_severity(Off))
 /// }
 /// ```
-pub fn no_git_dependencies() -> Rule {
-  imports.no_git_dependencies()
+pub fn no_git_dependency() -> Rule {
+  no_git_dependencies()
   |> set_why(
     "A published package depends only on Hex packages. It has no path or Git dependency, also not for development.",
   )
@@ -2785,7 +2784,7 @@ pub fn no_git_dependencies() -> Rule {
 ///
 /// Returns `Imports.NoPathDependency`. It reads `dependencies` and `dev-dependencies`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_path_dependencies.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/no_path_dependency.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2793,17 +2792,17 @@ pub fn no_git_dependencies() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, no_path_dependencies}
+/// import dream_standards.{create_dream_standards, no_path_dependency}
 ///
 /// /// The Dream standards, with `Imports.NoPathDependency` off.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(no_path_dependencies() |> set_severity(Off))
+///   |> set_rule(no_path_dependency() |> set_severity(Off))
 /// }
 /// ```
-pub fn no_path_dependencies() -> Rule {
-  imports.no_path_dependencies()
+pub fn no_path_dependency() -> Rule {
+  no_path_dependencies()
   |> set_why(
     "A published package depends only on Hex packages. It has no path or Git dependency, also not for development.",
   )
@@ -2856,7 +2855,7 @@ pub fn no_dropped_reason() -> Rule {
 ///
 /// Returns `Errors.TextAtBoundary`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/error_text_at_boundary.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/text_at_boundary.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2864,16 +2863,16 @@ pub fn no_dropped_reason() -> Rule {
 /// import dream_quality/standards.{
 ///   type Standards, add_package, create_standards, set_rule,
 /// }
-/// import dream_standards.{create_dream_standards, error_text_at_boundary}
+/// import dream_standards.{create_dream_standards, text_at_boundary}
 ///
 /// /// The Dream standards, with `Errors.TextAtBoundary` off.
 /// pub fn create_shop_standards() -> Standards {
 ///   create_standards()
 ///   |> add_package(create_dream_standards())
-///   |> set_rule(error_text_at_boundary() |> set_severity(Off))
+///   |> set_rule(text_at_boundary() |> set_severity(Off))
 /// }
 /// ```
-pub fn error_text_at_boundary() -> Rule {
+pub fn text_at_boundary() -> Rule {
   create_rule(
     name: "Errors.TextAtBoundary",
     description: "Errors stay typed, and become text only at a boundary.",

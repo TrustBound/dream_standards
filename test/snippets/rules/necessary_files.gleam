@@ -5,7 +5,7 @@ import dream_quality/standards.{
 }
 import dream_standards.{create_dream_standards, necessary_files}
 
-/// The Dream standards, with `Files.Necessary` off.
+/// The Dream standards, with `Files.NecessaryFiles` off.
 pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())

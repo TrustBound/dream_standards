@@ -11,13 +11,12 @@
 
 import dream_quality/sample.{create_expected_problem, create_sample, run_rule}
 import dream_standards.{
-  few_paths, internal_folders, no_anonymous_logic, no_assert, no_compared_bool,
-  no_echo, no_empty_verbs, no_error_discard, no_fixed_option, no_fixed_text,
-  no_global_state, no_hidden_imports_in_tests, no_hidden_unused_parameter,
+  banned_calls, banned_first_words, banned_words, few_paths, forbidden_imports,
+  internal_folders, no_anonymous_logic, no_assert, no_compared_bool, no_echo,
+  no_error_discard, no_fixed_option, no_fixed_text, no_hidden_unused_parameter,
   no_kept_capture, no_let_assert, no_lost_assertion, no_module_and_folder,
   no_module_prefix, no_needless_qualification, no_nested_case, no_paired_options,
-  no_panic, no_property_without_get, no_short_words, one_matcher_per_file,
-  order_in_file,
+  no_panic, no_property_without_get, one_matcher_per_file, part_order,
 }
 import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/unit.{describe, it}
@@ -100,7 +99,7 @@ pub fn tests() {
       let sample = create_verdict_sample(Correct)
 
       // Act
-      let run = run_rule(sample, no_global_state())
+      let run = run_rule(sample, banned_calls())
 
       // Assert
       run
@@ -243,7 +242,7 @@ pub fn tests() {
       let sample = create_verdict_sample(Correct)
 
       // Act
-      let run = run_rule(sample, no_short_words())
+      let run = run_rule(sample, banned_words())
 
       // Assert
       run
@@ -256,7 +255,7 @@ pub fn tests() {
       let sample = create_verdict_sample(Correct)
 
       // Act
-      let run = run_rule(sample, no_empty_verbs())
+      let run = run_rule(sample, banned_first_words())
 
       // Assert
       run
@@ -308,7 +307,7 @@ pub fn tests() {
       let sample = create_verdict_sample(Correct)
 
       // Act
-      let run = run_rule(sample, order_in_file())
+      let run = run_rule(sample, part_order())
 
       // Assert
       run
@@ -350,7 +349,7 @@ pub fn tests() {
       let sample = create_verdict_sample(Correct)
 
       // Act
-      let run = run_rule(sample, no_hidden_imports_in_tests())
+      let run = run_rule(sample, forbidden_imports())
 
       // Assert
       run
