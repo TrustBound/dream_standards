@@ -45,6 +45,7 @@ pub fn tests() {
         "Lint.NoEcho: error, include src/**",
         "Naming.NoGetFromStorage: error",
         "Functions.BoolPrefix: error",
+        "Naming.ListedVerb: error",
         "Naming.NoModulePrefix: off",
         "Naming.NoPropertyWithoutGet: error",
         "Naming.BannedWords: error",

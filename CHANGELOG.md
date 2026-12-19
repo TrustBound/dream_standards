@@ -8,10 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - Unreleased
 
 ### Added
+- `listed_verb()`: `Naming.ListedVerb` for rule 4.1, with the verbs of the
+  table of 4.1 (`print_` and `sort_` included), `*_to_*` for a conversion,
+  and `Rule` as the type whose values hold their own name.
+- Two steps of `Naming.CorrectVerb` for what `Naming.ListedVerb` leaves to
+  a reader: the name of a value of a type on `named_types`, and a name of
+  one word, with no parameter, or with a return type that the tool cannot
+  read.
 - The text of the Dream Ecosystem Standards, `DREAM_ECOSYSTEM_STANDARDS.md`,
   also as a page of the docs.
-- `create_dream_standards()`: the rule package `dream_standards` with 99
-  rules in the order of the text: 70 that Dream Quality proves and 29 checks
+- `create_dream_standards()`: the rule package `dream_standards` with 100
+  rules in the order of the text: 71 that Dream Quality proves and 29 checks
   that a reader does, each an error, each with a link to its
   rule in the text, and each but `Modules.Order` and
   `Git.BlankLineAfterTitle` with a why from the text.

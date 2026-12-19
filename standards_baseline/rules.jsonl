@@ -37,7 +37,7 @@
 {"rule":"Exceptions.Unused","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Files.Necessary","severity":"error","settings":{"paths":["README.md","LICENSE","CHANGELOG.md","CONTRIBUTING.md","CODE_OF_CONDUCT.md","SECURITY.md","docs/guides/","releases/release-*.md","Makefile",".github/workflows/",".gitignore"]},"include":[],"exclude":[]}
 {"rule":"Functions.BoolPrefix","severity":"error","settings":{"prefixes":["is_","has_"]},"include":[],"exclude":[]}
-{"rule":"Functions.ClientPlace","severity":"error","settings":{"types":["Connection","Client","Server"],"places":["last"]},"include":[],"exclude":[]}
+{"rule":"Functions.ClientPlace","severity":"error","settings":{"types":["Connection","Client","Server"],"place":["last"]},"include":[],"exclude":[]}
 {"rule":"Functions.ClosureException","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Functions.FewPaths","severity":"error","settings":{"max_paths":2},"include":[],"exclude":[]}
 {"rule":"Functions.LookForExisting","severity":"error","settings":{},"include":[],"exclude":[]}
@@ -84,6 +84,7 @@
 {"rule":"Naming.BannedWords","severity":"error","settings":{"words":["ctx","req","res","cfg","msg","val","db","conn","args","err","idx","acc"]},"include":[],"exclude":[]}
 {"rule":"Naming.CorrectVerb","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Naming.FullWords","severity":"error","settings":{},"include":[],"exclude":[]}
+{"rule":"Naming.ListedVerb","severity":"error","settings":{"verbs":["create_*","build_*","get_*","walk_*","find_*","count_*","compare_*","set_*","add_*","remove_*","omit_*","trim_*","sort_*","apply_*","split_*","join_*","parse_*","format_*","serialize_*","deserialize_*","is_*","has_*","validate_*","require_*","match_*","route_*","handle_*","recover_from_*","authenticate_*","authorize_*","start_*","run_*","stop_*","shutdown_*","init_*","load_*","save_*","print_*","store_*","restore_*","delete_*","copy_*","*_to_*"],"named_types":["Rule"]},"include":[],"exclude":[]}
 {"rule":"Naming.NoGetFromStorage","severity":"error","settings":{"storage":["simplifile"]},"include":[],"exclude":[]}
 {"rule":"Naming.NoModulePrefix","severity":"error","settings":{},"include":[],"exclude":[]}
 {"rule":"Naming.NoPropertyWithoutGet","severity":"error","settings":{},"include":[],"exclude":[]}

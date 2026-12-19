@@ -27,7 +27,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "526a59bdfbf37d96b7e7e36521d3298381441fca" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "3aa41656e493e6ff316093fed712d229c131c684" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 
@@ -67,7 +67,7 @@ pub fn create_shop_standards() -> Standards {
 }
 ```
 
-`add_package` adds the 99 rules of the package: 70 that the tool proves, and 29 checks that a reader does, with their steps. The rules that read types ask the compiler for the public API, about half a second for each run. Because of the checks of a reader, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
+`add_package` adds the 100 rules of the package: 71 that the tool proves, and 29 checks that a reader does, with their steps. The rules that read types ask the compiler for the public API, about half a second for each run. Because of the checks of a reader, Dream Quality also runs `Checklist.MissingBox` and `Checklist.OpenBox` on the pull request. Dream Quality also runs its four rules of the `nolint` comments in each run.
 
 ### The rules of the package
 
@@ -92,6 +92,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 3.7 | `Lint.NoEcho` | `no_echo()` | Only `src` |
 | 4.1 | `Naming.NoGetFromStorage` | `no_get_from_storage()` | `storage`: `simplifile` |
 | 4.1 | `Functions.BoolPrefix` | `bool_prefix()` | `prefixes`: `is_` and `has_`; all files |
+| 4.1 | `Naming.ListedVerb` | `listed_verb()` | `verbs`: the table of 4.1 and `*_to_*`; `named_types`: `Rule`; all of `src` |
 | 4.2 | `Naming.NoModulePrefix` | `no_module_prefix()` | None |
 | 4.2 | `Naming.NoPropertyWithoutGet` | `no_property_without_get()` | None |
 | 4.3 | `Naming.BannedWords` | `no_short_words()` | `words`: the twelve short forms of 4.3 |
@@ -153,7 +154,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 14, 6.1 | `Errors.NoDroppedReason` | `no_dropped_reason()` | A check of a reader, with 2 steps |
 | 14, 6.4 | `Errors.TextAtBoundary` | `error_text_at_boundary()` | A check of a reader, with 3 steps |
 | 14, 4.3 | `Naming.FullWords` | `full_words()` | A check of a reader, with 2 steps |
-| 14, 4.1 | `Naming.CorrectVerb` | `correct_verb()` | A check of a reader, with 3 steps |
+| 14, 4.1 | `Naming.CorrectVerb` | `correct_verb()` | A check of a reader, with 5 steps |
 | 4.1 | `Naming.PluralNoun` | `plural_noun()` | A check of a reader, with 2 steps |
 | 4.1 | `Naming.ValueNameOnlyMakes` | `value_name_only_makes()` | A check of a reader, with 2 steps |
 | 14, 4.8 | `Naming.PrefixProposal` | `prefix_proposal()` | A check of a reader, with 2 steps |
@@ -327,7 +328,7 @@ Each run shows what you changed, on the `Changed:` line, and the rules that are 
 
 ## Check the rest with the checklist
 
-The 70 rules that the tool proves cover only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). The package puts each item of it that no rule proves in full on the checklist of the pull request, as a check of a reader with its steps. Five items are not there, because rules prove them in full: no nested `case` and no closure, unqualified imports, no hidden type in the docs, the doc comments with their examples, and the shape of the README. A person, or a coding agent, goes through the checks for each change.
+The 71 rules that the tool proves cover only a part of the standards. The text says what a review checks: [section 14, the review checklist](../../DREAM_ECOSYSTEM_STANDARDS.md#14-review-checklist). The package puts each item of it that no rule proves in full on the checklist of the pull request, as a check of a reader with its steps. Five items are not there, because rules prove them in full: no nested `case` and no closure, unqualified imports, no hidden type in the docs, the doc comments with their examples, and the shape of the README. A person, or a coding agent, goes through the checks for each change.
 
 The rules also prove only a part of some rules:
 

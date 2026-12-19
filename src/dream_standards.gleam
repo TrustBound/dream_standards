@@ -59,6 +59,59 @@ const commit_headings = [
 /// The verbs that say nothing, from rule 4.8.
 const empty_verbs = ["do", "manage"]
 
+/// The verbs of the table of 4.1, as patterns of the whole name. A
+/// conversion, `convert_{a}_to_{b}` or `{a}_to_{b}`, is `*_to_*`.
+const table_verbs = [
+  "create_*",
+  "build_*",
+  "get_*",
+  "walk_*",
+  "find_*",
+  "count_*",
+  "compare_*",
+  "set_*",
+  "add_*",
+  "remove_*",
+  "omit_*",
+  "trim_*",
+  "sort_*",
+  "apply_*",
+  "split_*",
+  "join_*",
+  "parse_*",
+  "format_*",
+  "serialize_*",
+  "deserialize_*",
+  "is_*",
+  "has_*",
+  "validate_*",
+  "require_*",
+  "match_*",
+  "route_*",
+  "handle_*",
+  "recover_from_*",
+  "authenticate_*",
+  "authorize_*",
+  "start_*",
+  "run_*",
+  "stop_*",
+  "shutdown_*",
+  "init_*",
+  "load_*",
+  "save_*",
+  "print_*",
+  "store_*",
+  "restore_*",
+  "delete_*",
+  "copy_*",
+  "*_to_*",
+]
+
+/// The types whose values hold their own name, so that a function that
+/// gives one is named as that name: `no_nested_case` gives
+/// `Lint.NoNestedCase`.
+const self_named_types = ["Rule"]
+
 /// The levels of rule 12.6, from the lowest: the first table of the rule.
 /// The sections of a README, in the order of rule 10.2. The logo, the
 /// tagline and the badges come before the first section, so they are not on
@@ -148,7 +201,7 @@ const own_projects = [
 /// Creates the rule package with all rules of the Dream Ecosystem Standards
 /// that Dream Quality can prove today. Each rule is an error.
 ///
-/// Returns the package `dream_standards` with 99 rules, in the order of the
+/// Returns the package `dream_standards` with 100 rules, in the order of the
 /// text: from `Lint.BannedCalls` for rule 2.2 to
 /// `Imports.ForbiddenDevelopmentDependencies` for rule 12.6. The guide
 /// "Check a package" lists each one.
@@ -195,6 +248,7 @@ pub fn create_dream_standards() -> RulePackage {
     no_echo(),
     no_get_from_storage(),
     bool_prefix(),
+    listed_verb(),
     no_module_prefix(),
     no_property_without_get(),
     no_short_words(),
@@ -466,6 +520,37 @@ pub fn no_inspected_error() -> Rule {
 pub fn bool_prefix() -> Rule {
   code.bool_prefix(["is_", "has_"])
   |> set_why("The verb says what happens.")
+  |> set_link(text_url <> "#41-functions-are-verb_noun")
+}
+
+/// Creates the rule of rule 4.1: each function, public or private, starts
+/// with a verb of the table of 4.1, or is named as the value that it gives.
+///
+/// Returns `Naming.ListedVerb` with the verbs of the table, `*_to_*` for a
+/// conversion, and `Rule` as the type whose values hold their own name.
+/// The rule reads all modules under `src`. What it cannot prove, it leaves
+/// to the reader of `Naming.CorrectVerb`.
+///
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/listed_verb.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+///
+/// ```gleam
+/// import dream_quality.{set_severity}
+/// import dream_quality/severity.{Warn}
+/// import dream_quality/standards.{
+///   type Standards, add_package, create_standards, set_rule,
+/// }
+/// import dream_standards.{create_dream_standards, listed_verb}
+///
+/// /// The Dream standards, with `Naming.ListedVerb` as a warning.
+/// pub fn create_shop_standards() -> Standards {
+///   create_standards()
+///   |> add_package(create_dream_standards())
+///   |> set_rule(listed_verb() |> set_severity(Warn))
+/// }
+/// ```
+pub fn listed_verb() -> Rule {
+  names.listed_verb(verbs: table_verbs, named_types: self_named_types)
+  |> set_why("The verb says what happens. The noun says what it happens to.")
   |> set_link(text_url <> "#41-functions-are-verb_noun")
 }
 
@@ -2880,6 +2965,8 @@ pub fn correct_verb() -> Rule {
         "For each function that the change adds, say in one sentence what it does.",
         "Find its first word in the table of 4.1, and compare the job of that verb with your sentence.",
         "For each function whose name starts with no verb of the table, check the four conditions of \"A function named as the value that it gives\" in 4.1.",
+        "For each function that gives a type on the list `named_types` of `Naming.ListedVerb`, read the name that the value holds, write it in snake case, and compare it with the name of the function: `no_nested_case` makes the rule `NoNestedCase`. If they differ, rename the function to the snake case of the value's name, or give it a verb.",
+        "For each function with no verb that has one word, no parameter, or a return type that is an alias or comes from another package, check the four conditions and the two exceptions of 4.1: a builder step, and a factory where only one thing can be meant. If none holds, give the function the verb of its job.",
       ],
       good: "The job of each first word is what the function does, and each function with no verb meets the four conditions.",
       fix: "Rename the function to the verb whose job it does, everywhere in one change.",
