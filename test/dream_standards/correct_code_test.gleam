@@ -4,7 +4,7 @@
 
 import dream_quality.{get_name, get_package_rules}
 import dream_quality/sample.{create_expected_problem, create_sample, run_rule}
-import dream_standards.{create_dream_standards, no_empty_verbs}
+import dream_standards.{create_dream_standards, listed_verb, no_empty_verbs}
 import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
 import dream_test/unit.{describe, it}
@@ -14,6 +14,48 @@ import matchers/have_problems.{have_problems}
 
 pub fn tests() -> TestSuite {
   describe("the rules on correct code", [
+    it("reports a function that starts with no verb of the table", fn() {
+      // Arrange
+      let sample =
+        create_sample(
+          path: "src/shop/order.gleam",
+          source: "pub fn process_order(total: Int) -> Int {\n  total\n}\n",
+        )
+
+      // Act
+      let run = run_rule(sample, listed_verb())
+
+      // Assert
+      run
+      |> should
+      |> have_problems([
+        create_expected_problem(
+          at: "pub fn process_order",
+          message: "process_order has no verb of your table, and does not end with the last word of its type Int: start the name with the verb of its job, or end it with that word",
+        ),
+      ])
+      |> or_fail_with("Expected process_ to be no verb of the table")
+    }),
+    it(
+      "takes print_, sort_, deserialize_, save_ and a conversion as verbs",
+      fn() {
+        // Arrange
+        let sample =
+          create_sample(
+            path: "src/shop/order.gleam",
+            source: "pub fn print_total(total: Int) -> Int {\n  total\n}\n\npub fn sort_totals(totals: List(Int)) -> List(Int) {\n  totals\n}\n\npub fn deserialize_total(text: String) -> String {\n  text\n}\n\npub fn save_total(total: Int) -> Int {\n  total\n}\n\npub fn status_to_code(status: Int) -> Int {\n  status\n}\n",
+          )
+
+        // Act
+        let run = run_rule(sample, listed_verb())
+
+        // Assert
+        run
+        |> should
+        |> have_problems([])
+        |> or_fail_with("Expected each verb of the table to be listed")
+      },
+    ),
     it("accepts a function that gives the tests about processes", fn() {
       // Arrange
       let sample =

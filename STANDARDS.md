@@ -237,7 +237,7 @@ A client is the first parameter, or the last one without a label.
 
 **Why?** A connection, a client or a server is the last plain argument. Labels come after it.
 
-*A problem fails the check · `types` is `Connection; Client; Server` · `places` is `last`*
+*A problem fails the check · `types` is `Connection; Client; Server` · `place` is `last`*
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#82-then-what-does-the-work-then-labels>
 
@@ -443,6 +443,16 @@ A get_ function reads no storage.
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
 
+### Naming.ListedVerb
+
+Each function starts with a listed verb, or is named as its value.
+
+**Why?** The verb says what happens. The noun says what it happens to.
+
+*A problem fails the check · `verbs` is `create_*; build_*; get_*; walk_*; find_*; count_*; compare_*; set_*; add_*; remove_*; omit_*; trim_*; sort_*; apply_*; split_*; join_*; parse_*; format_*; serialize_*; deserialize_*; is_*; has_*; validate_*; require_*; match_*; route_*; handle_*; recover_from_*; authenticate_*; authorize_*; start_*; run_*; stop_*; shutdown_*; init_*; load_*; save_*; print_*; store_*; restore_*; delete_*; copy_*; *_to_*` · `named_types` is `Rule`*
+
+More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
+
 ### Naming.NoModulePrefix
 
 A public function name does not start with the module name.
@@ -513,6 +523,8 @@ Each function starts with the correct verb.
 1. For each function that the change adds, say in one sentence what it does.
 2. Find its first word in the table of 4.1, and compare the job of that verb with your sentence.
 3. For each function whose name starts with no verb of the table, check the four conditions of "A function named as the value that it gives" in 4.1.
+4. For each function that gives a type on the list `named_types` of `Naming.ListedVerb`, read the name that the value holds, write it in snake case, and compare it with the name of the function: `no_nested_case` makes the rule `NoNestedCase`. If they differ, rename the function to the snake case of the value's name, or give it a verb.
+5. For each function with no verb that has one word, no parameter, or a return type that is an alias or comes from another package, check the four conditions and the two exceptions of 4.1: a builder step, and a factory where only one thing can be meant. If none holds, give the function the verb of its job.
 
 **Good:** The job of each first word is what the function does, and each function with no verb meets the four conditions.
 

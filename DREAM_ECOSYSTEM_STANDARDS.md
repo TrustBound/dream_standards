@@ -395,6 +395,7 @@ The verb says what happens. The noun says what it happens to. Each verb has one 
 | `remove_` | Remove by key | |
 | `omit_` | Give the value without the parts that match a test | The caller names the one part by its key: `remove_`. The parts are at the start or the end: `trim_` |
 | `trim_` | Cut a known piece off the start or the end of a text or a list | The parts can be anywhere: `omit_` |
+| `sort_` | Give the same items in another order | It leaves items out: `omit_`, `find_`. It gives one part: `get_` |
 | `apply_` | Change a value by a second value that describes the changes: edits, a move, exceptions, a migration | You give the new value itself: `set_`. It only starts work: `run_` |
 | `split_` | Cut one value into its parts, in order | The parts become a type: `parse_` |
 | `join_` | Put path parts into one path | It is text for people: `format_` |
@@ -420,6 +421,7 @@ The verb says what happens. The noun says what it happens to. Each verb has one 
 | `shutdown_` | Stop with cleanup | It stops now: `stop_` |
 | `init_` | Prepare a resource | It starts a process: `start_` |
 | `load_`, `save_` | Read and write storage | It is memory: `get_`, `store_` |
+| `print_` | Write text to standard output or standard error | It writes storage: `save_`. It makes the text: `format_` |
 | `store_` | Keep in memory or a cache | It is storage: `save_` |
 | `restore_` | Bring back from a backup | It is current data: `load_` |
 | `delete_` | Remove from storage | It is memory: `remove_` |
@@ -459,13 +461,13 @@ pub fn authorize_refund(user: User, order: Order) -> Result(Nil, ShopError)
    - The name ends with the last word of the return type: `json_response` gives a `Response`, `problem_decoder` gives a `Decoder(Problem)`, `max_depth_setting` gives an `IntSetting`.
    - The value holds its own name, and the function has that name in snake case: `no_nested_case` gives the rule `NoNestedCase`.
 3. **It only makes the value.** Its parameters set the value up. It reads nothing from storage, starts nothing and changes nothing.
-4. **Every function of the package that gives this type has the same form.** A package does not have `json_response` and `create_html_response`.
+4. **Every function of the package that gives this type has the same form.** A package does not have `json_response` and `create_html_response`. The one exception is the general maker: a function with a verb whose noun is the name of the type, such as `create_rule` for `Rule`, builds any value of the type from its parts, and it does not break the group. A function that takes a value of the type as its first argument and gives it back changed, such as `set_why` for `Rule`, makes no value, so it does not break the group either.
 
 **Why:** such a function is a named value. A caller lists it next to others of its kind, as the rules of a rule file or the responses of a controller, and reads the list. `create_` on each line tells the reader nothing that the name does not already say. The four conditions keep the form for values. A function that does work, can fail, or gives a different kind of thing keeps its verb.
 
 The rows `{type}_response` and `{rule}` of the table are two uses of this rule.
 
-A tool can prove conditions 1, 2 and 4 from the code. Condition 3 is a check for a reader.
+A tool can prove conditions 1 and 4, and the first form of condition 2. The second form of condition 2 and condition 3 are checks for a reader. A tool also leaves to a reader a name of one word, a function with no parameter, and a function whose return type it cannot read for certain.
 
 ❌ **Counterexample:** the first can fail, so it does work. The second does not say which thing it gives.
 
