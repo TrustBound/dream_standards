@@ -3,11 +3,11 @@ import dream_quality/severity.{Off}
 import dream_quality/standards.{
   type Standards, add_package, create_standards, set_rule,
 }
-import dream_standards.{create_dream_standards, readme_extra_sections}
+import dream_standards.{branch_prefix, create_dream_standards}
 
-/// The Dream standards, with `Docs.ReadmeExtraSection` off.
+/// The Dream standards, with `Git.BranchPrefix` off.
 pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
-  |> set_rule(readme_extra_sections() |> set_severity(Off))
+  |> set_rule(branch_prefix() |> set_severity(Off))
 }

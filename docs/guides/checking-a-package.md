@@ -27,7 +27,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "3aa41656e493e6ff316093fed712d229c131c684" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "f4851318989d662d3c82b81d01a905800da7e0c2" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 
@@ -75,7 +75,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 
 | Rule of the text | Rule | Function | Setting |
 | --- | --- | --- | --- |
-| 2.2 | `Lint.BannedCalls` | `no_global_state()` | `calls`: `persistent_term:put`, `erlang:put`, `application:set_env`; only `src` |
+| 2.2 | `Lint.BannedCalls` | `banned_calls()` | `calls`: `persistent_term:put`, `erlang:put`, `application:set_env`; only `src` |
 | 2.3 | `Functions.LookForExisting` | `look_for_existing()` | A check of a reader, with 3 steps |
 | 2.4 | `Types.NoPairedOptions` | `no_paired_options()` | None |
 | 3.1 | `Lint.NoNestedCase` | `no_nested_case()` | `max_depth` 1 |
@@ -95,14 +95,14 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 4.1 | `Naming.ListedVerb` | `listed_verb()` | `verbs`: the table of 4.1 and `*_to_*`; `named_types`: `Rule`; all of `src` |
 | 4.2 | `Naming.NoModulePrefix` | `no_module_prefix()` | None |
 | 4.2 | `Naming.NoPropertyWithoutGet` | `no_property_without_get()` | None |
-| 4.3 | `Naming.BannedWords` | `no_short_words()` | `words`: the twelve short forms of 4.3 |
-| 4.8 | `Naming.BannedFirstWords` | `no_empty_verbs()` | `words`: `do`, `manage` |
+| 4.3 | `Naming.BannedWords` | `banned_words()` | `words`: the twelve short forms of 4.3 |
+| 4.8 | `Naming.BannedFirstWords` | `banned_first_words()` | `words`: `do`, `manage` |
 | 5.1 | `Imports.NoNeedlessQualification` | `no_needless_qualification()` | None |
 | 5.3 | `Modules.NoModuleAndFolder` | `no_module_and_folder()` | None |
 | 5.4 | `Modules.InternalFolders` | `internal_folders()` | None |
-| 5.4 | `Modules.HiddenOutsideInternal` | `no_hidden_outside_internal()` | None |
+| 5.4 | `Modules.HiddenOutsideInternal` | `hidden_outside_internal()` | None |
 | 5.4, 7.5 | `Api.NoInternalAttribute` | `no_internal_attribute()` | `allow`: opaque; `callers`: own |
-| 5.5 | `Modules.Order` | `order_in_file()` | `order`: imports, types, public functions, private functions |
+| 5.5 | `Modules.PartOrder` | `part_order()` | `order`: imports, types, public functions, private functions |
 | 6.1 | `Lint.NoErrorDiscard` | `no_error_discard()` | None |
 | 6.1 | `Lint.NoDroppedError` | `no_dropped_error()` | None |
 | 6.2 | `Api.NoTextError` | `no_text_error()` | Reads types |
@@ -113,7 +113,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 8.2 | `Functions.ClientPlace` | `client_place()` | `types`: `Connection`, `Client`, `Server`; the place `LastOnly` |
 | 8.3 | `Functions.NoFixedOption` | `no_fixed_option()` | None |
 | 8.8 | `Functions.NoFixedText` | `no_fixed_text()` | None |
-| 9.1 | `Imports.Forbidden` | `no_hidden_imports_in_tests()` | `modules`: `*/internal`, `*/internal/**`; only `test` |
+| 9.1 | `Imports.ForbiddenImports` | `forbidden_imports()` | `modules`: `*/internal`, `*/internal/**`; only `test` |
 | 9.1 | `Tests.NoHiddenCode` | `no_hidden_code()` | Only `test` |
 | 9.2 | `Tests.NoLostAssertion` | `no_lost_assertion()` | `assertions`: `or_fail_with` of Dream Test |
 | 9.4 | `Tests.NoComparedBool` | `no_compared_bool()` | `matchers`: `be_true`, `be_false`; `steps`: `should` |
@@ -126,8 +126,8 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 10.1 | `Docs.ConstructorDoc` | `constructor_doc()` | None |
 | 10.1 | `Docs.ConstantDoc` | `constant_doc()` | None |
 | 10.1 | `Docs.FunctionExample` | `function_example()` | None |
-| 10.2 | `Docs.ReadmeMissingSection` | `readme_sections()` | The nine sections of 10.2 |
-| 10.2 | `Docs.ReadmeExtraSection` | `readme_extra_sections()` | The nine sections of 10.2 |
+| 10.2 | `Docs.ReadmeMissingSection` | `readme_missing_section()` | The nine sections of 10.2 |
+| 10.2 | `Docs.ReadmeExtraSection` | `readme_extra_section()` | The nine sections of 10.2 |
 | 10.2 | `Docs.ReadmeSectionOrder` | `readme_section_order()` | The nine sections of 10.2 |
 | 10.3 | `Docs.FenceLanguage` | `fence_language()` | None |
 | 10.4 | `Docs.GuideContents` | `guide_contents()` | `docs/guides/*.md` |
@@ -135,24 +135,24 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 12.1 | `Git.CommitTitle` | `commit_title()` | The nine types, and a scope in each title |
 | 12.1 | `Git.CommitSections` | `commit_sections()` | The three headings, each with the guidance of 12.1 |
 | 12.1 | `Git.CommitSectionOrder` | `commit_section_order()` | The three headings, in the order of the text |
-| 12.1 | `Git.EmptyCommitSection` | `empty_commit_sections()` | The three headings |
+| 12.1 | `Git.EmptyCommitSection` | `empty_commit_section()` | The three headings |
 | 12.1 | `Git.TextBeforeSections` | `text_before_sections()` | The three headings |
 | 12.1 | `Git.BlankLineAfterTitle` | `blank_line_after_title()` | None |
 | 12.1 | `Git.ReasonInWhy` | `reason_in_why()` | A check of a reader, with 2 steps |
 | 12.1 | `Git.TitleNamesSubject` | `title_names_subject()` | A check of a reader, with 3 steps |
 | 12.1 | `Git.HumorInNote` | `humor_in_note()` | A check of a reader, with 3 steps |
-| 12.3 | `Git.BranchName` | `branch_name()` | `feature/`, `fix/` and `release/`; the base `main`. Dream works on a branch `release/<version>` for each release, so the rule allows it beside the two prefixes of 12.3 |
+| 12.3 | `Git.BranchPrefix` | `branch_prefix()` | `feature/`, `fix/` and `release/`; the base `main`. Dream works on a branch `release/<version>` for each release, so the rule allows it beside the two prefixes of 12.3 |
 | 12.3 | `Git.PullRequestLabel` | `pull_request_label()` | None |
-| 12.4 | `Files.Necessary` | `necessary_files()` | The files of 12.4, `.gitignore` included |
+| 12.4 | `Files.NecessaryFiles` | `necessary_files()` | The files of 12.4, `.gitignore` included |
 | 12.4 | `Git.ForbiddenFiles` | `forbidden_files()` | `.env`, `.env.*`, `*.pem`, `*.key` and `*.p12` in any folder; `.env.example` and the keys under `test/` are allowed |
 | 12.4 | `Git.ForbiddenFilesIgnored` | `forbidden_files_ignored()` | The same files as `forbidden_files()` |
-| 12.5 | `Docs.ReleaseNoteMissingSection` | `release_note_sections()` | The six sections that each note has |
-| 12.5 | `Imports.NoGitDependency` | `no_git_dependencies()` | None |
-| 12.5 | `Imports.NoPathDependency` | `no_path_dependencies()` | None |
+| 12.5 | `Docs.ReleaseNoteMissingSection` | `release_note_missing_section()` | The six sections that each note has |
+| 12.5 | `Imports.NoGitDependency` | `no_git_dependency()` | None |
+| 12.5 | `Imports.NoPathDependency` | `no_path_dependency()` | None |
 | 12.6 | `Imports.DependencyLevels` | `dependency_levels()` | The four levels of 12.6 |
 | 12.6 | `Imports.ForbiddenDevelopmentDependencies` | `forbidden_development_dependencies()` | The second table of 12.6 |
 | 14, 6.1 | `Errors.NoDroppedReason` | `no_dropped_reason()` | A check of a reader, with 2 steps |
-| 14, 6.4 | `Errors.TextAtBoundary` | `error_text_at_boundary()` | A check of a reader, with 3 steps |
+| 14, 6.4 | `Errors.TextAtBoundary` | `text_at_boundary()` | A check of a reader, with 3 steps |
 | 14, 4.3 | `Naming.FullWords` | `full_words()` | A check of a reader, with 2 steps |
 | 14, 4.1 | `Naming.CorrectVerb` | `correct_verb()` | A check of a reader, with 5 steps |
 | 4.1 | `Naming.PluralNoun` | `plural_noun()` | A check of a reader, with 2 steps |

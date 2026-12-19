@@ -4,7 +4,7 @@
 
 import dream_quality.{get_name, get_package_rules}
 import dream_quality/sample.{create_expected_problem, create_sample, run_rule}
-import dream_standards.{create_dream_standards, listed_verb, no_empty_verbs}
+import dream_standards.{banned_first_words, create_dream_standards, listed_verb}
 import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
 import dream_test/unit.{describe, it}
@@ -65,7 +65,7 @@ pub fn tests() -> TestSuite {
         )
 
       // Act
-      let run = run_rule(sample, no_empty_verbs())
+      let run = run_rule(sample, banned_first_words())
 
       // Assert
       run
@@ -82,7 +82,7 @@ pub fn tests() -> TestSuite {
         )
 
       // Act
-      let run = run_rule(sample, no_empty_verbs())
+      let run = run_rule(sample, banned_first_words())
 
       // Assert
       run
@@ -99,7 +99,7 @@ pub fn tests() -> TestSuite {
         )
 
       // Act
-      let run = run_rule(sample, no_empty_verbs())
+      let run = run_rule(sample, banned_first_words())
 
       // Assert
       run
@@ -121,7 +121,7 @@ pub fn tests() -> TestSuite {
         )
 
       // Act
-      let run = run_rule(sample, no_empty_verbs())
+      let run = run_rule(sample, banned_first_words())
 
       // Assert
       run

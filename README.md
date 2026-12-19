@@ -50,7 +50,7 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | 📝 **Doc comments** | A doc comment on each module, public function, type, constructor and constant, and an example for each function, for rule 10.1. |
 | 🔣 **Types of the public API** | `Api.NoFunctionResult`, `Api.NoTextError`, `Api.NoNilError`, `Api.SharedError` and `Api.NoHiddenType` read the types of the public API, for rules 3.5, 6.2, 6.3 and 7.4. |
 | 📚 **The shape of the docs** | `Docs.ReadmeMissingSection`, `Docs.ReadmeExtraSection` and `Docs.ReadmeSectionOrder` check the sections of 10.2. `Docs.FenceLanguage`, `Docs.GuideContents` and `Docs.ReleaseNoteMissingSection` check 10.3, 10.4 and 12.5. |
-| 🗂️ **Files, branches and dependencies** | `Files.Necessary`, `Git.ForbiddenFiles` and `Git.ForbiddenFilesIgnored` for 12.4, `Git.BranchName` and `Git.PullRequestLabel` for 12.3, `Imports.NoGitDependency` and `Imports.NoPathDependency` for 12.5, `Modules.HiddenOutsideInternal` for 5.4, `Naming.NoGetFromStorage` for 4.1 and `Erlang.NoAnonymousFun` for 11. |
+| 🗂️ **Files, branches and dependencies** | `Files.NecessaryFiles`, `Git.ForbiddenFiles` and `Git.ForbiddenFilesIgnored` for 12.4, `Git.BranchPrefix` and `Git.PullRequestLabel` for 12.3, `Imports.NoGitDependency` and `Imports.NoPathDependency` for 12.5, `Modules.HiddenOutsideInternal` for 5.4, `Naming.NoGetFromStorage` for 4.1 and `Erlang.NoAnonymousFun` for 11. |
 | 💡 **A why and a link** | Each rule says why it exists, in the words of the text, and links to its rule in the text. |
 
 ### What a person checks
@@ -74,10 +74,10 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | `Docs.GuideExample` | Off: 10.4 asks for working code early, not for Gleam code, so a guide of shell commands meets the text. |
 | `Docs.LinkTarget` | Off: no rule of the text asks that a relative link names a file. |
 | `Docs.LinkText` | Off: the text has no list of link texts. |
-| `Files.MaxLines` | Off: 5.3 splits a module by responsibility, never by length. |
+| `Files.MaxFileLines` | Off: 5.3 splits a module by responsibility, never by length. |
 | `Functions.WrittenReturnType` | Off: the text has no sentence that asks for a written return type. `Functions.BoolPrefix` asks it of each `is_` and `has_` function. |
 | `Functions.FewParameters` | Off: 3.4 asks for a second look at three or more parameters, not for a limit. |
-| `Functions.MaxLines` | Off: the text gives no limit for the length of a function. |
+| `Functions.MaxFunctionLines` | Off: the text gives no limit for the length of a function. |
 | `Git.BodyLineLength` | Off: 12.1 gives no length for a line of the body. |
 | `Git.BreakingChangeFooter` | Off: 12.1 marks a breaking change with `!` in the title, and asks for no footer. |
 | `Git.RequiredFooter` | Off: 12.1 asks for no footer. |
@@ -86,7 +86,7 @@ Dream uses these rules for its own packages. Your team decides which of them it 
 | `Git.TitlePattern` | Off: `commit_title()` checks the form of 12.1, with its nine types and a scope. |
 | `Imports.AllowedDependencies` | Off: the text has no list of allowed packages. `dependency_levels()` checks 12.6. |
 | `Lint.NoCopiedFunction` | Off: two bodies that are the same can state two different facts, at any size. `look_for_existing()` is the check of a reader for 2.3. |
-| `Naming.MaxWords` | Off: 4.4 gives no number of words. |
+| `Naming.MaxNameWords` | Off: 4.4 gives no number of words. |
 | `Types.MaxBoolFields` | Off: 2.4 and 8.10 give no number of `Bool` fields. |
 
 ### Your team decides
@@ -224,7 +224,7 @@ Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are
 
 ```toml
 [dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "3aa41656e493e6ff316093fed712d229c131c684" }
+dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "f4851318989d662d3c82b81d01a905800da7e0c2" }
 dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
 ```
 

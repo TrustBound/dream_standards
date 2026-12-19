@@ -3,11 +3,11 @@ import dream_quality/severity.{Off}
 import dream_quality/standards.{
   type Standards, add_package, create_standards, set_rule,
 }
-import dream_standards.{create_dream_standards, no_hidden_outside_internal}
+import dream_standards.{create_dream_standards, readme_missing_section}
 
-/// The Dream standards, with `Modules.HiddenOutsideInternal` off.
+/// The Dream standards, with `Docs.ReadmeMissingSection` off.
 pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
-  |> set_rule(no_hidden_outside_internal() |> set_severity(Off))
+  |> set_rule(readme_missing_section() |> set_severity(Off))
 }

@@ -1,13 +1,13 @@
 import dream_quality.{set_severity}
-import dream_quality/severity.{Warn}
+import dream_quality/severity.{Off}
 import dream_quality/standards.{
   type Standards, add_package, create_standards, set_rule,
 }
-import dream_standards.{create_dream_standards, order_in_file}
+import dream_standards.{create_dream_standards, readme_extra_section}
 
-/// The Dream standards, with `Modules.Order` as a warning.
+/// The Dream standards, with `Docs.ReadmeExtraSection` off.
 pub fn create_shop_standards() -> Standards {
   create_standards()
   |> add_package(create_dream_standards())
-  |> set_rule(order_in_file() |> set_severity(Warn))
+  |> set_rule(readme_extra_section() |> set_severity(Off))
 }

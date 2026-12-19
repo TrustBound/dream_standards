@@ -603,7 +603,7 @@ A name is qualified only when it clashes.
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#51-import-names-unqualified>
 
-### Imports.Forbidden
+### Imports.ForbiddenImports
 
 The files import no forbidden module.
 
@@ -685,7 +685,7 @@ Only the modules under <package>/internal/ are hidden.
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#54-hidden-code-goes-under-internal>
 
-### Modules.Order
+### Modules.PartOrder
 
 The parts of a file are in the order of `order`.
 
@@ -1186,7 +1186,7 @@ Humor is only in the note, and never about a person, a project or a tool.
 
 More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
 
-### Git.BranchName
+### Git.BranchPrefix
 
 A branch name starts with a prefix of the list.
 
@@ -1247,7 +1247,7 @@ More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_
 
 ## Files
 
-### Files.Necessary
+### Files.NecessaryFiles
 
 The package has each file of the list.
 

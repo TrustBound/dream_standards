@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - Unreleased
 
 ### Added
+- Each rule function of the package has the name of its rule, in snake
+  case, as rule 4.1 names a function after the value that it gives:
+  `banned_calls()`, `banned_words()`, `banned_first_words()`,
+  `hidden_outside_internal()`, `part_order()`, `forbidden_imports()`,
+  `readme_missing_section()`, `readme_extra_section()`,
+  `empty_commit_section()`, `release_note_missing_section()`,
+  `no_git_dependency()`, `no_path_dependency()`, `text_at_boundary()` and
+  `branch_prefix()`. The rules `Modules.PartOrder`, `Imports.ForbiddenImports`,
+  `Files.NecessaryFiles` and `Git.BranchPrefix` have the names that Dream
+  Quality gives them.
 - `listed_verb()`: `Naming.ListedVerb` for rule 4.1, with the verbs of the
   table of 4.1 (`print_` and `sort_` included), `*_to_*` for a conversion,
   and `Rule` as the type whose values hold their own name.
@@ -20,16 +30,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `create_dream_standards()`: the rule package `dream_standards` with 100
   rules in the order of the text: 71 that Dream Quality proves and 29 checks
   that a reader does, each an error, each with a link to its
-  rule in the text, and each but `Modules.Order` and
+  rule in the text, and each but `Modules.PartOrder` and
   `Git.BlankLineAfterTitle` with a why from the text.
 - The rules that read types: `no_function_result()`, `no_text_error()`,
   `no_nil_error()`, `shared_error()` and `no_hidden_type()`, for rules 3.5,
   6.2, 6.3 and 7.4.
-- The rules of docs, files and Git: `readme_sections()`,
-  `readme_extra_sections()`, `readme_section_order()`, `fence_language()`,
-  `guide_contents()`, `release_note_sections()`, `necessary_files()`,
-  `branch_name()`, `pull_request_label()`, `no_git_dependencies()`,
-  `no_path_dependencies()`, `no_hidden_outside_internal()`,
+- The rules of docs, files and Git: `readme_missing_section()`,
+  `readme_extra_section()`, `readme_section_order()`, `fence_language()`,
+  `guide_contents()`, `release_note_missing_section()`, `necessary_files()`,
+  `branch_prefix()`, `pull_request_label()`, `no_git_dependency()`,
+  `no_path_dependency()`, `hidden_outside_internal()`,
   `no_get_from_storage()` and `no_anonymous_fun()`.
 - The checks of a reader for the items of section 14 that no rule proves in
   full, and `correct_labels()` for 12.3. Each has its steps.
@@ -52,8 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `no_lost_assertion()` take their why from the new text.
 - `forbidden_files()` and `forbidden_files_ignored()`: no file that holds a
   secret is in Git, and `.gitignore` names those files, for rule 12.4.
-  `Files.Necessary` asks for `.gitignore`.
-- `branch_name()` allows `release/` beside `feature/` and `fix/`, because
+  `Files.NecessaryFiles` asks for `.gitignore`.
+- `branch_prefix()` allows `release/` beside `feature/` and `fix/`, because
   Dream works on a branch for each release.
 - `look_for_existing()`: `Functions.LookForExisting`, the check of rule 2.3
   that a reader does: a new function does a job that no function does yet.
@@ -74,7 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the guidance that the title names the main subject of the commit;
   `commit_sections()`, `Git.CommitSections` with the three headings and
   the guidance of 12.1 for each; `commit_section_order()`,
-  `Git.CommitSectionOrder`; `empty_commit_sections()`,
+  `Git.CommitSectionOrder`; `empty_commit_section()`,
   `Git.EmptyCommitSection`; `text_before_sections()`,
   `Git.TextBeforeSections`; and `blank_line_after_title()`,
   `Git.BlankLineAfterTitle`. The four rules of the sections share one
@@ -87,15 +97,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `forbidden_development_dependencies()`:
   `Imports.ForbiddenDevelopmentDependencies` with the five packages of the
   second table of rule 12.6.
-- The rules of code: `no_global_state()` (2.2), `no_paired_options()`
+- The rules of code: `banned_calls()` (2.2), `no_paired_options()`
   (2.4), `no_anonymous_logic()` and `no_kept_capture()` (3.2), `few_paths()` with `max_paths` 2 (3.3),
   `no_hidden_unused_parameter()` (3.6), and `no_panic()`, `no_let_assert()`,
   `no_assert()`, `no_todo()` and `no_echo()` for `src` (3.7).
-- The rules of names: `no_property_without_get()` (4.2), `no_short_words()`
-  (4.3) and `no_empty_verbs()` with `do` and `manage` (4.8).
+- The rules of names: `no_property_without_get()` (4.2), `banned_words()`
+  (4.3) and `banned_first_words()` with `do` and `manage` (4.8).
 - The rules of imports and modules: `no_needless_qualification()` (5.1),
   `no_module_and_folder()` (5.3), `internal_folders()` (5.4) and
-  `order_in_file()` (5.5).
+  `part_order()` (5.5).
 - The rules of the API: `no_fixed_option()` (8.3) and `no_fixed_text()`
   (8.8).
 - `no_internal_attribute()`: `Api.NoInternalAttribute`, `@internal` is
@@ -114,7 +124,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   plural when it gives more than one item, and
   `value_name_only_makes()`, `Naming.ValueNameOnlyMakes`, a function named
   as its value only makes the value.
-- The rules of tests: `no_hidden_imports_in_tests()` (9.1),
+- The rules of tests: `forbidden_imports()` (9.1),
   `no_lost_assertion()` (9.2), `no_compared_bool()` (9.4),
   `one_matcher_per_file()` (9.5) and `test_file_for_module()` (9.6).
 - The rules of doc comments, for rule 10.1: `module_doc()`,
