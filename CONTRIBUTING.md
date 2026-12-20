@@ -30,7 +30,7 @@ The tests use [Dream Test](https://github.com/TrustBound/dream_test). Each test 
 Every code block in the README, the guides and the doc comments is a copy of a tested file. `gleam run -m dream_snippets` checks each block against its file. The text of the standards is not in the check: its blocks are the examples that the tests of the rules read.
 
 1. Put the code in a file in `test/snippets`, and test it in `test/dream_standards/snippets_test.gleam`.
-2. Put a heading directly above the block. End the heading with the "Tested snippet" badge, which links to the file at the release tag, for example `https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/team_changes.gleam`.
+2. Put a heading directly above the block. End the heading with the "Tested snippet" badge, which links to the file at the release tag, for example `https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/team_changes.gleam`.
 3. Give each fence a language.
 
 ## Before a commit

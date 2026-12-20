@@ -48,7 +48,7 @@ The code calls no function on the list.
 
 *A problem fails the check · `calls` is `persistent_term:put; erlang:put; application:set_env` · only in `src/**`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#22-explicit-is-better-than-implicit>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#22-explicit-is-better-than-implicit>
 
 ### Lint.NoNestedCase
 
@@ -58,7 +58,7 @@ Cases are nested at most `max_depth` levels deep.
 
 *A problem fails the check · `max_depth` is `1`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#31-never-nest-case>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#31-never-nest-case>
 
 ### Lint.NoAnonymousLogic
 
@@ -68,7 +68,7 @@ The body of an anonymous function is one call.
 
 *A problem fails the check · only in `src/**`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#32-no-closures-or-anonymous-functions-in-src>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#32-no-closures-or-anonymous-functions-in-src>
 
 ### Lint.NoKeptCapture
 
@@ -78,7 +78,7 @@ A capture goes straight to a function.
 
 *A problem fails the check · only in `src/**`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#32-no-closures-or-anonymous-functions-in-src>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#32-no-closures-or-anonymous-functions-in-src>
 
 ### Lint.NoHiddenUnusedParameter
 
@@ -88,7 +88,7 @@ A private function that the module only calls has no _ parameter.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#36-no-warnings>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#36-no-warnings>
 
 ### Lint.NoPanic
 
@@ -98,7 +98,7 @@ The code has no panic.
 
 *A problem fails the check · only in `src/**`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#37-no-panic-let-assert-assert-todo-or-echo-in-src>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#37-no-panic-let-assert-assert-todo-or-echo-in-src>
 
 ### Lint.NoLetAssert
 
@@ -108,7 +108,7 @@ The code has no let assert.
 
 *A problem fails the check · only in `src/**`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#37-no-panic-let-assert-assert-todo-or-echo-in-src>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#37-no-panic-let-assert-assert-todo-or-echo-in-src>
 
 ### Lint.NoAssert
 
@@ -118,7 +118,7 @@ The code has no assert.
 
 *A problem fails the check · only in `src/**`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#37-no-panic-let-assert-assert-todo-or-echo-in-src>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#37-no-panic-let-assert-assert-todo-or-echo-in-src>
 
 ### Lint.NoTodo
 
@@ -128,7 +128,7 @@ The code has no todo.
 
 *A problem fails the check · only in `src/**`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#37-no-panic-let-assert-assert-todo-or-echo-in-src>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#37-no-panic-let-assert-assert-todo-or-echo-in-src>
 
 ### Lint.NoEcho
 
@@ -138,7 +138,7 @@ The code has no echo.
 
 *A problem fails the check · only in `src/**`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#37-no-panic-let-assert-assert-todo-or-echo-in-src>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#37-no-panic-let-assert-assert-todo-or-echo-in-src>
 
 ### Lint.NoErrorDiscard
 
@@ -148,7 +148,7 @@ A case directly on a call names the reason of each Error.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#61-never-drop-a-reason>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#61-never-drop-a-reason>
 
 ### Lint.NoDroppedError
 
@@ -158,7 +158,7 @@ No function of gleam/result or gleam/option drops an error of a known type that 
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#61-never-drop-a-reason>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#61-never-drop-a-reason>
 
 ### Lint.NoInspectedError
 
@@ -168,7 +168,7 @@ No error of a known type that a call to a public function of the package gives b
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#64-an-error-becomes-text-only-at-a-system-boundary>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#64-an-error-becomes-text-only-at-a-system-boundary>
 
 ## Functions
 
@@ -190,7 +190,7 @@ A new function does a job that no function of the package does yet.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#23-simple-is-better-than-clever>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#23-simple-is-better-than-clever>
 
 ### Functions.ClosureException
 
@@ -209,7 +209,7 @@ A closure in src is one of the three exceptions of 3.2.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#32-no-closures-or-anonymous-functions-in-src>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#32-no-closures-or-anonymous-functions-in-src>
 
 ### Functions.FewPaths
 
@@ -219,7 +219,7 @@ A function has at most `max_paths` paths, unless its whole body is one case with
 
 *A problem fails the check · `max_paths` is `2`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#33-one-job-for-each-function>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#33-one-job-for-each-function>
 
 ### Functions.BoolPrefix
 
@@ -229,7 +229,7 @@ A function whose name starts with a listed prefix returns a written Bool.
 
 *A problem fails the check · `prefixes` is `is_; has_`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
 
 ### Functions.ClientPlace
 
@@ -239,7 +239,7 @@ A client is the first parameter, or the last one without a label.
 
 *A problem fails the check · `types` is `Connection; Client; Server` · `place` is `last`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#82-then-what-does-the-work-then-labels>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#82-then-what-does-the-work-then-labels>
 
 ### Functions.NoFixedOption
 
@@ -249,7 +249,7 @@ No Option parameter gets the same kind of value from each call.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#83-build-with-a-pipe-end-with-one-call>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#83-build-with-a-pipe-end-with-one-call>
 
 ### Functions.NoFixedText
 
@@ -259,7 +259,7 @@ No parameter that only picks a branch of a case gets a fixed text from each call
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#88-pass-values-not-names-in-text>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#88-pass-values-not-names-in-text>
 
 ## Types
 
@@ -271,7 +271,7 @@ No two Option fields of a private or opaque type are both set or both empty at e
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#24-make-the-wrong-state-impossible>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#24-make-the-wrong-state-impossible>
 
 ## Api
 
@@ -283,7 +283,7 @@ A public function returns a value, not a function.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#35-return-values-not-functions>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#35-return-values-not-functions>
 
 ### Api.NoInternalAttribute
 
@@ -293,7 +293,7 @@ More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_
 
 *A problem fails the check · `allow` is `opaque` · `callers` is `own`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#54-hidden-code-goes-under-internal>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#54-hidden-code-goes-under-internal>
 
 ### Api.NoTextError
 
@@ -303,7 +303,7 @@ A public Result has an error type, not String.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#62-typed-errors-only>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#62-typed-errors-only>
 
 ### Api.NoNilError
 
@@ -313,7 +313,7 @@ A public Result has an error type, not Nil.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#62-typed-errors-only>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#62-typed-errors-only>
 
 ### Api.SharedError
 
@@ -323,7 +323,7 @@ Each error type of a package reaches the shared error type.
 
 *A problem fails the check · `shared_type` is `dream_errors.Error` · `packages` is `dream_errors; dream_quality; dream_test; dream_snippets; dream_http_client; dream_socket_server; dream_ets; dream_json; dream_uuid; dream_config; dream_http_server; dream_opensearch; dream_postgres; dream_standards; dream_quality_matchers; dream; dream_mock_server; dream_model; dream_migrate`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#63-packages-share-one-error-type>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#63-packages-share-one-error-type>
 
 ### Api.NoHiddenType
 
@@ -333,7 +333,7 @@ A public signature names only types that a user can import.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#74-a-public-signature-names-only-public-types>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#74-a-public-signature-names-only-public-types>
 
 ### Api.ArgumentOrder
 
@@ -353,7 +353,7 @@ The subject is first, then what does the work, then labels.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#82-then-what-does-the-work-then-labels>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#82-then-what-does-the-work-then-labels>
 
 ### Api.OptionalFactsInPipe
 
@@ -372,7 +372,7 @@ Optional facts are pipe steps.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#83-build-with-a-pipe-end-with-one-call>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#83-build-with-a-pipe-end-with-one-call>
 
 ### Api.EachFactOnce
 
@@ -391,7 +391,7 @@ No two arguments of one call can disagree.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#84-say-each-fact-once>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#84-say-each-fact-once>
 
 ### Api.MistakeDoesNotCompile
 
@@ -410,7 +410,7 @@ The compiler stops each mistake that it can.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#87-a-mistake-does-not-compile>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#87-a-mistake-does-not-compile>
 
 ### Api.PublicHasUse
 
@@ -429,7 +429,7 @@ Each public name has a user who needs it, and none is public for a test.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#75-nothing-is-public-without-a-use-and-a-test-is-not-a-use>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#75-nothing-is-public-without-a-use-and-a-test-is-not-a-use>
 
 ## Naming
 
@@ -441,7 +441,7 @@ A get_ function reads no storage.
 
 *A problem fails the check · `storage` is `simplifile`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
 
 ### Naming.ListedVerb
 
@@ -451,7 +451,7 @@ Each function starts with a listed verb, or is named as its value.
 
 *A problem fails the check · `verbs` is `create_*; build_*; get_*; walk_*; find_*; count_*; compare_*; set_*; add_*; remove_*; omit_*; trim_*; sort_*; apply_*; split_*; join_*; parse_*; format_*; serialize_*; deserialize_*; is_*; has_*; validate_*; require_*; match_*; route_*; handle_*; recover_from_*; authenticate_*; authorize_*; start_*; run_*; stop_*; shutdown_*; init_*; load_*; save_*; print_*; store_*; restore_*; delete_*; copy_*; *_to_*` · `named_types` is `Rule`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
 
 ### Naming.NoModulePrefix
 
@@ -461,7 +461,7 @@ A public function name does not start with the module name.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#42-do-not-repeat-the-module-name>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#42-do-not-repeat-the-module-name>
 
 ### Naming.NoPropertyWithoutGet
 
@@ -471,7 +471,7 @@ A function that reads a field starts with get_.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#42-do-not-repeat-the-module-name>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#42-do-not-repeat-the-module-name>
 
 ### Naming.BannedWords
 
@@ -481,7 +481,7 @@ No name has a banned word.
 
 *A problem fails the check · `words` is `ctx; req; res; cfg; msg; val; db; conn; args; err; idx; acc`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#43-full-words>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#43-full-words>
 
 ### Naming.BannedFirstWords
 
@@ -491,7 +491,7 @@ No function name starts with a banned word.
 
 *A problem fails the check · `words` is `do; manage`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#48-when-no-prefix-fits>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#48-when-no-prefix-fits>
 
 ### Naming.FullWords
 
@@ -510,7 +510,7 @@ Names are full words.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#43-full-words>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#43-full-words>
 
 ### Naming.CorrectVerb
 
@@ -532,7 +532,7 @@ Each function starts with the correct verb.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
 
 ### Naming.PluralNoun
 
@@ -551,7 +551,7 @@ The noun of a function is plural when it gives more than one item.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
 
 ### Naming.ValueNameOnlyMakes
 
@@ -570,7 +570,7 @@ A function named as the value that it gives only makes the value.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#41-functions-are-verb_noun>
 
 ### Naming.PrefixProposal
 
@@ -589,7 +589,7 @@ Each new prefix has a pull request to Dream.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#48-when-no-prefix-fits>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#48-when-no-prefix-fits>
 
 ## Imports
 
@@ -601,7 +601,7 @@ A name is qualified only when it clashes.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#51-import-names-unqualified>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#51-import-names-unqualified>
 
 ### Imports.ForbiddenImports
 
@@ -611,7 +611,7 @@ The files import no forbidden module.
 
 *A problem fails the check · `modules` is `*/internal; */internal/**` · only in `test/**`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#91-test-as-a-user>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#91-test-as-a-user>
 
 ### Imports.NoGitDependency
 
@@ -621,7 +621,7 @@ A package on Hex has no dependency with a Git address.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#125-releases>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#125-releases>
 
 ### Imports.NoPathDependency
 
@@ -631,7 +631,7 @@ A package on Hex has no dependency with a path.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#125-releases>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#125-releases>
 
 ### Imports.DependencyLevels
 
@@ -641,7 +641,7 @@ Each package under `[dependencies]` is at a lower level than the package.
 
 *A problem fails the check · `levels` is `dream_errors; dream_quality, dream_test, dream_snippets, dream_http_client, dream_socket_server, dream_ets, dream_json, dream_uuid, dream_config; dream_http_server, dream_opensearch, dream_postgres, dream_standards, dream_quality_matchers; dream, dream_mock_server, dream_model, dream_migrate`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#126-dependencies-point-down>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#126-dependencies-point-down>
 
 ### Imports.ForbiddenDevelopmentDependencies
 
@@ -651,7 +651,7 @@ No development dependency of a package is one that `forbidden` forbids for it.
 
 *A problem fails the check · `forbidden` is `dream_errors: dream_test, dream_quality, dream_standards, dream_snippets; dream_test: dream_quality, dream_standards, dream_snippets; dream_snippets: dream_quality, dream_standards; dream_quality: dream_standards; dream_quality_matchers: dream_standards`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#126-dependencies-point-down>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#126-dependencies-point-down>
 
 ## Modules
 
@@ -663,7 +663,7 @@ No name is both a public module and a public folder.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#53-split-by-responsibility-never-by-length>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#53-split-by-responsibility-never-by-length>
 
 ### Modules.InternalFolders
 
@@ -673,7 +673,7 @@ A hidden module is in the folder of its job.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#54-hidden-code-goes-under-internal>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#54-hidden-code-goes-under-internal>
 
 ### Modules.HiddenOutsideInternal
 
@@ -683,7 +683,7 @@ Only the modules under <package>/internal/ are hidden.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#54-hidden-code-goes-under-internal>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#54-hidden-code-goes-under-internal>
 
 ### Modules.PartOrder
 
@@ -691,7 +691,7 @@ The parts of a file are in the order of `order`.
 
 *A problem fails the check · `order` is `imports; types; public_functions; private_functions`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#55-order-in-a-file>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#55-order-in-a-file>
 
 ## Tests
 
@@ -703,7 +703,7 @@ A test uses only the public API.
 
 *A problem fails the check · only in `test/**`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#91-test-as-a-user>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#91-test-as-a-user>
 
 ### Tests.NoLostAssertion
 
@@ -713,7 +713,7 @@ No test throws the result of an assertion away.
 
 *A problem fails the check · `assertions` is `dream_test/matchers.or_fail_with`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#92-each-test-is-written-out>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#92-each-test-is-written-out>
 
 ### Tests.NoComparedBool
 
@@ -723,7 +723,7 @@ No matcher of Bool gets a comparison.
 
 *A problem fails the check · `matchers` is `dream_test/matchers.be_true; dream_test/matchers.be_false` · `steps` is `dream_test/matchers.should`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#94-every-assertion-is-a-matcher>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#94-every-assertion-is-a-matcher>
 
 ### Tests.OneMatcherPerFile
 
@@ -733,7 +733,7 @@ A file has one matcher.
 
 *A problem fails the check · `type_name` is `dream_test/types.MatchResult` · only in `test/**`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#95-a-custom-matcher-has-its-own-file>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#95-a-custom-matcher-has-its-own-file>
 
 ### Tests.TestFileForModule
 
@@ -743,7 +743,7 @@ Each public module with a public function has a test file.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#96-where-test-code-goes>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#96-where-test-code-goes>
 
 ### Tests.ArrangeActAssert
 
@@ -753,7 +753,7 @@ Each test has a comment line for each of its sections, in order.
 
 *A problem fails the check · `functions` is `dream_test/unit.it; dream_test/unit.skip; dream_test/unit_context.it; dream_test/unit_context.skip` · `sections` is `Arrange; Act; Assert` · `optional_sections` is `Arrange`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#92-each-test-is-written-out>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#92-each-test-is-written-out>
 
 ### Tests.WrittenOut
 
@@ -772,7 +772,7 @@ Each case is its own it, with one assertion on the value that Act named.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#92-each-test-is-written-out>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#92-each-test-is-written-out>
 
 ### Tests.NameStatesBehavior
 
@@ -791,7 +791,7 @@ Each test name states the behavior, and stays true if the code or the test is re
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#93-a-test-name-states-the-behavior-not-how-it-is-tested>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#93-a-test-name-states-the-behavior-not-how-it-is-tested>
 
 ### Tests.AssertionIsMatcher
 
@@ -810,7 +810,7 @@ Each assertion is a matcher.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#94-every-assertion-is-a-matcher>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#94-every-assertion-is-a-matcher>
 
 ### Tests.AttackTheCode
 
@@ -829,7 +829,7 @@ The tests attack the code.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#97-try-to-make-the-code-fail>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#97-try-to-make-the-code-fail>
 
 ### Tests.FailsOnOldCode
 
@@ -848,7 +848,7 @@ For a bug fix, the test fails on the old code.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#97-try-to-make-the-code-fail>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#97-try-to-make-the-code-fail>
 
 ### Tests.FullCoverage
 
@@ -866,7 +866,7 @@ Coverage is 100%.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#91-test-as-a-user>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#91-test-as-a-user>
 
 ## Docs
 
@@ -878,7 +878,7 @@ Each module in src has a //// comment.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
 
 ### Docs.FunctionDoc
 
@@ -888,7 +888,7 @@ Each public function in src has a doc comment.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
 
 ### Docs.TypeDoc
 
@@ -898,7 +898,7 @@ Each public type in src has a doc comment.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
 
 ### Docs.ConstructorDoc
 
@@ -908,7 +908,7 @@ Each constructor of a public type in src has a doc comment.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
 
 ### Docs.ConstantDoc
 
@@ -918,7 +918,7 @@ Each public constant in src has a doc comment.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
 
 ### Docs.FunctionExample
 
@@ -928,7 +928,7 @@ The doc comment of each public function in src has a Gleam example.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#101-document-every-public-item>
 
 ### Docs.ReadmeMissingSection
 
@@ -938,7 +938,7 @@ The README has each section of the list.
 
 *A problem fails the check · `sections` is `What is *?; Features; A Quick Example; Installation; Guides; Requirements; About Dream; Contributing; License`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#102-every-readme-has-the-same-shape>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#102-every-readme-has-the-same-shape>
 
 ### Docs.ReadmeExtraSection
 
@@ -948,7 +948,7 @@ The README has no section that is not on the list.
 
 *A problem fails the check · `sections` is `What is *?; Features; A Quick Example; Installation; Guides; Requirements; About Dream; Contributing; License`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#102-every-readme-has-the-same-shape>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#102-every-readme-has-the-same-shape>
 
 ### Docs.ReadmeSectionOrder
 
@@ -958,7 +958,7 @@ The sections of the README are in the order of the list.
 
 *A problem fails the check · `sections` is `What is *?; Features; A Quick Example; Installation; Guides; Requirements; About Dream; Contributing; License`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#102-every-readme-has-the-same-shape>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#102-every-readme-has-the-same-shape>
 
 ### Docs.FenceLanguage
 
@@ -968,7 +968,7 @@ Each code fence names its language.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#103-every-code-block-is-tested>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#103-every-code-block-is-tested>
 
 ### Docs.GuideContents
 
@@ -978,7 +978,7 @@ Each guide links to its own headings.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#104-guides-solve-a-problem>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#104-guides-solve-a-problem>
 
 ### Docs.ReleaseNoteMissingSection
 
@@ -988,7 +988,7 @@ Each release note has each section of the list.
 
 *A problem fails the check · `sections` is `Key Highlights; What's New; Testing; Upgrading; Documentation; Community`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#125-releases>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#125-releases>
 
 ### Docs.TestedBlock
 
@@ -1007,7 +1007,7 @@ Each code block has a tested file and a badge.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#103-every-code-block-is-tested>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#103-every-code-block-is-tested>
 
 ### Docs.ChangelogEntry
 
@@ -1026,7 +1026,7 @@ The changelog has an entry.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#125-releases>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#125-releases>
 
 ### Docs.SpeakWellOfOthers
 
@@ -1045,7 +1045,7 @@ Nothing speaks badly of another project.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#105-tone>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#105-tone>
 
 ## Erlang
 
@@ -1057,7 +1057,7 @@ Erlang code passes named functions, not anonymous ones.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#11-processes-and-erlang-code>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#11-processes-and-erlang-code>
 
 ## Git
 
@@ -1071,7 +1071,7 @@ The title names the main subject of the commit. The scope is the issue number, s
 
 *A problem fails the check · `types` is `feat; fix; docs; refactor; test; perf; build; ci; chore` · `type_case` is `exact` · `scope` is `needed` · `scopes` is empty · `scope_patterns` is empty · `breaking_mark` is `allowed` · `first_letter` is `any`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
 
 ### Git.CommitSections
 
@@ -1087,7 +1087,7 @@ Run git config commit.cleanup scissors, so that Git keeps the ## headings.
 
 *A problem fails the check · `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer` · `free_types` is empty · `free_type_case` is `exact`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
 
 ### Git.CommitSectionOrder
 
@@ -1097,7 +1097,7 @@ The headings of a commit come in the order of the template.
 
 *A problem fails the check · `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer` · `free_types` is empty · `free_type_case` is `exact`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
 
 ### Git.EmptyCommitSection
 
@@ -1107,7 +1107,7 @@ Each section of a commit holds text.
 
 *A problem fails the check · `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer` · `free_types` is empty · `free_type_case` is `exact`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
 
 ### Git.TextBeforeSections
 
@@ -1117,7 +1117,7 @@ The body of a commit starts with a heading of the template.
 
 *A problem fails the check · `headings` is `## Why This Change Was Made; ## What Was Changed; ## Note to Future Engineer` · `free_types` is empty · `free_type_case` is `exact`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
 
 ### Git.BlankLineAfterTitle
 
@@ -1125,7 +1125,7 @@ An empty line stands between the title and the body.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
 
 ### Git.ReasonInWhy
 
@@ -1144,7 +1144,7 @@ The section Why This Change Was Made gives the reason, not the diff again.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
 
 ### Git.TitleNamesSubject
 
@@ -1164,7 +1164,7 @@ The title of a commit names its main subject.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
 
 ### Git.HumorInNote
 
@@ -1184,7 +1184,7 @@ Humor is only in the note, and never about a person, a project or a tool.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#121-a-commit-message-says-why>
 
 ### Git.BranchPrefix
 
@@ -1194,7 +1194,7 @@ A branch name starts with a prefix of the list.
 
 *A problem fails the check · `prefixes` is `feature/; fix/; release/` · `base` is `main`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#123-branches-and-pull-requests>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#123-branches-and-pull-requests>
 
 ### Git.PullRequestLabel
 
@@ -1204,7 +1204,7 @@ A pull request has a label.
 
 *A problem fails the check*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#123-branches-and-pull-requests>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#123-branches-and-pull-requests>
 
 ### Git.ForbiddenFiles
 
@@ -1214,7 +1214,7 @@ No secret file is in Git.
 
 *A problem fails the check · `patterns` is `**/.env; **/.env.*; **/*.pem; **/*.key; **/*.p12` · `allowed` is `**/.env.example; test/**/*.pem; test/**/*.key; test/**/*.p12` · `path_case` is `any`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#124-the-files-that-every-package-has>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#124-the-files-that-every-package-has>
 
 ### Git.ForbiddenFilesIgnored
 
@@ -1224,7 +1224,7 @@ Git ignores secret files.
 
 *A problem fails the check · `patterns` is `**/.env; **/.env.*; **/*.pem; **/*.key; **/*.p12` · `allowed` is `**/.env.example; test/**/*.pem; test/**/*.key; test/**/*.p12` · `path_case` is `any`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#124-the-files-that-every-package-has>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#124-the-files-that-every-package-has>
 
 ### Git.CorrectLabels
 
@@ -1243,7 +1243,7 @@ Each pull request has the correct labels.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#123-branches-and-pull-requests>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#123-branches-and-pull-requests>
 
 ## Files
 
@@ -1255,7 +1255,7 @@ The package has each file of the list.
 
 *A problem fails the check · `paths` is `README.md; LICENSE; CHANGELOG.md; CONTRIBUTING.md; CODE_OF_CONDUCT.md; SECURITY.md; docs/guides/; releases/release-*.md; Makefile; .github/workflows/; .gitignore`*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#124-the-files-that-every-package-has>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#124-the-files-that-every-package-has>
 
 ## Errors
 
@@ -1276,7 +1276,7 @@ No Error(_) in src drops a reason.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#61-never-drop-a-reason>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#61-never-drop-a-reason>
 
 ### Errors.TextAtBoundary
 
@@ -1296,7 +1296,7 @@ Errors stay typed, and become text only at a boundary.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#64-an-error-becomes-text-only-at-a-system-boundary>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#64-an-error-becomes-text-only-at-a-system-boundary>
 
 ## Code
 
@@ -1316,7 +1316,7 @@ Zero warnings.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#36-no-warnings>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#36-no-warnings>
 
 ### Code.Formatted
 
@@ -1334,7 +1334,7 @@ The code is formatted.
 
 *A reader checks it, with the checklist*
 
-More: <https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md#38-format>
+More: <https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md#38-format>
 
 ## Checklist
 

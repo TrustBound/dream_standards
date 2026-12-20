@@ -1,8 +1,8 @@
-# Dream Standards 0.1.0 Release Notes
+# Dream Standards 1.0.0 Release Notes
 
 **Release Date:** 2026-12-20
 
-Dream Standards 0.1.0 is the first release. It gives the rules of the Dream Ecosystem Standards that Dream Quality can prove, and the full text of the standards.
+Dream Standards 1.0.0 is the first release. It gives the rules of the Dream Ecosystem Standards that Dream Quality can prove, and the full text of the standards.
 
 ## Key Highlights
 
@@ -13,7 +13,7 @@ Dream Standards 0.1.0 is the first release. It gives the rules of the Dream Ecos
 
 ## What's New
 
-### The standards of a package <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### The standards of a package <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_quality/command.{run_command_line}
@@ -69,10 +69,10 @@ gleam add --dev dream_quality dream_standards
 
 ## Documentation
 
-- [README](https://github.com/TrustBound/dream_standards/blob/0.1.0/README.md)
-- [Check a package](https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md)
-- [A project of its own](https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/own-project.md)
-- [The Dream Ecosystem Standards](https://github.com/TrustBound/dream_standards/blob/0.1.0/DREAM_ECOSYSTEM_STANDARDS.md)
+- [README](https://github.com/TrustBound/dream_standards/blob/1.0.0/README.md)
+- [Check a package](https://github.com/TrustBound/dream_standards/blob/1.0.0/docs/guides/checking-a-package.md)
+- [A project of its own](https://github.com/TrustBound/dream_standards/blob/1.0.0/docs/guides/own-project.md)
+- [The Dream Ecosystem Standards](https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md)
 - [HexDocs](https://hexdocs.pm/dream_standards)
 
 ## Community
