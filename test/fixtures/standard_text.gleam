@@ -188,7 +188,14 @@ fn create_blocks_sample(blocks: List(Block)) -> Sample {
     create_sample(path: get_block_path(first), source: first.source),
     add_block,
   )
+  |> add_file(path: "gleam.toml", source: examples_package)
 }
+
+/// The gleam.toml of the sample. The rules of hidden modules read it, as
+/// rule 5.4 says: with no line `internal_modules`, the hidden modules are
+/// the ones under `src/<package>/internal/`. No example of the standard is
+/// a hidden module, and each one is in a folder of its own section.
+const examples_package = "name = \"examples\"\n"
 
 fn add_block(sample: Sample, block: Block) -> Sample {
   add_file(sample:, path: get_block_path(block), source: block.source)

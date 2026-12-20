@@ -1290,8 +1290,9 @@ pub fn no_module_and_folder() -> Rule {
 /// Creates the rule of rule 5.4: each hidden module is in the folder of its job
 /// under `internal/`.
 ///
-/// Returns `Modules.InternalFolders`. It reports a module directly in
-/// `<package>/internal/`.
+/// Returns `Modules.InternalFolders`. It reports a module directly in a
+/// folder of hidden modules: `<package>/internal/`, or the folder that each
+/// pattern of `internal_modules` in the `gleam.toml` of its package names.
 ///
 /// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/rules/internal_folders.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
