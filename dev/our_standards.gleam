@@ -5,8 +5,7 @@
 ////
 //// Each full run keeps the document of the rules in `STANDARDS.md`, and
 //// the section for agents of the package in `AGENTS.md`. The baseline in
-//// `standards_baseline` holds one problem: the Git dependency on Dream
-//// Quality, which the release on Hex removes.
+//// `standards_baseline` holds no problem.
 ////
 //// Run it with `gleam run -m our_standards`.
 
