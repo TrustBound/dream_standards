@@ -5,7 +5,7 @@ This file records each notable change to Dream Standards.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-20
 
 ### Added
 - Each rule function of the package has the name of its rule, in snake
@@ -138,6 +138,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The guides "Check a package" and "A project of its own". They show the
   real output of a run with problems, a clean run and a run with the
   changes of a team. CI compares each output with the docs.
-- The exact Git lines for Dream Quality and Dream Standards, until both
-  are on Hex. A test and a script check that they name the commits that
-  exist.
