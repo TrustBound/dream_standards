@@ -21,27 +21,15 @@ This guide adds the rules of the Dream Ecosystem Standards to a Gleam package, r
 gleam add --dev dream_quality dream_standards
 ```
 
-Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are, put these lines in `gleam.toml` in place of the command. Each one names one exact commit of its package. Then run `gleam deps download`.
-
-### The packages from GitHub <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/git_dependencies.toml"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
-
-```toml
-[dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "2397eb36745488a6c2a90e8cbccf86d44639c1e8" }
-dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
-```
-
 ## Write the standards with init <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/commands/start.sh"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```sh
 gleam run -m dream_quality -- init --package=dream_standards
-gleam run -m our_standards -- baseline record Imports.NoGitDependency
 gleam run -m our_standards
 ```
 
 1. The first command writes `dev/our_standards.gleam`, with every rule of the package and the baseline `standards_baseline`, and `STANDARDS.md` and `AGENTS.md`, the rules for people and for agents.
-2. The second command accepts the two Git lines of `gleam.toml` into the baseline. Rule 12.5 allows no Git dependency in a published package, so `Imports.NoGitDependency` reports them until Dream Standards and Dream Quality are on Hex. Then use the versions from Hex, and the next run takes the problem out of the baseline by itself.
-3. The third command runs the rules on the package: `src`, `test`, `dev`, `gleam.toml`, and the files and docs of 12.4, 10.2, 10.3, 10.4 and 12.5. A package that does not have them yet gets a report for each one. It also writes `.github/pull_request_template.md`, with a box for each check that a reader does. `Checklist.MissingBox` and `Checklist.OpenBox` check those boxes in each pull request.
+2. The second command runs the rules on the package: `src`, `test`, `dev`, `gleam.toml`, and the files and docs of 12.4, 10.2, 10.3, 10.4 and 12.5. A package that does not have them yet gets a report for each one. It also writes `.github/pull_request_template.md`, with a box for each check that a reader does. `Checklist.MissingBox` and `Checklist.OpenBox` check those boxes in each pull request.
 
 ### The file that init writes <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
@@ -241,7 +229,6 @@ Lint.NoNestedCase, 1 error
   Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
 src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
 
-Baseline: 2 problems in 1 file
 3 problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have.
 ```
 
@@ -252,12 +239,11 @@ Baseline: 2 problems in 1 file
 
 One change repairs the first two problems: move the inner `case` into a function of its own. An error makes the run exit with code 1, so CI fails. To see the why and the link of a rule again, run `gleam run -m our_standards -- explain Lint.NoNestedCase`.
 
-When the rules find nothing outside the baseline, the run exits with code 0. The first line counts the problems that the baseline holds: here the two Git lines of `gleam.toml`.
+When the rules find nothing outside the baseline, the run exits with code 0. When the baseline holds problems, a first line counts them, for example `Baseline: 2 problems in 1 file`.
 
 ### A clean run <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
-Baseline: 2 problems in 1 file
 No problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline is up to date.
 ```
 
@@ -316,7 +302,6 @@ src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it int
 
 Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
 Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
-Baseline: 2 problems in 1 file
 2 problems. STANDARDS.md was updated. AGENTS.md was updated. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have. Each of them is a warning, which does not fail the run. To accept them, run baseline record with each rule: Functions.FewPaths, Lint.NoNestedCase.
 ```
 

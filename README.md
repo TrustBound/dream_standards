@@ -142,7 +142,6 @@ Lint.NoNestedCase, 1 error
   Nested matches are hard to read and test. A named function says what the step does, and its name shows in a stack trace.
 src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it into a helper
 
-Baseline: 2 problems in 1 file
 3 problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have.
 ```
 
@@ -151,7 +150,6 @@ Each rule has a group. The first line names the rule and the count. The second l
 ### What you see when it finds nothing <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#a-clean-run-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
 ```text
-Baseline: 2 problems in 1 file
 No problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline is up to date.
 ```
 
@@ -206,7 +204,6 @@ src/price.gleam:22:7: [Lint.NoNestedCase] case nested inside case, factor it int
 
 Changed: Lint.NoNestedCase (severity: error -> warn), Functions.FewPaths (severity: error -> warn), Lint.NoErrorDiscard (exclude: none -> test/**)
 Off: Naming.NoModulePrefix, Imports.DependencyLevels, Imports.ForbiddenDevelopmentDependencies
-Baseline: 2 problems in 1 file
 2 problems. STANDARDS.md was updated. AGENTS.md was updated. .github/pull_request_template.md is up to date. standards_baseline was not written, because the run found a problem that it does not have. Each of them is a warning, which does not fail the run. To accept them, run baseline record with each rule: Functions.FewPaths, Lint.NoNestedCase.
 ```
 
@@ -218,25 +215,14 @@ The nested case and the paths are warnings now, so the command exits with code 0
 gleam add --dev dream_quality dream_standards
 ```
 
-Dream Standards 0.1.0 and Dream Quality 0.1.0 are not on Hex yet. Until they are, put these lines in `gleam.toml` in place of the command. Each one names one exact commit.
-
-### The packages from GitHub <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/git_dependencies.toml"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#the-packages-from-github-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
-
-```toml
-[dev-dependencies]
-dream_quality = { git = "https://github.com/TrustBound/dream_quality.git", ref = "2397eb36745488a6c2a90e8cbccf86d44639c1e8" }
-dream_standards = { git = "https://github.com/TrustBound/dream_standards.git", ref = "127eef14bb9737cafbf90a13d898d7568aa0cc8e" }
-```
-
 ### Write the standards with init <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/test/snippets/commands/start.sh"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_standards/blob/0.1.0/docs/guides/checking-a-package.md#write-the-standards-with-init-"><img align="right" alt="Guide: Check a package" title="Guide: Check a package" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
 ```sh
 gleam run -m dream_quality -- init --package=dream_standards
-gleam run -m our_standards -- baseline record Imports.NoGitDependency
 gleam run -m our_standards
 ```
 
-The first command writes `dev/our_standards.gleam` with every rule of the package, and `STANDARDS.md` and `AGENTS.md`. The second command accepts the Git lines of `gleam.toml` into the baseline until both packages are on Hex. The third command runs the rules.
+The first command writes `dev/our_standards.gleam` with every rule of the package, and `STANDARDS.md` and `AGENTS.md`. The second command runs the rules.
 
 ## Guides
 

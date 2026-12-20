@@ -23,8 +23,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          # The check of the Git lines in the docs, and the rules of commits,
-          # need the full history.
+          # The rules of commits need the full history.
           fetch-depth: 0
           # On a pull request, the last commit of the branch, not the merge
           # commit that GitHub makes, so that the rules of commits read the
@@ -103,9 +102,6 @@ jobs:
 
       - name: Check docs code blocks against tested snippets
         run: gleam run -m dream_snippets
-
-      - name: Check the Git lines of the docs
-        run: sh .github/scripts/check-git-lines.sh
 
       - name: Build documentation
         run: gleam docs build

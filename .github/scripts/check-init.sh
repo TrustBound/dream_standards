@@ -174,10 +174,14 @@ check_run() {
     echo "Expected exit code $expected_code, got $code."
     exit 1
   fi
-  diff "$root/$expected_file" output.txt
+  # The baseline of this check holds the path line of Dream Standards, and
+  # a package that adds the packages from Hex has no such line, so the
+  # docs show no line for the baseline.
+  grep -v -x "Baseline: 1 problem in 1 file" output.txt > shown.txt || true
+  diff "$root/$expected_file" shown.txt
 }
 
-# The docs add Dream Standards with a Git line. This check adds it with a
+# The docs add Dream Standards from Hex. This check adds it with a
 # path, to test the code of this checkout, so its last run reports that
 # line and exits with 1. The check then accepts the line too. The cmp below
 # and each later run check what the commands did.
