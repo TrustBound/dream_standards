@@ -110,8 +110,13 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
 - `Functions.NoFixedText`: No parameter that only picks a branch of a case gets a fixed text from each call.
 - `Imports.ForbiddenImports`: The files import no forbidden module. `modules` is `*/internal; */internal/**`. Only in `test/**`.
 - `Tests.NoHiddenCode`: A test uses only the public API. Only in `test/**`.
-- `Tests.NoLostAssertion`: No test throws the result of an assertion away. `assertions` is `dream_test/matchers.or_fail_with`.
-- `Tests.NoComparedBool`: No matcher of Bool gets a comparison. `matchers` is `dream_test/matchers.be_true; dream_test/matchers.be_false`. `steps` is `dream_test/matchers.should`.
+- `Tests.NoLostAssertion`: No test throws the result of an assertion away. `assertions` is `dream_test/matchers.or_fail_with; dream_test/matchers.require_match`.
+- `Tests.NoComparedBool`: No matcher of Bool gets a comparison. `steps` is `dream_test/matchers.should`.
+  - `matchers`:
+    - `dream_test/matchers.be_true`
+    - `dream_test/matchers.be_false`
+    - `dream_test/matchers.match_true`
+    - `dream_test/matchers.match_false`
 - `Tests.OneMatcherPerFile`: A file has one matcher. `type_name` is `dream_test/types.MatchResult`. Only in `test/**`.
 - `Tests.TestFileForModule`: Each public module with a public function has a test file.
 - `Tests.ArrangeActAssert`: Each test has a comment line for each of its sections, in order. `functions` is `dream_test/unit.it; dream_test/unit.skip; dream_test/unit_context.it; dream_test/unit_context.skip`. `sections` is `Arrange; Act; Assert`. `optional_sections` is `Arrange`.

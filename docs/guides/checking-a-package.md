@@ -21,7 +21,7 @@ This guide adds the rules of the Dream Ecosystem Standards to a Gleam package, r
 gleam add --dev dream_quality dream_standards
 ```
 
-## Write the standards with init <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/commands/start.sh"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+## Write the standards with init <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/commands/start.sh"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```sh
 gleam run -m dream_quality -- init --package=dream_standards
@@ -31,7 +31,7 @@ gleam run -m our_standards
 1. The first command writes `dev/our_standards.gleam`, with every rule of the package and the baseline `standards_baseline`, and `STANDARDS.md` and `AGENTS.md`, the rules for people and for agents.
 2. The second command runs the rules on the package: `src`, `test`, `dev`, `gleam.toml`, and the files and docs of 12.4, 10.2, 10.3, 10.4 and 12.5. A package that does not have them yet gets a report for each one. It also writes `.github/pull_request_template.md`, with a box for each check that a reader does. `Checklist.MissingBox` and `Checklist.OpenBox` check those boxes in each pull request.
 
-### The file that init writes <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### The file that init writes <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_quality/command.{run_command_line}
@@ -103,8 +103,8 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 | 8.8 | `Functions.NoFixedText` | `no_fixed_text()` | None |
 | 9.1 | `Imports.ForbiddenImports` | `forbidden_imports()` | `modules`: `*/internal`, `*/internal/**`; only `test` |
 | 9.1 | `Tests.NoHiddenCode` | `no_hidden_code()` | Only `test` |
-| 9.2 | `Tests.NoLostAssertion` | `no_lost_assertion()` | `assertions`: `or_fail_with` of Dream Test |
-| 9.4 | `Tests.NoComparedBool` | `no_compared_bool()` | `matchers`: `be_true`, `be_false`; `steps`: `should` |
+| 9.2 | `Tests.NoLostAssertion` | `no_lost_assertion()` | `assertions`: `or_fail_with` (Dream Test 3), `require_match` (Dream Test 4) |
+| 9.4 | `Tests.NoComparedBool` | `no_compared_bool()` | `matchers` include `be_true`, `be_false`, `match_true` and `match_false` through `should` |
 | 9.5 | `Tests.OneMatcherPerFile` | `one_matcher_per_file()` | `type_name`: `MatchResult` of Dream Test; only `test` |
 | 9.6 | `Tests.TestFileForModule` | `test_file_for_module()` | None |
 | 9.2 | `Tests.ArrangeActAssert` | `arrange_act_assert()` | `functions`: `it` and `skip` of `dream_test/unit` and `dream_test/unit_context`; `sections`: `Arrange`, `Act`, `Assert`, with `Arrange` optional; no joined sections |
@@ -168,7 +168,7 @@ Each rule is an error. Each function of `dream_standards` gives one rule, so tha
 
 This section runs the rules on a small package with two files. The function has a nested `case`, so it breaks two rules: the nested `case`, and the most paths of a function. The test drops a reason.
 
-### A function with a nested case <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/demo/price.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### A function with a nested case <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/demo/price.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 //// Prices as text for people.
@@ -201,7 +201,7 @@ pub fn format_price(cents: Int, currency: Currency) -> String {
 }
 ```
 
-### A test that drops a reason <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/demo/price_test.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### A test that drops a reason <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/demo/price_test.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import gleam/int.{parse}
@@ -214,7 +214,7 @@ pub fn parse_cents_test() -> Int {
 }
 ```
 
-### A report with problems <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/output/problems.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### A report with problems <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/output/problems.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 Functions.FewPaths, 1 error
@@ -241,7 +241,7 @@ One change repairs the first two problems: move the inner `case` into a function
 
 When the rules find nothing outside the baseline, the run exits with code 0. When the baseline holds problems, a first line counts them, for example `Baseline: 2 problems in 1 file`.
 
-### A clean run <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### A clean run <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/output/clean.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 No problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_request_template.md is up to date. standards_baseline is up to date.
@@ -251,7 +251,7 @@ No problems. STANDARDS.md is up to date. AGENTS.md is up to date. .github/pull_r
 
 Nothing in the package is locked. Give `set_rule` your form of a rule.
 
-### The changes of a team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### The changes of a team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_quality.{set_exclude, set_severity}
@@ -289,7 +289,7 @@ pub fn create_shop_standards() -> Standards {
 }
 ```
 
-### The run with the changes of the team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/output/team.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### The run with the changes of the team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/output/team.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 Functions.FewPaths, 1 warning
@@ -331,6 +331,8 @@ The rules also prove only a part of some rules:
 - **12.6:** the rules know only the packages of the tables. A person checks that each new Dream package has its place in the tables, and that each of the five packages has its project of its own.
 
 ## Common pitfalls
+
+- **A checker pinned to 1.0.0.** When adopting Dream Test 4, update the checker to Dream Standards 1.0.1 or later once available. In a standalone project, update the dependency and lock in `standards/`. Run `gleam deps update dream_standards` there and inspect `gleam run -m our_standards -- check --all --config`. Both assertion rules should list both generations of names. If a local `set_rule` replaces either rule, use the package version of the rule or include both generations. Review the generated files and any newly reported tests.
 
 - **Only `dream_standards` in `gleam.toml`.** The file that `init` writes imports Dream Quality too, so add both packages.
 - **`test/**` in a package with no tests.** A pattern of your team that matches no file gives a diagnostic, and the run is not complete. Leave out the `set_exclude`, or add tests.
