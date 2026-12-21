@@ -18,6 +18,9 @@ jobs:
   test:
     name: Build & Test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
 
     steps:
       - name: Checkout code
@@ -25,10 +28,20 @@ jobs:
         with:
           # The rules of commits need the full history.
           fetch-depth: 0
+          persist-credentials: false
           # On a pull request, the last commit of the branch, not the merge
           # commit that GitHub makes, so that the rules of commits read the
           # commits of the branch.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Read current review metadata
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p build
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '{title, body, labels}' > build/pull_request.json
 
       # Keep downloaded packages between runs, so gleam does not ask the Hex
       # API to resolve versions on every run.
@@ -92,7 +105,12 @@ jobs:
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
           BASE: ${{ github.base_ref || github.ref_name }}
-        run: gleam run -m our_standards -- --branch="$BRANCH" --base="$BASE"
+        run: |
+          set -- --all --exceptions --branch="$BRANCH" --base="origin/$BASE"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            set -- "$@" --pull-request=build/pull_request.json
+          fi
+          gleam run -m our_standards -- check "$@"
 
       - name: Start a package and compare the output with the docs
         # A new package runs init --package=dream_standards and then its

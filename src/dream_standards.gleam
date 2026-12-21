@@ -31,7 +31,7 @@ import dream_quality/rules/tests.{set_optional_sections}
 /// The text of the standards at the version of this package. Each link adds
 /// the heading of its rule.
 const text_url =
-  "https://github.com/TrustBound/dream_standards/blob/1.0.0/DREAM_ECOSYSTEM_STANDARDS.md"
+  "https://github.com/TrustBound/dream_standards/blob/1.0.1/DREAM_ECOSYSTEM_STANDARDS.md"
 
 /// The calls that keep global state, for rule 2.2: the list of the design.
 const global_state_calls = [
@@ -205,7 +205,7 @@ const own_projects = [
 /// `Imports.ForbiddenDevelopmentDependencies` for rule 12.6. The guide
 /// "Check a package" lists each one.
 ///
-/// ### The standards of a package <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### The standards of a package <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/our_standards.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality/command.{run_command_line}
@@ -338,7 +338,7 @@ pub fn create_dream_standards() -> RulePackage {
 ///
 /// Returns `Lint.NoNestedCase` with `max_depth` 1, for every Gleam file.
 ///
-/// ### The changes of a team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### The changes of a team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude, set_severity}
@@ -388,7 +388,7 @@ pub fn no_nested_case() -> Rule {
 ///
 /// Returns `Lint.NoErrorDiscard`, for every Gleam file.
 ///
-/// ### The changes of a team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### The changes of a team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude, set_severity}
@@ -440,7 +440,7 @@ pub fn no_error_discard() -> Rule {
 /// Returns `Lint.NoDroppedError`. It reads types, so it runs only on a
 /// package that builds.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_dropped_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_dropped_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude}
@@ -471,7 +471,7 @@ pub fn no_dropped_error() -> Rule {
 /// Returns `Lint.NoInspectedError`. It reads types, so it runs only on a
 /// package that builds.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_inspected_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_inspected_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude}
@@ -499,7 +499,7 @@ pub fn no_inspected_error() -> Rule {
 ///
 /// Returns `Functions.BoolPrefix` with the prefixes `is_` and `has_`, for each function in `src`, `test` and `dev`. The function writes its return type, and the type is `Bool`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/bool_prefix.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/bool_prefix.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -530,7 +530,7 @@ pub fn bool_prefix() -> Rule {
 /// The rule reads all modules under `src`. What it cannot prove, it leaves
 /// to the reader of `Naming.CorrectVerb`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/listed_verb.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/listed_verb.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -559,7 +559,7 @@ pub fn listed_verb() -> Rule {
 /// Returns `Naming.NoModulePrefix`. A clear conversion such as
 /// `vector_to_list` in `vector.gleam` gets no report.
 ///
-/// ### The changes of a team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### The changes of a team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude, set_severity}
@@ -610,7 +610,7 @@ pub fn no_module_prefix() -> Rule {
 /// table of 12.6. A package that is not in the table gets no report, so an
 /// app or a package outside Dream gets none.
 ///
-/// ### The changes of a team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### The changes of a team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude, set_severity}
@@ -663,7 +663,7 @@ pub fn dependency_levels() -> Rule {
 /// second table of 12.6: Dream Errors, Dream Test, Dream Snippets, Dream
 /// Quality and Dream Quality Matchers. Any other package gets no report.
 ///
-/// ### The changes of a team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### The changes of a team <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/team_changes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude, set_severity}
@@ -714,7 +714,7 @@ pub fn forbidden_development_dependencies() -> Rule {
 /// Returns `Lint.BannedCalls` with the three calls of the design for 2.2:
 /// `persistent_term:put`, `erlang:put` and `application:set_env`, for `src`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/banned_calls.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/banned_calls.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -747,7 +747,7 @@ pub fn banned_calls() -> Rule {
 /// with the same body can state two different facts, such as two defaults
 /// that are both `10`, so it is an item of the checklist, with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/look_for_existing.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/look_for_existing.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -790,7 +790,7 @@ pub fn look_for_existing() -> Rule {
 ///
 /// Returns `Types.NoPairedOptions`, for every Gleam file.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_paired_options.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_paired_options.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -821,7 +821,7 @@ pub fn no_paired_options() -> Rule {
 /// Returns `Lint.NoAnonymousLogic`, for `src`. Test files can use `fn() { ...
 /// }` for the body of an `it`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_anonymous_logic.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_anonymous_logic.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -853,7 +853,7 @@ pub fn no_anonymous_logic() -> Rule {
 /// Returns `Lint.NoKeptCapture`, for `src`. It reports a capture that a
 /// function returns or that a `let` keeps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_kept_capture.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_kept_capture.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -887,7 +887,7 @@ pub fn no_kept_capture() -> Rule {
 /// it, because the code does not show which exception it is. So it is an
 /// item of the checklist, with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/closure_exception.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/closure_exception.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -929,7 +929,7 @@ pub fn closure_exception() -> Rule {
 ///
 /// Returns `Functions.FewPaths` with `max_paths` 2, for every Gleam file.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/few_paths.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/few_paths.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -959,7 +959,7 @@ pub fn few_paths() -> Rule {
 ///
 /// Returns `Lint.NoHiddenUnusedParameter`, for every Gleam file.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_hidden_unused_parameter.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_hidden_unused_parameter.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -988,7 +988,7 @@ pub fn no_hidden_unused_parameter() -> Rule {
 ///
 /// Returns `Lint.NoPanic`, for `src`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_panic.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_panic.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1018,7 +1018,7 @@ pub fn no_panic() -> Rule {
 ///
 /// Returns `Lint.NoLetAssert`, for `src`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_let_assert.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_let_assert.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1048,7 +1048,7 @@ pub fn no_let_assert() -> Rule {
 ///
 /// Returns `Lint.NoAssert`, for `src`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_assert.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_assert.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1078,7 +1078,7 @@ pub fn no_assert() -> Rule {
 ///
 /// Returns `Lint.NoTodo`, for `src`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_todo.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_todo.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1108,7 +1108,7 @@ pub fn no_todo() -> Rule {
 ///
 /// Returns `Lint.NoEcho`, for `src`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_echo.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_echo.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1140,7 +1140,7 @@ pub fn no_echo() -> Rule {
 /// Returns `Naming.NoPropertyWithoutGet`. It reports a public function named
 /// `{type}_{field}` that only reads that field.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_property_without_get.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_property_without_get.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1172,7 +1172,7 @@ pub fn no_property_without_get() -> Rule {
 /// 4.3: `ctx`, `req`, `res`, `cfg`, `msg`, `val`, `db`, `conn`, `args`, `err`,
 /// `idx` and `acc`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/banned_words.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/banned_words.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1203,7 +1203,7 @@ pub fn banned_words() -> Rule {
 /// or a function that gives the tests about processes, so a person checks
 /// it from the checklist.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/banned_first_words.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/banned_first_words.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1233,7 +1233,7 @@ pub fn banned_first_words() -> Rule {
 ///
 /// Returns `Imports.NoNeedlessQualification`, for every Gleam file.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_needless_qualification.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_needless_qualification.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1264,7 +1264,7 @@ pub fn no_needless_qualification() -> Rule {
 /// Returns `Modules.NoModuleAndFolder`. The main module of the package gets no
 /// report.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_module_and_folder.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_module_and_folder.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1294,7 +1294,7 @@ pub fn no_module_and_folder() -> Rule {
 /// folder of hidden modules: `<package>/internal/`, or the folder that each
 /// pattern of `internal_modules` in the `gleam.toml` of its package names.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/internal_folders.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/internal_folders.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1323,7 +1323,7 @@ pub fn internal_folders() -> Rule {
 /// private functions. 5.5 does not place constants, so the rule does not check
 /// them. The text gives no why for 5.5, so the rule has none.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/part_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/part_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1354,7 +1354,7 @@ pub fn part_order() -> Rule {
 ///
 /// Returns `Functions.ClientPlace` with the types `Connection`, `Client` and `Server`, and the place `LastOnly`. `argument_order()` asks a reader for the rest of 8.2: the subject first, and `by:` for a person who acts.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/client_place.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/client_place.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1385,7 +1385,7 @@ pub fn client_place() -> Rule {
 ///
 /// Returns `Functions.NoFixedOption`, for every Gleam file.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_fixed_option.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_fixed_option.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1415,7 +1415,7 @@ pub fn no_fixed_option() -> Rule {
 ///
 /// Returns `Functions.NoFixedText`, for every Gleam file.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_fixed_text.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_fixed_text.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1445,7 +1445,7 @@ pub fn no_fixed_text() -> Rule {
 /// Returns `Imports.ForbiddenImports` with the patterns `*/internal` and
 /// `*/internal/**`, for `test`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/forbidden_imports.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/forbidden_imports.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1479,7 +1479,7 @@ pub fn forbidden_imports() -> Rule {
 /// modules come from `internal_modules` in `gleam.toml`, or `internal/`
 /// when the line is not there.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_hidden_code.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_hidden_code.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_exclude}
@@ -1506,10 +1506,10 @@ pub fn no_hidden_code() -> Rule {
 /// Creates the rule of rule 9.2: no test throws the result of an assertion
 /// away.
 ///
-/// Returns `Tests.NoLostAssertion` with the end of an assertion of Dream Test,
-/// `dream_test/matchers.or_fail_with`.
+/// Checks the final assertion step in Dream Test 3 (`or_fail_with`) and
+/// Dream Test 4 (`require_match`).
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_lost_assertion.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_lost_assertion.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1527,7 +1527,10 @@ pub fn no_hidden_code() -> Rule {
 /// }
 /// ```
 pub fn no_lost_assertion() -> Rule {
-  tests.no_lost_assertion(assertions: ["dream_test/matchers.or_fail_with"])
+  tests.no_lost_assertion(assertions: [
+    "dream_test/matchers.or_fail_with",
+    "dream_test/matchers.require_match",
+  ])
   |> set_why(
     "`// Assert` makes one assertion on that name and compares exact values.",
   )
@@ -1537,10 +1540,10 @@ pub fn no_lost_assertion() -> Rule {
 /// Creates the rule of rule 9.4: no matcher of `Bool` gets a comparison that
 /// the test wrote.
 ///
-/// Returns `Tests.NoComparedBool` with the matchers `be_true` and `be_false` of
-/// Dream Test, and its step `should`.
+/// Checks comparisons passed through `should` to Dream Test 3's `be_true`
+/// and `be_false` or Dream Test 4's `match_true` and `match_false`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_compared_bool.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_compared_bool.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1559,7 +1562,12 @@ pub fn no_lost_assertion() -> Rule {
 /// ```
 pub fn no_compared_bool() -> Rule {
   tests.no_compared_bool(
-    matchers: ["dream_test/matchers.be_true", "dream_test/matchers.be_false"],
+    matchers: [
+      "dream_test/matchers.be_true",
+      "dream_test/matchers.be_false",
+      "dream_test/matchers.match_true",
+      "dream_test/matchers.match_false",
+    ],
     steps: ["dream_test/matchers.should"],
   )
   |> set_why("Do not compute a `Bool` or a count and then compare it.")
@@ -1573,7 +1581,7 @@ pub fn no_compared_bool() -> Rule {
 /// puts a custom matcher in `test/matchers/`. The matchers in `src` of a test
 /// package are its API, so the rule does not read them.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/one_matcher_per_file.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/one_matcher_per_file.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1605,7 +1613,7 @@ pub fn one_matcher_per_file() -> Rule {
 /// Returns `Tests.TestFileForModule`. A hidden module, or a module with only
 /// types or constants, needs no test file.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/test_file_for_module.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/test_file_for_module.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1638,7 +1646,7 @@ pub fn test_file_for_module() -> Rule {
 /// sections, so Act and Assert are never in one pipe. `written_out()` asks
 /// a reader for the rest of 9.2: one assertion on the value that Act named.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/arrange_act_assert.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/arrange_act_assert.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1677,7 +1685,7 @@ pub fn arrange_act_assert() -> Rule {
 ///
 /// Returns `Docs.ModuleDoc`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/module_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/module_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1705,7 +1713,7 @@ pub fn module_doc() -> Rule {
 ///
 /// Returns `Docs.FunctionDoc`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/function_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/function_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1734,7 +1742,7 @@ pub fn function_doc() -> Rule {
 ///
 /// Returns `Docs.TypeDoc`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/type_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/type_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1765,7 +1773,7 @@ pub fn type_doc() -> Rule {
 /// Returns `Docs.ConstructorDoc`. The constructors of an opaque type do not
 /// count.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/constructor_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/constructor_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1795,7 +1803,7 @@ pub fn constructor_doc() -> Rule {
 ///
 /// Returns `Docs.ConstantDoc`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/constant_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/constant_doc.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1826,7 +1834,7 @@ pub fn constant_doc() -> Rule {
 /// Returns `Docs.FunctionExample`. It reports a doc comment with no Gleam
 /// block.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/function_example.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/function_example.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1857,7 +1865,7 @@ pub fn function_example() -> Rule {
 /// each title needs. The guidance says that the title names the main
 /// subject of the commit, and what a scope is.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/commit_title.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/commit_title.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1892,7 +1900,7 @@ pub fn commit_title() -> Rule {
 /// Made`, `## What Was Changed` and `## Note to Future Engineer`, with the
 /// guidance of 12.1 for each heading.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/commit_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/commit_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_guidance}
@@ -1940,7 +1948,7 @@ pub fn commit_sections() -> Rule {
 ///
 /// Returns `Git.BlankLineAfterTitle`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/blank_line_after_title.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/blank_line_after_title.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -1967,7 +1975,7 @@ pub fn blank_line_after_title() -> Rule {
 /// Returns `Git.ReasonInWhy`. No tool can prove it, so it is an item of the
 /// checklist, with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/reason_in_why.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/reason_in_why.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2008,7 +2016,7 @@ pub fn reason_in_why() -> Rule {
 /// Returns `Git.TitleNamesSubject`. No tool can prove it, so it is an item of the
 /// checklist, with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/title_names_subject.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/title_names_subject.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2050,7 +2058,7 @@ pub fn title_names_subject() -> Rule {
 /// Returns `Git.HumorInNote`. No tool can prove it, so it is an item of the
 /// checklist, with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/humor_in_note.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/humor_in_note.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2093,7 +2101,7 @@ pub fn humor_in_note() -> Rule {
 /// Returns `Git.CommitSectionOrder` with the same headings as
 /// `commit_sections()`. A missing heading is the claim of that rule.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/commit_section_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/commit_section_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2124,7 +2132,7 @@ pub fn commit_section_order() -> Rule {
 /// Returns `Git.EmptyCommitSection` with the same headings as
 /// `commit_sections()`. Blank lines and the trailers of Git are no text.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/empty_commit_section.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/empty_commit_section.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2155,7 +2163,7 @@ pub fn empty_commit_section() -> Rule {
 /// Returns `Git.TextBeforeSections` with the same headings as
 /// `commit_sections()`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/text_before_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/text_before_sections.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2184,7 +2192,7 @@ pub fn text_before_sections() -> Rule {
 ///
 /// Returns `Api.NoFunctionResult`. It reads the types of the public API.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_function_result.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_function_result.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2213,7 +2221,7 @@ pub fn no_function_result() -> Rule {
 ///
 /// Returns `Naming.NoGetFromStorage` with `storage` set to `simplifile`. A function that reads a file starts with `load_`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_get_from_storage.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_get_from_storage.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2240,7 +2248,7 @@ pub fn no_get_from_storage() -> Rule {
 ///
 /// Returns `Modules.HiddenOutsideInternal`. It reads the line `internal_modules` of `gleam.toml`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/hidden_outside_internal.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/hidden_outside_internal.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2274,7 +2282,7 @@ pub fn hidden_outside_internal() -> Rule {
 /// that can move to a hidden module, and a function or a constant that only
 /// tests use.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_internal_attribute.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_internal_attribute.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality/rules/modules.{AnyPackage, set_internal_callers}
@@ -2304,7 +2312,7 @@ pub fn no_internal_attribute() -> Rule {
 ///
 /// Returns `Api.NoTextError`. It reads the types of the public API.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_text_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_text_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2333,7 +2341,7 @@ pub fn no_text_error() -> Rule {
 ///
 /// Returns `Api.NoNilError`. It reads the types of the public API.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_nil_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_nil_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2362,7 +2370,7 @@ pub fn no_nil_error() -> Rule {
 ///
 /// Returns `Api.SharedError` with the shared type `dream_errors.Error` and the packages of the levels of 12.6.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/shared_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/shared_error.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2395,7 +2403,7 @@ pub fn shared_error() -> Rule {
 ///
 /// Returns `Api.NoHiddenType`. It reads the types of the public API.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_hidden_type.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_hidden_type.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2424,7 +2432,7 @@ pub fn no_hidden_type() -> Rule {
 ///
 /// Returns `Docs.ReadmeMissingSection` with the sections of 10.2. `What is *?` stands for the name of each package.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/readme_missing_section.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/readme_missing_section.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2451,7 +2459,7 @@ pub fn readme_missing_section() -> Rule {
 ///
 /// Returns `Docs.ReadmeExtraSection` with the sections of 10.2.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/readme_extra_section.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/readme_extra_section.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2478,7 +2486,7 @@ pub fn readme_extra_section() -> Rule {
 ///
 /// Returns `Docs.ReadmeSectionOrder` with the sections of 10.2.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/readme_section_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/readme_section_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2505,7 +2513,7 @@ pub fn readme_section_order() -> Rule {
 ///
 /// Returns `Docs.FenceLanguage`. It reads each Markdown file.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/fence_language.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/fence_language.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2532,7 +2540,7 @@ pub fn fence_language() -> Rule {
 ///
 /// Returns `Docs.GuideContents` for the guides in `docs/guides/`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/guide_contents.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/guide_contents.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2561,7 +2569,7 @@ pub fn guide_contents() -> Rule {
 ///
 /// Returns `Erlang.NoAnonymousFun`. It reads the Erlang files of `src`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_anonymous_fun.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_anonymous_fun.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2590,7 +2598,7 @@ pub fn no_anonymous_fun() -> Rule {
 ///
 /// Returns `Git.BranchPrefix` with the prefixes `feature/`, `fix/` and `release/`, and `main` as the base branch. 12.3 names `feature/` and `fix/`. Dream also works on a branch `release/<version>` for each release, so the rule allows it too.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/branch_prefix.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/branch_prefix.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2619,7 +2627,7 @@ pub fn branch_prefix() -> Rule {
 ///
 /// Returns `Git.PullRequestLabel`. It reads the labels of the pull request that `--pull-request` gives.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/pull_request_label.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/pull_request_label.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2646,7 +2654,7 @@ pub fn pull_request_label() -> Rule {
 ///
 /// Returns `Files.NecessaryFiles` with the files of 12.4. A folder must hold a file, and `releases/release-*.md` must match one.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/necessary_files.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/necessary_files.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2673,7 +2681,7 @@ pub fn necessary_files() -> Rule {
 ///
 /// Returns `Git.ForbiddenFiles` with the files of environment settings, `.env` and `.env.*`, and the keys and certificates `*.pem`, `*.key` and `*.p12`, in any folder. `.env.example` is allowed, and so is a key or certificate under `test/`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/forbidden_files.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/forbidden_files.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2700,7 +2708,7 @@ pub fn forbidden_files() -> Rule {
 ///
 /// Returns `Git.ForbiddenFilesIgnored` with the same files as `forbidden_files()`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/forbidden_files_ignored.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/forbidden_files_ignored.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2727,7 +2735,7 @@ pub fn forbidden_files_ignored() -> Rule {
 ///
 /// Returns `Docs.ReleaseNoteMissingSection` with Key Highlights, What's New, Testing, Upgrading, Documentation and Community. Removed, Bug Fixes and Known Limits can be left out.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/release_note_missing_section.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/release_note_missing_section.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2756,7 +2764,7 @@ pub fn release_note_missing_section() -> Rule {
 ///
 /// Returns `Imports.NoGitDependency`. It reads `dependencies` and `dev-dependencies`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_git_dependency.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_git_dependency.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2785,7 +2793,7 @@ pub fn no_git_dependency() -> Rule {
 ///
 /// Returns `Imports.NoPathDependency`. It reads `dependencies` and `dev-dependencies`.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_path_dependency.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_path_dependency.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2815,7 +2823,7 @@ pub fn no_path_dependency() -> Rule {
 ///
 /// Returns `Errors.NoDroppedReason`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_dropped_reason.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_dropped_reason.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2856,7 +2864,7 @@ pub fn no_dropped_reason() -> Rule {
 ///
 /// Returns `Errors.TextAtBoundary`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/text_at_boundary.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/text_at_boundary.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2898,7 +2906,7 @@ pub fn text_at_boundary() -> Rule {
 ///
 /// Returns `Naming.FullWords`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/full_words.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/full_words.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2939,7 +2947,7 @@ pub fn full_words() -> Rule {
 ///
 /// Returns `Naming.CorrectVerb`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/correct_verb.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/correct_verb.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -2985,7 +2993,7 @@ pub fn correct_verb() -> Rule {
 /// test of English plurals is certain ("sheep", "code"), so a person checks
 /// it.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/plural_noun.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/plural_noun.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3028,7 +3036,7 @@ pub fn plural_noun() -> Rule {
 /// steps. This is condition 3 of the four. A tool cannot prove that a body
 /// reads no storage and changes nothing, so a person checks it.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/value_name_only_makes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/value_name_only_makes.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3069,7 +3077,7 @@ pub fn value_name_only_makes() -> Rule {
 ///
 /// Returns `Naming.PrefixProposal`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/prefix_proposal.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/prefix_proposal.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3110,7 +3118,7 @@ pub fn prefix_proposal() -> Rule {
 ///
 /// Returns `Code.NoWarnings`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/no_warnings.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/no_warnings.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3150,7 +3158,7 @@ pub fn no_warnings() -> Rule {
 ///
 /// Returns `Code.Formatted`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/formatted.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/formatted.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3188,7 +3196,7 @@ pub fn formatted() -> Rule {
 ///
 /// Returns `Api.ArgumentOrder`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/argument_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/argument_order.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3230,7 +3238,7 @@ pub fn argument_order() -> Rule {
 ///
 /// Returns `Api.OptionalFactsInPipe`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/optional_facts_in_pipe.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/optional_facts_in_pipe.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3271,7 +3279,7 @@ pub fn optional_facts_in_pipe() -> Rule {
 ///
 /// Returns `Api.EachFactOnce`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/each_fact_once.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/each_fact_once.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3312,7 +3320,7 @@ pub fn each_fact_once() -> Rule {
 ///
 /// Returns `Api.MistakeDoesNotCompile`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/mistake_does_not_compile.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/mistake_does_not_compile.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3353,7 +3361,7 @@ pub fn mistake_does_not_compile() -> Rule {
 ///
 /// Returns `Api.PublicHasUse`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/public_has_use.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/public_has_use.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3396,7 +3404,7 @@ pub fn public_has_use() -> Rule {
 ///
 /// Returns `Tests.WrittenOut`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/written_out.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/written_out.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3437,7 +3445,7 @@ pub fn written_out() -> Rule {
 ///
 /// Returns `Tests.NameStatesBehavior`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/name_states_behavior.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/name_states_behavior.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3480,7 +3488,7 @@ pub fn name_states_behavior() -> Rule {
 ///
 /// Returns `Tests.AssertionIsMatcher`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/assertion_is_matcher.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/assertion_is_matcher.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3519,7 +3527,7 @@ pub fn assertion_is_matcher() -> Rule {
 ///
 /// Returns `Tests.AttackTheCode`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/attack_the_code.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/attack_the_code.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3560,7 +3568,7 @@ pub fn attack_the_code() -> Rule {
 ///
 /// Returns `Tests.FailsOnOldCode`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/fails_on_old_code.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/fails_on_old_code.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3599,7 +3607,7 @@ pub fn fails_on_old_code() -> Rule {
 ///
 /// Returns `Tests.FullCoverage`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/full_coverage.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/full_coverage.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3639,7 +3647,7 @@ pub fn full_coverage() -> Rule {
 ///
 /// Returns `Docs.TestedBlock`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/tested_block.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/tested_block.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3680,7 +3688,7 @@ pub fn tested_block() -> Rule {
 ///
 /// Returns `Docs.ChangelogEntry`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/changelog_entry.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/changelog_entry.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3721,7 +3729,7 @@ pub fn changelog_entry() -> Rule {
 ///
 /// Returns `Docs.SpeakWellOfOthers`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/speak_well_of_others.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/speak_well_of_others.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}
@@ -3762,7 +3770,7 @@ pub fn speak_well_of_others() -> Rule {
 ///
 /// Returns `Git.CorrectLabels`, an item of the checklist with its steps.
 ///
-/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.0/test/snippets/rules/correct_labels.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Change the rule <a href="https://github.com/TrustBound/dream_standards/blob/1.0.1/test/snippets/rules/correct_labels.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_quality.{set_severity}

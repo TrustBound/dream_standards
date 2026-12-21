@@ -1,5 +1,5 @@
 name = "dream_standards"
-version = "1.0.0"
+version = "1.0.1"
 description = "The Dream Ecosystem Standards, checked by Dream Quality."
 licences = ["MIT"]
 repository = { type = "github", user = "TrustBound", repo = "dream_standards" }
