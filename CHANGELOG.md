@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Show runtime and development dependencies in separate sections in the [Rangefinder example](COMPATIBILITY_REPORT.md#recommended-gleamtoml).
 - Detect assertions discarded after `require_match` and comparisons passed to `match_true` or `match_false`. The same rules still check Dream Test 3 assertions and Boolean matchers.
 
 ## [1.0.0] - 2026-12-20
