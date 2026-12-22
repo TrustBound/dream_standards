@@ -1,38 +1,180 @@
-# Dependency test runs
+# Dependency Compatibility Analysis Report
 
-Rangefinder tested `dream_standards` 1.0.1 at [`893586fc8f0a`](https://github.com/TrustBound/dream_standards/commit/893586fc8f0ac6cd9c8ab6e5bcb121a2fa471f5b) on 2026-12-22 with Gleam 1.19.2. Each successful trial ran `gleam test` with the pinned versions in its resolved manifest.
+**Project**: `.`
+**Generated**: 2026-12-22
+**Duration**: 3m 3s
 
-Rangefinder 0.1.0 ran 11 test commands. Of these, 8 passed with the requested versions. The table records the test runs in order. A version outside the original range can appear in an exploratory trial. A failure during a build can come from another dependency in the same installation.
+## Summary
 
-## Direct dependencies by trial
+| Metric              | Value                         |
+|---------------------|-------------------------------|
+| Packages analyzed   | 5                             |
+| Full range found    | 5                             |
+| Partial range found | 0                             |
+| No range found      | 0                             |
+| Skipped             | 0                             |
+| Versions tested     | 165                           |
+| Versions skipped    | 0 (below theoretical minimum) |
 
-Each row records all direct Hex versions selected by the resolver. Bold versions were pinned for that trial. The combined minimum uses all pins.
+## Test Configuration
 
-| Trial | Result | gleam_stdlib | dream_quality | dream_test | dream_snippets | simplifile |
-|---:|---|---|---|---|---|---|
-| 1 | Passed | 1.3.2 | **1.0.0** | 3.1.0 | 1.0.0 | 2.7.0 |
-| 2 | Passed | **1.3.2** | 1.0.0 | 3.1.0 | 1.0.0 | 2.7.0 |
-| 3 | Passed | **1.0.0** | 1.0.0 | 3.1.0 | 1.0.0 | 2.7.0 |
-| 4 | Passed | 1.3.2 | 1.0.0 | 3.1.0 | **1.0.0** | 2.7.0 |
-| 5 | Passed | 1.3.2 | 1.0.0 | **3.0.0** | 1.0.0 | 2.7.0 |
-| 6 | Failed | 1.3.2 | 1.0.0 | **1.0.0** | 1.0.0 | 2.7.0 |
-| 7 | Failed | 1.3.2 | 1.0.0 | **1.2.0** | 1.0.0 | 2.7.0 |
-| 8 | Failed | 1.3.2 | 1.0.0 | **2.1.3** | 1.0.0 | 2.7.0 |
-| 9 | Passed | 1.3.2 | 1.0.0 | **3.1.0** | 1.0.0 | 2.7.0 |
-| 10 | Passed | 1.3.2 | 1.0.0 | 3.1.0 | 1.0.0 | **2.7.0** |
-| 11 | Passed | **1.0.0** | **1.0.0** | **3.0.0** | **1.0.0** | **2.7.0** |
+**Test commands**:
+  - `gleam test`
 
-## Requests that did not reach the tests
+**Include dev dependencies**: Yes
+**Excluded packages**: None
+**Resolve only**: No
 
-These attempts give no test result for the requested version. A later successful test, if present, appears in the table above.
+## Combination Test Result: PASSED
 
-- dream_quality 1.0.0 — Hex rate limit
-- dream_test 1.2.0 — Hex rate limit
-- dream_test 2.1.0 — Dependency resolution failed
-- dream_test 2.1.1 — Dependency resolution failed
+All discovered minimum versions work together!
 
-## Reproduction
+**Resolved versions at minimums**:
 
-Run `dream_rangefinder` with its standard configuration and `--include-dev-deps` on a clean checkout of the measured commit. Use the pinned versions in the table to reproduce a particular test. The available versions on Hex can change.
+| Package        | Version |
+|----------------|---------|
+| dream_quality  | 1.0.0   |
+| dream_snippets | 1.0.0   |
+| dream_test     | 3.0.0   |
+| gleam_stdlib   | 1.0.0   |
+| simplifile     | 2.7.0   |
 
-[Compatibility overview](COMPATIBILITY.md) · [Constraint matrix](CONSTRAINT_ANALYSIS.md)
+## Quick Wins
+
+No quick wins identified - your version constraints are already optimal!
+
+## Recommended gleam.toml
+
+Copy-paste these updated constraints:
+
+```toml
+[dependencies]
+dream_quality = ">= 1.0.0 and < 2.0.0"
+gleam_stdlib = ">= 1.0.0 and < 2.0.0"
+dream_snippets = ">= 1.0.0 and < 2.0.0"
+dream_test = ">= 3.0.0 and < 4.0.0"
+simplifile = ">= 2.7.0 and < 3.0.0"
+```
+
+## Bottleneck Analysis
+
+These dependencies have version constraints forced by other packages:
+
+- **gleam_stdlib**: Minimum >= 1.0.0 (forced by: dream_quality, dream_snippets)
+- **simplifile**: Minimum >= 2.7.0 (forced by: dream_quality)
+
+## Full Compatibility Table
+
+| Package        | Current Constraint   | Lowest | Highest | Available | Tested | Status |
+|----------------|----------------------|--------|---------|-----------|--------|--------|
+| dream_quality  | >= 1.0.0 and < 2.0.0 | 1.0.0  | 1.0.0   | 1         | 1      | ✅      |
+| gleam_stdlib   | >= 1.0.0 and < 2.0.0 | 1.0.0  | 1.3.2   | 106       | 106    | ✅      |
+| dream_snippets | >= 1.0.0 and < 2.0.0 | 1.0.0  | 1.0.0   | 1         | 1      | ✅      |
+| dream_test     | >= 3.0.0 and < 4.0.0 | 3.0.0  | 3.1.0   | 12        | 12     | ✅      |
+| simplifile     | >= 2.7.0 and < 3.0.0 | 2.7.0  | 2.7.0   | 45        | 45     | ✅      |
+
+## Resolved Dependencies at Boundaries
+
+
+
+What other dependencies resolved to when each package was pinned at its boundaries:
+
+
+
+### dream_quality
+
+**At lowest**:
+  - dream_quality: 1.0.0
+  - dream_snippets: 1.0.0
+  - dream_test: 3.1.0
+  - gleam_stdlib: 1.3.2
+  - simplifile: 2.7.0
+
+**At highest**:
+  - dream_quality: 1.0.0
+  - dream_snippets: 1.0.0
+  - dream_test: 3.1.0
+  - gleam_stdlib: 1.3.2
+  - simplifile: 2.7.0
+
+### gleam_stdlib
+
+**At lowest**:
+  - dream_quality: 1.0.0
+  - dream_snippets: 1.0.0
+  - dream_test: 3.1.0
+  - gleam_stdlib: 1.0.0
+  - simplifile: 2.7.0
+
+**At highest**:
+  - dream_quality: 1.0.0
+  - dream_snippets: 1.0.0
+  - dream_test: 3.1.0
+  - gleam_stdlib: 1.3.2
+  - simplifile: 2.7.0
+
+### dream_snippets
+
+**At lowest**:
+  - dream_quality: 1.0.0
+  - dream_snippets: 1.0.0
+  - dream_test: 3.1.0
+  - gleam_stdlib: 1.3.2
+  - simplifile: 2.7.0
+
+**At highest**:
+  - dream_quality: 1.0.0
+  - dream_snippets: 1.0.0
+  - dream_test: 3.1.0
+  - gleam_stdlib: 1.3.2
+  - simplifile: 2.7.0
+
+### dream_test
+
+**At lowest**:
+  - dream_quality: 1.0.0
+  - dream_snippets: 1.0.0
+  - dream_test: 3.0.0
+  - gleam_stdlib: 1.3.2
+  - simplifile: 2.7.0
+
+**At highest**:
+  - dream_quality: 1.0.0
+  - dream_snippets: 1.0.0
+  - dream_test: 3.1.0
+  - gleam_stdlib: 1.3.2
+  - simplifile: 2.7.0
+
+### simplifile
+
+**At lowest**:
+  - dream_quality: 1.0.0
+  - dream_snippets: 1.0.0
+  - dream_test: 3.1.0
+  - gleam_stdlib: 1.3.2
+  - simplifile: 2.7.0
+
+**At highest**:
+  - dream_quality: 1.0.0
+  - dream_snippets: 1.0.0
+  - dream_test: 3.1.0
+  - gleam_stdlib: 1.3.2
+  - simplifile: 2.7.0
+
+
+
+## Methodology
+
+1. Parse `gleam.toml` to extract dependencies
+2. Fetch available versions for each package from Hex.pm
+3. Build constraint matrix to identify theoretical minimum versions
+4. For each package, use binary search to find:
+   - **Lowest compatible**: Start from theoretical minimum, search upward
+   - **Highest compatible**: Start from newest version, search downward
+5. For each version tested:
+   - Pin the package to that exact version (`== X.Y.Z`)
+   - Open all other packages to `>= 0.0.0`
+   - Run `gleam deps download` to verify resolution
+   - Run configured test commands
+6. Test all discovered minimums together (combination test)
+7. Generate reports
