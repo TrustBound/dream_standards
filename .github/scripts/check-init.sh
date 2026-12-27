@@ -193,6 +193,10 @@ report_phase() {
     "Running dream_quality" "Running our_standards" "error: Dependency" \
     "error: File IO" "error: Unknown module" "error: Type mismatch" \
     "error: Hex" "error: HTTP" "unauthorized" "forbidden" "rate limit" \
+    "Invalid authentication credentials" "Resource was not found" \
+    "unexpected response was sent by Hex" "not authorized for this action" \
+    "payload signature" "Unexpected version format" "version requirement format" \
+    "expected checksum" "invalid gzip" "decode" "unexpected end" \
     "401" "403" "429" "500" "502" "503" "504" "timeout" "certificate"; do
     if grep -Fiq "$marker" "$2"; then
       echo "Observed marker: $marker"
