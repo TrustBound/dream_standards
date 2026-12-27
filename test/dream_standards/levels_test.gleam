@@ -72,6 +72,130 @@ pub fn tests() {
       |> be_equal([#("Api.SharedError", "src/sample.gleam")])
       |> or_fail_with("A private failure must not pass unchecked")
     }),
+    it("accepts dream_agent_http on dream_agent", fn() {
+      // Arrange
+      let sample =
+        create_toml_sample(
+          name: "dream_agent_http",
+          dependencies: [
+            "dream_agent",
+            "dream",
+            "dream_access",
+            "dream_uuid",
+            "dream_errors",
+          ],
+          development: [],
+        )
+      // Act
+      let run = run_rule(sample, dependency_levels())
+      // Assert
+      run
+      |> should
+      |> have_problems([])
+      |> or_fail_with("Check the dependency level of dream_agent_http")
+    }),
+    it("reports dream_agent_http on dream_agent_voice", fn() {
+      // Arrange
+      let sample =
+        create_toml_sample(
+          name: "dream_agent_http",
+          dependencies: ["dream_agent_voice", "dream_errors"],
+          development: [],
+        )
+      // Act
+      let run = run_rule(sample, dependency_levels())
+      // Assert
+      run
+      |> should
+      |> have_problems([
+        create_expected_problem(
+          at: format_requirement("dream_agent_voice"),
+          message: "dream_agent_http is at level 4 and depends on dream_agent_voice at level 4: a package depends only on packages at a lower level",
+        ),
+      ])
+      |> or_fail_with("Check the dependency level of dream_agent_http")
+    }),
+    it("checks the shared error of dream_agent_http", fn() {
+      // Arrange
+      let sample =
+        create_sample(
+          path: "src/sample.gleam",
+          source: "pub type Failure { Failed }\npub fn run_bad() -> Result(Nil, Failure) { Error(Failed) }\n",
+        )
+        |> add_file(path: "gleam.toml", source: "name = \"dream_agent_http\"\n")
+      // Act
+      let assert Ok(run) = run_rule(sample, shared_error())
+      let actual =
+        map(get_problems(run), fn(problem) { #(problem.rule, problem.path) })
+      // Assert
+      actual
+      |> should
+      |> be_equal([#("Api.SharedError", "src/sample.gleam")])
+      |> or_fail_with("A private failure must not pass unchecked")
+    }),
+    it("accepts dream_agent_voice on dream_agent", fn() {
+      // Arrange
+      let sample =
+        create_toml_sample(
+          name: "dream_agent_voice",
+          dependencies: [
+            "dream_agent",
+            "dream_access",
+            "dream_uuid",
+            "dream_errors",
+          ],
+          development: [],
+        )
+      // Act
+      let run = run_rule(sample, dependency_levels())
+      // Assert
+      run
+      |> should
+      |> have_problems([])
+      |> or_fail_with("Check the dependency level of dream_agent_voice")
+    }),
+    it("reports dream_agent_voice on dream_agent_http", fn() {
+      // Arrange
+      let sample =
+        create_toml_sample(
+          name: "dream_agent_voice",
+          dependencies: ["dream_agent_http", "dream_errors"],
+          development: [],
+        )
+      // Act
+      let run = run_rule(sample, dependency_levels())
+      // Assert
+      run
+      |> should
+      |> have_problems([
+        create_expected_problem(
+          at: format_requirement("dream_agent_http"),
+          message: "dream_agent_voice is at level 4 and depends on dream_agent_http at level 4: a package depends only on packages at a lower level",
+        ),
+      ])
+      |> or_fail_with("Check the dependency level of dream_agent_voice")
+    }),
+    it("checks the shared error of dream_agent_voice", fn() {
+      // Arrange
+      let sample =
+        create_sample(
+          path: "src/sample.gleam",
+          source: "pub type Failure { Failed }\npub fn run_bad() -> Result(Nil, Failure) { Error(Failed) }\n",
+        )
+        |> add_file(
+          path: "gleam.toml",
+          source: "name = \"dream_agent_voice\"\n",
+        )
+      // Act
+      let assert Ok(run) = run_rule(sample, shared_error())
+      let actual =
+        map(get_problems(run), fn(problem) { #(problem.rule, problem.path) })
+      // Assert
+      actual
+      |> should
+      |> be_equal([#("Api.SharedError", "src/sample.gleam")])
+      |> or_fail_with("A private failure must not pass unchecked")
+    }),
     it("accepts dream_agent on dream_access", fn() {
       // Arrange
       let sample =
