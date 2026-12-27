@@ -149,7 +149,8 @@ const dream_packages = [
   "dream_http_client", "dream_socket_server", "dream_ets", "dream_json",
   "dream_uuid", "dream_config", "dream_http_server", "dream_opensearch",
   "dream_postgres", "dream_standards", "dream_quality_matchers", "dream",
-  "dream_mock_server", "dream_model", "dream_migrate",
+  "dream_mock_server", "dream_model", "dream_migrate", "dream_access",
+  "dream_agent",
 ]
 
 const secret_patterns = [
@@ -176,9 +177,9 @@ const levels = [
   ],
   [
     "dream_http_server", "dream_opensearch", "dream_postgres", "dream_standards",
-    "dream_quality_matchers",
+    "dream_quality_matchers", "dream_access",
   ],
-  ["dream", "dream_mock_server", "dream_model", "dream_migrate"],
+  ["dream", "dream_mock_server", "dream_model", "dream_migrate", "dream_agent"],
 ]
 
 /// The five packages of rule 12.6 that a project of their own checks, each

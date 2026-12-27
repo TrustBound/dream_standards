@@ -2053,6 +2053,8 @@ Release notes have these sections: Key Highlights, What's New, Removed, Bug Fixe
 | ---: | --- | --- |
 | 3 | Dream, Dream Mock Server | Dream HTTP Server |
 | 3 | Dream Model, Dream Migrate | Dream Postgres |
+| 3 | Dream Agent | Dream Access, Dream UUID |
+| 2 | Dream Access | Dream UUID |
 | 2 | Dream HTTP Server | Dream Socket Server |
 | 2 | Dream OpenSearch | Dream HTTP Client |
 | 2 | Dream Postgres | Dream UUID |

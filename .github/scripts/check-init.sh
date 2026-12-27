@@ -185,8 +185,32 @@ check_run() {
 # path, to test the code of this checkout, so its last run reports that
 # line and exits with 1. The check then accepts the line too. The cmp below
 # and each later run check what the commands did.
-sh "$root/test/snippets/commands/start.sh" > /dev/null 2>&1 || true
-gleam run -m our_standards -- baseline record Imports.NoPathDependency > /dev/null 2>&1
+# Keep dependency and compiler output private. Report only known failure
+# categories, since a registry response can include request information.
+report_phase() {
+  echo "Package check: $1"
+  for marker in "Resolving versions" "Downloading packages" "Compiling" \
+    "Running dream_quality" "Running our_standards" "error: Dependency" \
+    "error: File IO" "error: Unknown module" "error: Type mismatch" \
+    "error: Hex" "error: HTTP" "unauthorized" "forbidden" "rate limit" \
+    "Invalid authentication credentials" "Resource was not found" \
+    "unexpected response was sent by Hex" "not authorized for this action" \
+    "payload signature" "Unexpected version format" "version requirement format" \
+    "expected checksum" "invalid gzip" "decode" "unexpected end" \
+    "401" "403" "429" "500" "502" "503" "504" "timeout" "certificate"; do
+    if grep -Fiq "$marker" "$2"; then
+      echo "Observed marker: $marker"
+    fi
+  done
+}
+sh "$root/test/snippets/commands/start.sh" > "$root/build/start.log" 2>&1 || true
+gleam run -m our_standards -- baseline record Imports.NoPathDependency \
+  > "$root/build/baseline.log" 2>&1 || {
+    code=$?
+    report_phase start "$root/build/start.log"
+    report_phase baseline "$root/build/baseline.log"
+    exit "$code"
+  }
 cmp dev/our_standards.gleam "$root/test/snippets/our_standards.gleam"
 check_run test/snippets/output/clean.txt 0
 

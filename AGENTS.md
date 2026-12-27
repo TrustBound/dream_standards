@@ -103,6 +103,8 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
     - `dream_mock_server`
     - `dream_model`
     - `dream_migrate`
+    - `dream_access`
+    - `dream_agent`
 - `Lint.NoInspectedError`: No error of a known type that a call to a public function of the package gives becomes text through string.inspect.
 - `Api.NoHiddenType`: A public signature names only types that a user can import.
 - `Functions.ClientPlace`: A client is the first parameter, or the last one without a label. `types` is `Connection; Client; Server`. `place` is `last`.
@@ -167,8 +169,8 @@ Follow these rules in each change to the package `dream_standards`. `gleam run -
   - `levels`, in order:
     1. `dream_errors`
     2. `dream_quality, dream_test, dream_snippets, dream_http_client, dream_socket_server, dream_ets, dream_json, dream_uuid, dream_config`
-    3. `dream_http_server, dream_opensearch, dream_postgres, dream_standards, dream_quality_matchers`
-    4. `dream, dream_mock_server, dream_model, dream_migrate`
+    3. `dream_http_server, dream_opensearch, dream_postgres, dream_standards, dream_quality_matchers, dream_access`
+    4. `dream, dream_mock_server, dream_model, dream_migrate, dream_agent`
 - `Imports.ForbiddenDevelopmentDependencies`: No development dependency of a package is one that `forbidden` forbids for it.
   - `forbidden`:
     - `dream_errors: dream_test, dream_quality, dream_standards, dream_snippets`
