@@ -2051,6 +2051,8 @@ Release notes have these sections: Key Highlights, What's New, Removed, Bug Fixe
 
 | Level | Packages | What they ship with |
 | ---: | --- | --- |
+| 4 | Dream Agent HTTP | Dream, Dream Agent, Dream Access, Dream UUID |
+| 4 | Dream Agent Voice | Dream Agent, Dream Access, Dream UUID |
 | 3 | Dream, Dream Mock Server | Dream HTTP Server |
 | 3 | Dream Model, Dream Migrate | Dream Postgres |
 | 3 | Dream Agent | Dream Access, Dream UUID |

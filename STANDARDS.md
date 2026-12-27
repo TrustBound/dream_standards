@@ -321,7 +321,7 @@ Each error type of a package reaches the shared error type.
 
 **Why?** Every Dream package that can fail maps its own error to `dream_errors.Error(cause)`. An app then matches on one type for every package.
 
-*A problem fails the check · `shared_type` is `dream_errors.Error` · `packages` is `dream_errors; dream_quality; dream_test; dream_snippets; dream_http_client; dream_socket_server; dream_ets; dream_json; dream_uuid; dream_config; dream_http_server; dream_opensearch; dream_postgres; dream_standards; dream_quality_matchers; dream; dream_mock_server; dream_model; dream_migrate; dream_access; dream_agent`*
+*A problem fails the check · `shared_type` is `dream_errors.Error` · `packages` is `dream_errors; dream_quality; dream_test; dream_snippets; dream_http_client; dream_socket_server; dream_ets; dream_json; dream_uuid; dream_config; dream_http_server; dream_opensearch; dream_postgres; dream_standards; dream_quality_matchers; dream; dream_mock_server; dream_model; dream_migrate; dream_access; dream_agent; dream_agent_http; dream_agent_voice`*
 
 More: <https://github.com/TrustBound/dream_standards/blob/1.0.1/DREAM_ECOSYSTEM_STANDARDS.md#63-packages-share-one-error-type>
 
@@ -639,7 +639,7 @@ Each package under `[dependencies]` is at a lower level than the package.
 
 **Why?** What a package ships with is at a lower level. If two packages need each other there, the levels are wrong.
 
-*A problem fails the check · `levels` is `dream_errors; dream_quality, dream_test, dream_snippets, dream_http_client, dream_socket_server, dream_ets, dream_json, dream_uuid, dream_config; dream_http_server, dream_opensearch, dream_postgres, dream_standards, dream_quality_matchers, dream_access; dream, dream_mock_server, dream_model, dream_migrate, dream_agent`*
+*A problem fails the check · `levels` is `dream_errors; dream_quality, dream_test, dream_snippets, dream_http_client, dream_socket_server, dream_ets, dream_json, dream_uuid, dream_config; dream_http_server, dream_opensearch, dream_postgres, dream_standards, dream_quality_matchers, dream_access; dream, dream_mock_server, dream_model, dream_migrate, dream_agent; dream_agent_http, dream_agent_voice`*
 
 More: <https://github.com/TrustBound/dream_standards/blob/1.0.1/DREAM_ECOSYSTEM_STANDARDS.md#126-dependencies-point-down>
 

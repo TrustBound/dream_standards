@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Check the shipping dependencies and shared errors of Dream Agent HTTP and Dream Agent Voice.
+
 - Check the shipping dependencies and shared errors of Dream Access and Dream Agent.
 
 - Record the tested dependency versions and the combination of minimum versions in the [compatibility report](COMPATIBILITY.md).
